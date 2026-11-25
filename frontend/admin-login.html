@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="vi">
+
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Đăng nhập Quản trị - NTH PC</title>
+  <meta name="theme-color" content="#4F46E5" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet"
+    href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Outfit:wght@400;500;600;700&family=Roboto+Mono:wght@400;500&display=swap" />
+  <link rel="stylesheet" href="assets/css/styles.css" />
+  <style>
+    body {
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      background: var(--paper, #F8FAFC);
+      padding: 20px;
+    }
+    .login-card {
+      width: 100%;
+      max-width: 420px;
+      background: #fff;
+      border: 1px solid var(--rule, #E2E8F0);
+      border-radius: 16px;
+      padding: 36px 32px;
+      box-shadow: 0 12px 32px rgba(15, 23, 42, 0.06);
+    }
+    .login-header {
+      text-align: center;
+      margin-bottom: 28px;
+    }
+    .login-header .brand {
+      justify-content: center;
+      font-size: 22px;
+      margin-bottom: 8px;
+    }
+    .admin-badge {
+      display: inline-block;
+      font-family: var(--ff-mono, monospace);
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--indigo, #4F46E5);
+      background: var(--indigo-soft, #EEF2FF);
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 12px;
+    }
+    .form-group {
+      margin-bottom: 16px;
+    }
+    .form-label {
+      display: block;
+      font-family: var(--ff-mono, monospace);
+      font-size: 11px;
+      text-transform: uppercase;
+      color: var(--fg-soft, #475569);
+      margin-bottom: 6px;
+    }
+    .form-control {
+      width: 100%;
+      padding: 11px 14px;
+      border: 1px solid var(--rule, #E2E8F0);
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 14px;
+    }
+    .form-control:focus {
+      outline: 2px solid var(--indigo, #4F46E5);
+      border-color: transparent;
+    }
+    .error-msg {
+      display: none;
+      background: #FEF2F2;
+      color: #DC2626;
+      border: 1px solid #FECACA;
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 13px;
+      margin-bottom: 16px;
+    }
+    .demo-hint {
+      margin-top: 20px;
+      padding: 12px;
+      background: var(--paper, #F8FAFC);
+      border: 1px dashed var(--rule-strong, #CBD5E1);
+      border-radius: 8px;
+      font-family: var(--ff-mono, monospace);
+      font-size: 12px;
+      color: var(--fg-soft, #475569);
+      line-height: 1.6;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="login-card">
+    <div class="login-header">
+      <a href="index.html" class="brand"><span class="brand-mark">N</span> NTH PC</a>
+      <div><span class="admin-badge">Hệ thống Quản trị</span></div>
+      <h1 style="font-size: 22px; margin-bottom: 4px;">Đăng nhập Admin</h1>
+      <p style="font-size: 13px; color: var(--fg-mute, #64748B);">Nhập tài khoản quản trị viên để quản lý cửa hàng</p>
+    </div>
+
+    <div class="error-msg" id="login-error">Email hoặc mật khẩu quản trị không chính xác!</div>
+
+    <form id="admin-login-form">
+      <div class="form-group">
+        <label class="form-label">Email quản trị</label>
+        <input type="email" id="admin-email" class="form-control" value="admin@nthpc.vn" required />
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Mật khẩu</label>
+        <input type="password" id="admin-pass" class="form-control" value="123456" required />
+      </div>
+
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; font-size: 13px;">
+        <label style="display: flex; align-items: center; gap: 6px; cursor: pointer; color: var(--fg-soft, #475569);">
+          <input type="checkbox" checked /> Ghi nhớ phiên đăng nhập
+        </label>
+        <a href="index.html" style="color: var(--indigo, #4F46E5); font-weight: 500;">← Về trang chủ</a>
+      </div>
+
+      <button type="submit" class="btn btn--indigo btn--block" style="justify-content: center; width: 100%;">
+        Đăng nhập vào Dashboard →
+      </button>
+    </form>
+
+    <div class="demo-hint">
+      <strong>Tài khoản demo thuyết trình:</strong><br />
+      • Email: <code>admin@nthpc.vn</code><br />
+      • Mật khẩu: <code>123456</code>
+    </div>
+  </div>
+
+  <script>
+    document.getElementById('admin-login-form').addEventListener('submit', function (e) {
+      e.preventDefault();
+      const email = document.getElementById('admin-email').value.trim();
+      const pass = document.getElementById('admin-pass').value.trim();
+      const errorBox = document.getElementById('login-error');
+
+      if (email === 'admin@nthpc.vn' && pass === '123456') {
+        sessionStorage.setItem('nthpc_admin_auth', 'true');
+        window.location.href = 'admin.html';
+      } else {
+        errorBox.style.display = 'block';
+      }
+    });
+  </script>
+</body>
+
+</html>
