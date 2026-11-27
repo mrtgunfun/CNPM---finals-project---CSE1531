@@ -7,11 +7,11 @@
   <title>Giỏ hàng - NTH PC</title>
   <meta name="description"
     content="Giỏ hàng NTH PC — Xem lại danh sách linh kiện và máy tính đã chọn, áp dụng mã giảm giá và tiến hành thanh toán." />
-  <meta name="theme-color" content="#4F46E5" />
+  <meta name="theme-color" content="#F5F5F7" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet"
-    href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Outfit:wght@400;500;600;700&family=Roboto+Mono:wght@400;500&display=swap" />
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Roboto+Mono:wght@400;500&display=swap" />
   <link rel="stylesheet" href="assets/css/styles.css" />
 </head>
 
@@ -89,9 +89,11 @@
 
     <section class="page-head">
       <div class="container">
-        <div class="crumbs"><a href="index.html">Trang chủ</a> <span class="sep">›</span> <span>Giỏ hàng</span></div>
-        <h1>Giỏ hàng của bạn</h1>
-        <p id="cart-head-desc">3 loại sản phẩm · Sẵn sàng giao hàng. Miễn phí vận chuyển hỏa tốc trong nội thành Hà Nội.</p>
+        <div class="page-head-bento">
+          <div class="crumbs"><a href="index.html">Trang chủ</a> <span class="sep">›</span> <span>Giỏ hàng</span></div>
+          <h1>Giỏ hàng của bạn</h1>
+          <p id="cart-head-desc">3 loại sản phẩm · Sẵn sàng giao hàng. Miễn phí vận chuyển hỏa tốc trong nội thành Hà Nội.</p>
+        </div>
       </div>
     </section>
 
@@ -153,33 +155,32 @@
               <a href="pc-build.html" class="btn btn--ghost">← Tiếp tục mua hàng</a>
             </div>
 
-            <div
-              style="margin-top: var(--s7); display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--s4); padding: var(--s5); background: var(--bg); border-radius: var(--r)">
-              <div style="display:flex; align-items:center; gap:var(--s3)">
+            <div class="cart-trust-grid">
+              <div class="cart-trust-card">
                 <div
-                  style="width:40px; height:40px; background:var(--indigo-soft); color:var(--indigo); border-radius:999px; display:grid; place-items:center; font-size:18px">
+                  style="width:40px; height:40px; flex-shrink:0; background:var(--indigo-soft); color:var(--indigo); border-radius:10px; display:grid; place-items:center; font-size:18px">
                   ⚡</div>
                 <div>
                   <div style="font-family:var(--ff-display); font-weight:700; font-size:var(--text-sm)">Giao hỏa tốc 2 giờ</div>
-                  <div style="font-family:var(--ff-mono); font-size:11px; color:var(--fg-mute)">Áp dụng nội thành Hà Nội</div>
+                  <div style="font-size:12px; color:var(--fg-mute)">Áp dụng nội thành Hà Nội</div>
                 </div>
               </div>
-              <div style="display:flex; align-items:center; gap:var(--s3)">
+              <div class="cart-trust-card">
                 <div
-                  style="width:40px; height:40px; background:var(--indigo-soft); color:var(--indigo); border-radius:999px; display:grid; place-items:center; font-size:18px">
+                  style="width:40px; height:40px; flex-shrink:0; background:var(--indigo-soft); color:var(--indigo); border-radius:10px; display:grid; place-items:center; font-size:18px">
                   ↺</div>
                 <div>
                   <div style="font-family:var(--ff-display); font-weight:700; font-size:var(--text-sm)">Lỗi 1 đổi 1 trong 30 ngày</div>
-                  <div style="font-family:var(--ff-mono); font-size:11px; color:var(--fg-mute)">Cam kết linh kiện chính hãng</div>
+                  <div style="font-size:12px; color:var(--fg-mute)">Cam kết linh kiện chính hãng</div>
                 </div>
               </div>
-              <div style="display:flex; align-items:center; gap:var(--s3)">
+              <div class="cart-trust-card">
                 <div
-                  style="width:40px; height:40px; background:var(--indigo-soft); color:var(--indigo); border-radius:999px; display:grid; place-items:center; font-size:18px">
+                  style="width:40px; height:40px; flex-shrink:0; background:var(--indigo-soft); color:var(--indigo); border-radius:10px; display:grid; place-items:center; font-size:18px">
                   ★</div>
                 <div>
                   <div style="font-family:var(--ff-display); font-weight:700; font-size:var(--text-sm)">Bảo hành 36 tháng</div>
-                  <div style="font-family:var(--ff-mono); font-size:11px; color:var(--fg-mute)">Hỗ trợ bảo hành tận nơi</div>
+                  <div style="font-size:12px; color:var(--fg-mute)">Hỗ trợ bảo hành tận nơi</div>
                 </div>
               </div>
             </div>
@@ -204,17 +205,17 @@
 
             <a href="checkout.html" class="btn btn--indigo btn--block" id="checkout-btn">Tiến hành thanh toán →</a>
 
-            <div style="display: flex; justify-content: center; gap: var(--s3); margin-top: var(--s5); flex-wrap: wrap">
+            <div style="display: flex; justify-content: center; gap: 8px; margin-top: var(--s5); flex-wrap: wrap">
               <span
-                style="font-family: var(--ff-mono); font-size: 11px; color: var(--fg-mute); padding: 6px 10px; background: var(--paper); border-radius: 4px">MOMO</span>
+                style="font-family: var(--ff-mono); font-size: 11px; color: var(--fg-mute); padding: 6px 10px; background: var(--bg); border: 1px solid var(--border-card); border-radius: 10px">MOMO</span>
               <span
-                style="font-family: var(--ff-mono); font-size: 11px; color: var(--fg-mute); padding: 6px 10px; background: var(--paper); border-radius: 4px">ZALOPAY</span>
+                style="font-family: var(--ff-mono); font-size: 11px; color: var(--fg-mute); padding: 6px 10px; background: var(--bg); border: 1px solid var(--border-card); border-radius: 10px">ZALOPAY</span>
               <span
-                style="font-family: var(--ff-mono); font-size: 11px; color: var(--fg-mute); padding: 6px 10px; background: var(--paper); border-radius: 4px">VIETQR</span>
+                style="font-family: var(--ff-mono); font-size: 11px; color: var(--fg-mute); padding: 6px 10px; background: var(--bg); border: 1px solid var(--border-card); border-radius: 10px">VIETQR</span>
               <span
-                style="font-family: var(--ff-mono); font-size: 11px; color: var(--fg-mute); padding: 6px 10px; background: var(--paper); border-radius: 4px">VISA</span>
+                style="font-family: var(--ff-mono); font-size: 11px; color: var(--fg-mute); padding: 6px 10px; background: var(--bg); border: 1px solid var(--border-card); border-radius: 10px">VISA</span>
               <span
-                style="font-family: var(--ff-mono); font-size: 11px; color: var(--fg-mute); padding: 6px 10px; background: var(--paper); border-radius: 4px">MASTER</span>
+                style="font-family: var(--ff-mono); font-size: 11px; color: var(--fg-mute); padding: 6px 10px; background: var(--bg); border: 1px solid var(--border-card); border-radius: 10px">MASTER</span>
             </div>
 
             <p
