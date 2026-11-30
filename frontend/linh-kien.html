@@ -1,13 +1,12 @@
 <!doctype html>
-<html lang="en">
+<html lang="vi">
 
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>NTH PC - Linh kiện PC</title>
-  <meta name="description"
-    content="Browse the full Sprylo catalogue — smartphones, laptops, cameras, audio, wearables, and gaming. Filter by brand, price, and rating." />
-  <meta name="theme-color" content="#F5F5F7" />
+  <title>NTH PC - Linh kiện máy tính chính hãng</title>
+  <meta name="description" content="Cung cấp linh kiện PC chính hãng: VGA, CPU, Mainboard, RAM, SSD, Nguồn và Tản nhiệt tại NTH PC." />
+  <meta name="theme-color" content="#4F46E5" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet"
@@ -16,56 +15,52 @@
 </head>
 
 <body>
-  <a class="skip-link" href="#main">Skip to content</a>
+  <a class="skip-link" href="#main">Chuyển đến nội dung chính</a>
 
   <div class="utility">
     <div class="container">
-      <span class="promo"><span class="tag">SALE</span>Miễn phí ship trong nội thành Hà Nội!</span>
-      <span class="links"><a href="#">Tra cứu đơn hàng</a><a href="#">Hỗ trợ</a><a href="#">VN · VND</a></span>
+      <span class="promo"><span class="tag">ƯU ĐÃI</span>Miễn phí ship trong nội thành Hà Nội!</span>
+      <span class="links"><a href="contact.html">Tra cứu đơn hàng</a><a href="contact.html">Hỗ trợ</a><a href="#">VN · VND</a></span>
     </div>
   </div>
+
   <header class="site-header">
-   <div class="container">
-      <a href="index.html" class="brand"><span class="brand-mark">N</span> NTH PC</a>
+    <div class="container">
+      <a href="index.html" class="brand"><span class="brand-mark">N</span> NTHPC</a>
       <form class="search" role="search" onsubmit="event.preventDefault();">
-        <input type="text" placeholder="Tìm kiếm PC, linh kiện..." />
-        <button type="submit" aria-label="Search"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"
+        <input type="text" id="lk-search-input" placeholder="Tìm kiếm VGA, CPU, Mainboard, RAM, SSD…" />
+        <button type="submit" aria-label="Tìm kiếm"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"
             stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
             <circle cx="11" cy="11" r="7" />
             <path d="M21 21l-4.3-4.3" />
           </svg></button>
       </form>
       <div class="icon-row">
-        <a href="#" class="icon-btn" aria-label="Account"><svg width="20" height="20" viewBox="0 0 24 24" fill="none"
+        <a href="admin-login.html" class="icon-btn" aria-label="Tài khoản"><svg width="20" height="20" viewBox="0 0 24 24" fill="none"
             stroke="currentColor" stroke-width="2" stroke-linecap="round">
             <circle cx="12" cy="8" r="4" />
             <path d="M4 21c0-4 4-7 8-7s8 3 8 7" />
           </svg></a>
-        <a href="#" class="icon-btn" aria-label="Wishlist"><svg width="20" height="20" viewBox="0 0 24 24" fill="none"
-            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path
-              d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" />
-          </svg><span class="count">3</span></a>
-        <a href="cart.html" class="icon-btn icon-btn--cart" aria-label="Cart"><svg width="20" height="20"
+        <a href="cart.html" class="icon-btn icon-btn--cart" aria-label="Giỏ hàng"><svg width="20" height="20"
             viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
             stroke-linejoin="round">
             <path d="M6 2l-2 5v13a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7l-2-5z" />
             <path d="M4 7h16" />
             <path d="M16 11a4 4 0 0 1-8 0" />
           </svg><span class="count">2</span></a>
-        <button class="nav-toggle" aria-label="Open menu">≡</button>
+        <button class="nav-toggle" aria-label="Mở menu">≡</button>
       </div>
     </div>
   </header>
 
   <nav class="nav-bar" aria-label="Primary">
     <div class="container">
-      <a href="shop.html" class="all-cats"><svg width="16" height="16" viewBox="0 0 24 24" fill="none"
+      <a href="linh-kien.html" class="all-cats"><svg width="16" height="16" viewBox="0 0 24 24" fill="none"
           stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
           <line x1="3" y1="6" x2="21" y2="6" />
           <line x1="3" y1="12" x2="21" y2="12" />
           <line x1="3" y1="18" x2="21" y2="18" />
-        </svg>All Categories</a>
+        </svg>Danh mục linh kiện</a>
       <div class="main-nav">
         <a href="index.html">Trang chủ</a>
         <a href="pc-build.html">PC build sẵn ▾</a>
@@ -73,19 +68,23 @@
         <a href="gear.html">Màn hình & Gear</a>
         <a href="contact.html">Liên hệ</a>
       </div>
-      <span class="nav-cta">UP TO <strong>60% OFF</strong> ALL ITEMS</span>
+      <span class="nav-cta">GIẢM ĐẾN <strong>20%</strong> MÙA TỰU TRƯỜNG</span>
     </div>
   </nav>
 
-  <main id="main">
+  <div class="drawer" id="drawer" aria-hidden="true">
+    <div class="drawer-head"><a href="index.html" class="brand"><span class="brand-mark">N</span> NTH PC</a><button
+        class="drawer-close">Đóng ✕</button></div>
+    <a href="index.html">Trang chủ</a><a href="pc-build.html">PC build sẵn</a><a href="linh-kien.html">Linh kiện PC</a><a
+      href="gear.html">Màn hình & Gear</a><a href="contact.html">Liên hệ</a>
+  </div>
 
+  <main id="main">
     <section class="page-head">
       <div class="container">
-        <div class="page-head-bento">
-          <div class="crumbs"><a href="index.html">Trang chủ</a> <span class="sep">›</span> <span>Linh kiện PC</span></div>
-          <h1>Linh kiện PC</h1>
-          <p>Đầy đủ các loại vi xử lý, card màn hình, bo mạch chủ, RAM và ổ cứng chính hãng từ các thương hiệu hàng đầu thế giới. Dễ dàng nâng cấp và build PC theo ý muốn.</p>
-        </div>
+        <div class="crumbs"><a href="index.html">Trang chủ</a> <span class="sep">›</span> <span>Linh kiện PC</span></div>
+        <h1>Linh kiện máy tính</h1>
+        <p>Đầy đủ các dòng Card đồ họa (VGA), Vi xử lý (CPU), Bo mạch chủ, RAM, Ổ cứng SSD, Nguồn và Tản nhiệt chính hãng, bảo hành 36 tháng.</p>
       </div>
     </section>
 
@@ -93,150 +92,239 @@
       <div class="container">
         <div class="shop-layout">
 
-          <aside class="filters" aria-label="Filters">
+          <!-- SIDEBAR LỌC LINH KIỆN -->
+          <aside class="filters" aria-label="Bộ lọc linh kiện">
             <div class="filter-block">
-              <h3>Danh mục linh kiện</h3>
-              <label><input type="checkbox" checked> Vi xử lý (CPU) <span class="ct">42</span></label>
-              <label><input type="checkbox" checked> Card màn hình (VGA) <span class="ct">28</span></label>
-              <label><input type="checkbox"> Bo mạch chủ (Mainboard) <span class="ct">76</span></label>
-              <label><input type="checkbox"> RAM bộ nhớ <span class="ct">55</span></label>
-              <label><input type="checkbox"> Ổ cứng (SSD/HDD) <span class="ct">89</span></label>
-              <label><input type="checkbox"> Nguồn máy tính (PSU) <span class="ct">34</span></label>
-              <label><input type="checkbox"> Tản nhiệt (Khí/AIO) <span class="ct">41</span></label>
+              <h3>Loại linh kiện</h3>
+              <label><input type="checkbox" name="category" value="vga"> Card màn hình (VGA) <span class="ct">2</span></label>
+              <label><input type="checkbox" name="category" value="cpu"> Vi xử lý (CPU) <span class="ct">2</span></label>
+              <label><input type="checkbox" name="category" value="mainboard"> Bo mạch chủ (Main) <span class="ct">1</span></label>
+              <label><input type="checkbox" name="category" value="ram"> Bộ nhớ trong (RAM) <span class="ct">2</span></label>
+              <label><input type="checkbox" name="category" value="ssd"> Ổ cứng SSD <span class="ct">1</span></label>
+              <label><input type="checkbox" name="category" value="psu"> Nguồn máy tính (PSU) <span class="ct">1</span></label>
+              <label><input type="checkbox" name="category" value="cooler"> Tản nhiệt PC <span class="ct">1</span></label>
             </div>
-            
+
             <div class="filter-block">
               <h3>Mức giá</h3>
-              <label><input type="checkbox"> Dưới 2 Triệu <span class="ct">85</span></label>
-              <label><input type="checkbox" checked> 2 - 5 Triệu <span class="ct">112</span></label>
-              <label><input type="checkbox"> 5 - 10 Triệu <span class="ct">64</span></label>
-              <label><input type="checkbox"> Trên 10 Triệu <span class="ct">42</span></label>
+              <label><input type="checkbox" name="price" value="under-3m"> Dưới 3 Triệu</label>
+              <label><input type="checkbox" name="price" value="3m-10m"> 3 - 10 Triệu</label>
+              <label><input type="checkbox" name="price" value="over-10m"> Trên 10 Triệu</label>
             </div>
 
             <div class="filter-block">
               <h3>Thương hiệu</h3>
-              <label><input type="checkbox" checked> Intel <span class="ct">30</span></label>
-              <label><input type="checkbox" checked> AMD <span class="ct">25</span></label>
-              <label><input type="checkbox"> ASUS <span class="ct">56</span></label>
-              <label><input type="checkbox"> MSI <span class="ct">48</span></label>
-              <label><input type="checkbox"> GIGABYTE <span class="ct">45</span></label>
-              <label><input type="checkbox"> Corsair <span class="ct">32</span></label>
-              <label><input type="checkbox"> Samsung <span class="ct">28</span></label>
+              <label><input type="checkbox" name="brand" value="asus"> ASUS</label>
+              <label><input type="checkbox" name="brand" value="gigabyte"> GIGABYTE</label>
+              <label><input type="checkbox" name="brand" value="intel"> Intel</label>
+              <label><input type="checkbox" name="brand" value="amd"> AMD</label>
+              <label><input type="checkbox" name="brand" value="kingston"> Kingston</label>
+              <label><input type="checkbox" name="brand" value="corsair"> Corsair</label>
+              <label><input type="checkbox" name="brand" value="samsung"> Samsung</label>
+              <label><input type="checkbox" name="brand" value="msi"> MSI</label>
             </div>
 
-            <a href="#" class="btn btn--indigo btn--block">Lọc sản phẩm</a>
+            <button type="button" id="reset-filter-btn" class="btn btn--ghost btn--block">Xóa bộ lọc</button>
           </aside>
+
+          <!-- LƯỚI SẢN PHẨM -->
           <div>
             <div class="shop-toolbar">
-              <span class="count">Hiển thị 1 – 6 trong 314 sản phẩm</span>
+              <span class="count" id="lk-count-display">Hiển thị 10 trong 10 linh kiện</span>
               <div style="display:flex; gap:var(--s3); align-items:center">
                 <span style="font-size:var(--text-xs); color:var(--fg-mute); font-family:var(--ff-mono)">Sắp xếp</span>
-                <select>
-                  <option>Bán chạy nhất</option>
-                  <option>Giá: Thấp đến Cao</option>
-                  <option>Giá: Cao đến Thấp</option>
-                  <option>Mới nhất</option>
-                  <option>Đánh giá cao nhất</option>
+                <select id="lk-sort-select">
+                  <option value="default">Nổi bật nhất</option>
+                  <option value="asc">Giá: Thấp đến Cao</option>
+                  <option value="desc">Giá: Cao đến Thấp</option>
                 </select>
               </div>
             </div>
 
-            <div class="shop-grid">
-              <article class="product-card">
-                <div class="img-wrap"><span class="badge">Hot</span><button class="wishlist">♡</button>
-                  <img src="image/cpu.jpg" alt="CPU Intel Core i5" />
-                </div>
-                <div class="stock"><span class="dot"></span>Sẵn hàng · 50 chiếc</div>
-                <a href="product.html" class="name">CPU Intel Core i5-12400F (2.5GHz turbo 4.4GHz / 18MB / 6 Nhân 12 Luồng)</a>
-                <div class="price"><span class="now">3.390.000đ</span><span class="was">3.890.000đ</span></div>
-                <div class="stars">★★★★★ <span class="count">(128)</span></div>
-                <a href="cart.html" class="btn">Thêm vào giỏ →</a>
-              </article>
+            <div class="shop-grid" id="lk-shop-grid">
 
-              <article class="product-card">
-                <div class="img-wrap"><span class="badge badge--sale">Sale</span><button class="wishlist">♡</button>
-                  <img src="image/vga.jpg" alt="VGA ASUS RTX 4060" />
+              <!-- 1. VGA RTX 4070 Ti -->
+              <article class="product-card" data-category="vga" data-price="24590000" data-brand="asus">
+                <div class="img-wrap">
+                  <span class="badge badge--sale">Sale</span>
+                  <button class="wishlist" aria-label="Yêu thích">♡</button>
+                  <a href="product.html?id=vga-rtx4070ti">
+                    <img src="image/rtx4070ti.jpg"
+                         alt="VGA ASUS ROG Strix GeForce RTX 4070 Ti"
+                         data-fallback="image/images (1).jpg"
+                         onerror="if(!this.dataset.tried){this.dataset.tried='1';this.src=this.dataset.fallback;}else{this.onerror=null;this.src='https://images.unsplash.com/photo-1742459059740-cfbc1bfa141a?auto=format&fit=crop&w=1000&q=80';}" />
+                  </a>
                 </div>
-                <div class="stock"><span class="dot"></span>Sẵn hàng · 15 chiếc</div>
-                <a href="product.html" class="name">VGA ASUS Dual GeForce RTX 4060 OC Edition 8GB GDDR6</a>
-                <div class="price"><span class="now">8.490.000đ</span><span class="was">9.200.000đ</span></div>
+                <div class="stock"><span class="dot"></span>Sẵn hàng · 8 chiếc</div>
+                <a href="product.html?id=vga-rtx4070ti" class="name">VGA ASUS ROG Strix GeForce RTX 4070 Ti 12GB GDDR6X</a>
+                <div class="price"><span class="now">24.590.000đ</span><span class="was">26.990.000đ</span></div>
                 <div class="stars">★★★★★ <span class="count">(64)</span></div>
                 <a href="cart.html" class="btn">Thêm vào giỏ →</a>
               </article>
 
-              <article class="product-card">
-                <div class="img-wrap"><button class="wishlist">♡</button>
-                  <img src="image/mainboard.jpg" alt="Mainboard MSI" />
+              <!-- 2. VGA RTX 4060 -->
+              <article class="product-card" data-category="vga" data-price="8490000" data-brand="gigabyte">
+                <div class="img-wrap">
+                  <span class="badge">Best Seller</span>
+                  <button class="wishlist" aria-label="Yêu thích">♡</button>
+                  <a href="product.html?id=vga-rtx4060">
+                    <img src="image/vga.jpg"
+                         alt="VGA GIGABYTE GeForce RTX 4060 EAGLE OC 8GB"
+                         onerror="this.onerror=null;this.src='https://images.unsplash.com/photo-1591488320449-011701bb6704?auto=format&fit=crop&w=600&q=80';" />
+                  </a>
                 </div>
-                <div class="stock"><span class="dot"></span>Sẵn hàng · 30 chiếc</div>
-                <a href="product.html" class="name">Mainboard MSI PRO B760M-E DDR4</a>
-                <div class="price"><span class="now">2.490.000đ</span></div>
-                <div class="stars">★★★★☆ <span class="count">(85)</span></div>
+                <div class="stock"><span class="dot"></span>Sẵn hàng · 16 chiếc</div>
+                <a href="product.html?id=vga-rtx4060" class="name">VGA GIGABYTE GeForce RTX 4060 EAGLE OC 8GB GDDR6</a>
+                <div class="price"><span class="now">8.490.000đ</span><span class="was">9.290.000đ</span></div>
+                <div class="stars">★★★★★ <span class="count">(105)</span></div>
                 <a href="cart.html" class="btn">Thêm vào giỏ →</a>
               </article>
 
-              <article class="product-card">
-                <div class="img-wrap"><button class="wishlist">♡</button>
-                  <img src="image/ram.jpg" alt="RAM Corsair" />
-                </div>
-                <div class="stock"><span class="dot"></span>Sẵn hàng · 120 chiếc</div>
-                <a href="product.html" class="name">RAM Corsair Vengeance LPX 16GB (1x16GB) DDR4 3200MHz</a>
-                <div class="price"><span class="now">990.000đ</span></div>
-                <div class="stars">★★★★★ <span class="count">(312)</span></div>
-                <a href="cart.html" class="btn">Thêm vào giỏ →</a>
-              </article>
-
-              <article class="product-card">
-                <div class="img-wrap"><span class="badge">New</span><button class="wishlist">♡</button>
-                  <img src="image/ssd.jpg" alt="SSD Samsung" />
-                </div>
-                <div class="stock"><span class="dot"></span>Sẵn hàng · 45 chiếc</div>
-                <a href="product.html" class="name">Ổ cứng SSD Samsung 980 PRO 1TB PCIe NVMe 4.0</a>
-                <div class="price"><span class="now">2.590.000đ</span></div>
-                <div class="stars">★★★★★ <span class="count">(245)</span></div>
-                <a href="cart.html" class="btn">Thêm vào giỏ →</a>
-              </article>
-
-               <article class="product-card">
-                <div class="img-wrap"><button class="wishlist">♡</button>
-                  <img src="image/psu.jpg" alt="Nguồn MSI" />
+              <!-- 3. CPU Intel Core i5-14600K -->
+              <article class="product-card" data-category="cpu" data-price="8290000" data-brand="intel">
+                <div class="img-wrap">
+                  <span class="badge">Hot</span>
+                  <button class="wishlist" aria-label="Yêu thích">♡</button>
+                  <a href="product.html?id=cpu-i5-14600k">
+                    <img src="image/cpu.jpg"
+                         alt="CPU Intel Core i5-14600K"
+                         onerror="this.onerror=null;this.src='https://images.unsplash.com/photo-1591799264318-7e6ef8ddb7ea?auto=format&fit=crop&w=600&q=80';" />
+                  </a>
                 </div>
                 <div class="stock"><span class="dot"></span>Sẵn hàng · 22 chiếc</div>
-                <a href="product.html" class="name">Nguồn máy tính MSI MAG A650BN 650W - 80 Plus Bronze</a>
-                <div class="price"><span class="now">1.250.000đ</span></div>
-                <div class="stars">★★★★☆ <span class="count">(92)</span></div>
+                <a href="product.html?id=cpu-i5-14600k" class="name">CPU Intel Core i5-14600K (Up to 5.3GHz, 14 Nhân 20 Luồng)</a>
+                <div class="price"><span class="now">8.290.000đ</span><span class="was">8.990.000đ</span></div>
+                <div class="stars">★★★★★ <span class="count">(91)</span></div>
                 <a href="cart.html" class="btn">Thêm vào giỏ →</a>
               </article>
-            </div>
 
-            <div class="pagination">
-              <a href="#" class="pg">‹</a>
-              <a href="#" class="pg is-active">1</a>
-              <a href="#" class="pg">2</a>
-              <a href="#" class="pg">3</a>
-              <a href="#" class="pg">…</a>
-              <a href="#" class="pg">26</a>
-              <a href="#" class="pg">›</a>
+              <!-- 4. CPU AMD Ryzen 7 7800X3D -->
+              <article class="product-card" data-category="cpu" data-price="10490000" data-brand="amd">
+                <div class="img-wrap">
+                  <span class="badge">Gaming King</span>
+                  <button class="wishlist" aria-label="Yêu thích">♡</button>
+                  <a href="product.html?id=cpu-r7-7800x3d">
+                    <img src="image/cpu.jpg"
+                         alt="CPU AMD Ryzen 7 7800X3D"
+                         onerror="this.onerror=null;this.src='https://images.unsplash.com/photo-1591799264318-7e6ef8ddb7ea?auto=format&fit=crop&w=600&q=80';" />
+                  </a>
+                </div>
+                <div class="stock"><span class="dot"></span>Sẵn hàng · 11 chiếc</div>
+                <a href="product.html?id=cpu-r7-7800x3d" class="name">CPU AMD Ryzen 7 7800X3D (Up to 5.0GHz, 8 Nhân 16 Luồng)</a>
+                <div class="price"><span class="now">10.490.000đ</span><span class="was">11.500.000đ</span></div>
+                <div class="stars">★★★★★ <span class="count">(142)</span></div>
+                <a href="cart.html" class="btn">Thêm vào giỏ →</a>
+              </article>
+
+              <!-- 5. Mainboard ASUS B760M -->
+              <article class="product-card" data-category="mainboard" data-price="3890000" data-brand="asus">
+                <div class="img-wrap">
+                  <button class="wishlist" aria-label="Yêu thích">♡</button>
+                  <a href="product.html?id=main-b760m">
+                    <img src="image/mainboard.jpg"
+                         alt="Mainboard ASUS TUF GAMING B760M"
+                         onerror="this.onerror=null;this.src='https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&fit=crop&w=600&q=80';" />
+                  </a>
+                </div>
+                <div class="stock"><span class="dot"></span>Sẵn hàng · 19 chiếc</div>
+                <a href="product.html?id=main-b760m" class="name">Mainboard ASUS TUF GAMING B760M-PLUS WIFI D4</a>
+                <div class="price"><span class="now">3.890.000đ</span><span class="was">4.390.000đ</span></div>
+                <div class="stars">★★★★★ <span class="count">(53)</span></div>
+                <a href="cart.html" class="btn">Thêm vào giỏ →</a>
+              </article>
+
+              <!-- 6. RAM Kingston Fury DDR5 -->
+              <article class="product-card" data-category="ram" data-price="1590000" data-brand="kingston">
+                <div class="img-wrap">
+                  <span class="badge">New</span>
+                  <button class="wishlist" aria-label="Yêu thích">♡</button>
+                  <a href="product.html?id=ram-kingston-ddr5">
+                    <img src="image/ram.jpg"
+                         alt="RAM Kingston Fury Beast 16GB DDR5"
+                         onerror="this.onerror=null;this.src='https://images.unsplash.com/photo-1562976540-1502c2145186?auto=format&fit=crop&w=600&q=80';" />
+                  </a>
+                </div>
+                <div class="stock"><span class="dot"></span>Sẵn hàng · 34 bộ</div>
+                <a href="product.html?id=ram-kingston-ddr5" class="name">RAM Kingston Fury Beast 16GB (2x8GB) DDR5 5200MHz</a>
+                <div class="price"><span class="now">1.590.000đ</span><span class="was">1.850.000đ</span></div>
+                <div class="stars">★★★★★ <span class="count">(77)</span></div>
+                <a href="cart.html" class="btn">Thêm vào giỏ →</a>
+              </article>
+
+              <!-- 7. RAM Corsair DDR4 -->
+              <article class="product-card" data-category="ram" data-price="990000" data-brand="corsair">
+                <div class="img-wrap">
+                  <button class="wishlist" aria-label="Yêu thích">♡</button>
+                  <a href="product.html?id=ram-corsair-ddr4">
+                    <img src="image/ram.jpg"
+                         alt="RAM Corsair Vengeance LPX 16GB DDR4"
+                         onerror="this.onerror=null;this.src='https://images.unsplash.com/photo-1562976540-1502c2145186?auto=format&fit=crop&w=600&q=80';" />
+                  </a>
+                </div>
+                <div class="stock"><span class="dot"></span>Sẵn hàng · 50 bộ</div>
+                <a href="product.html?id=ram-corsair-ddr4" class="name">RAM Corsair Vengeance LPX 16GB (2x8GB) DDR4 3200MHz</a>
+                <div class="price"><span class="now">990.000đ</span><span class="was">1.190.000đ</span></div>
+                <div class="stars">★★★★★ <span class="count">(120)</span></div>
+                <a href="cart.html" class="btn">Thêm vào giỏ →</a>
+              </article>
+
+              <!-- 8. SSD Samsung 980 PRO 1TB -->
+              <article class="product-card" data-category="ssd" data-price="2590000" data-brand="samsung">
+                <div class="img-wrap">
+                  <button class="wishlist" aria-label="Yêu thích">♡</button>
+                  <a href="product.html?id=ssd-samsung-980pro">
+                    <img src="image/ssd.jpg"
+                         alt="SSD Samsung 980 PRO 1TB"
+                         onerror="this.onerror=null;this.src='https://images.unsplash.com/photo-1597872200969-2b65d56bd16b?auto=format&fit=crop&w=600&q=80';" />
+                  </a>
+                </div>
+                <div class="stock"><span class="dot"></span>Sẵn hàng · 45 chiếc</div>
+                <a href="product.html?id=ssd-samsung-980pro" class="name">Ổ cứng SSD Samsung 980 PRO 1TB PCIe NVMe 4.0</a>
+                <div class="price"><span class="now">2.590.000đ</span><span class="was">2.990.000đ</span></div>
+                <div class="stars">★★★★★ <span class="count">(189)</span></div>
+                <a href="cart.html" class="btn">Thêm vào giỏ →</a>
+              </article>
+
+              <!-- 9. Nguồn MSI MAG A750GL -->
+              <article class="product-card" data-category="psu" data-price="2490000" data-brand="msi">
+                <div class="img-wrap">
+                  <button class="wishlist" aria-label="Yêu thích">♡</button>
+                  <a href="product.html?id=psu-msi-750w">
+                    <img src="image/psu.jpg"
+                         alt="Nguồn MSI MAG A750GL 750W Gold"
+                         onerror="this.onerror=null;this.src='image/mainboard.jpg';" />
+                  </a>
+                </div>
+                <div class="stock"><span class="dot"></span>Sẵn hàng · 26 chiếc</div>
+                <a href="product.html?id=psu-msi-750w" class="name">Nguồn máy tính MSI MAG A750GL PCIE5 750W 80 Plus Gold</a>
+                <div class="price"><span class="now">2.490.000đ</span><span class="was">2.790.000đ</span></div>
+                <div class="stars">★★★★★ <span class="count">(58)</span></div>
+                <a href="cart.html" class="btn">Thêm vào giỏ →</a>
+              </article>
+
+              <!-- 10. Tản nhiệt nước AIO Corsair -->
+              <article class="product-card" data-category="cooler" data-price="3290000" data-brand="corsair">
+                <div class="img-wrap">
+                  <button class="wishlist" aria-label="Yêu thích">♡</button>
+                  <a href="product.html?id=cooler-corsair-aio">
+                    <img src="image/cooler.jpg"
+                         alt="Tản nhiệt nước AIO Corsair H100i"
+                         onerror="this.onerror=null;this.src='image/mainboard.jpg';" />
+                  </a>
+                </div>
+                <div class="stock"><span class="dot"></span>Sẵn hàng · 14 bộ</div>
+                <a href="product.html?id=cooler-corsair-aio" class="name">Tản nhiệt nước AIO Corsair iCUE H100i RGB ELITE</a>
+                <div class="price"><span class="now">3.290.000đ</span><span class="was">3.690.000đ</span></div>
+                <div class="stars">★★★★★ <span class="count">(41)</span></div>
+                <a href="cart.html" class="btn">Thêm vào giỏ →</a>
+              </article>
+
             </div>
           </div>
 
         </div>
       </div>
     </section>
-
-    <section class="brands">
-      <div class="container">
-        <div class="brand-row">
-          <a href="shop.html" class="brand-logo">ASUS</a>
-          <a href="shop.html" class="brand-logo">GIGABYTE</a>
-          <a href="shop.html" class="brand-logo">MSI</a>
-          <a href="shop.html" class="brand-logo">INTEL</a>
-          <a href="shop.html" class="brand-logo">AMD</a>
-          <a href="shop.html" class="brand-logo">CORSAIR</a>
-        </div>
-      </div>
-    </section>
-
   </main>
 
   <footer class="site-footer">
@@ -251,21 +339,21 @@
           <ul>
             <li><a href="pc-build.html">PC Build sẵn</a></li>
             <li><a href="linh-kien.html">Linh kiện PC</a></li>
-            <li><a href="gear.html">Màn hình & Gaming Gear</a></li>
+            <li><a href="gear.html">Màn hình &amp; Gaming Gear</a></li>
           </ul>
         </div>
         <div class="footer-col">
           <h4>Hỗ trợ khách hàng</h4>
           <ul>
             <li><a href="contact.html">Liên hệ bảo hành</a></li>
-            <li><a href="#">Hướng dẫn mua hàng</a></li>
-            <li><a href="#">Chính sách đổi trả</a></li>
+            <li><a href="contact.html">Hướng dẫn mua hàng</a></li>
+            <li><a href="contact.html">Chính sách đổi trả</a></li>
           </ul>
         </div>
         <div class="footer-col">
           <h4>Liên hệ</h4>
           <ul>
-            <li><a href="#">Địa chỉ: 123 Đường Nghiêm Xuân Yêm, Đại Kim, Hoàng Mai, Hà Nội</a></li>
+            <li><a href="contact.html">Địa chỉ: Đường Nghiêm Xuân Yêm, Đại Kim, Hoàng Mai, Hà Nội (Trường Đại học Thăng Long)</a></li>
             <li><a href="contact.html">Hotline: 0123 456 789</a></li>
           </ul>
         </div>
@@ -277,6 +365,80 @@
   </footer>
 
   <script src="assets/js/main.js" defer></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const grid = document.getElementById('lk-shop-grid');
+      const cards = Array.from(grid.querySelectorAll('.product-card'));
+      const countDisplay = document.getElementById('lk-count-display');
+      const searchInput = document.getElementById('lk-search-input');
+      const sortSelect = document.getElementById('lk-sort-select');
+      const resetBtn = document.getElementById('reset-filter-btn');
+
+      const applyFilters = () => {
+        const selectedCats = Array.from(document.querySelectorAll('input[name="category"]:checked')).map(i => i.value);
+        const selectedPrices = Array.from(document.querySelectorAll('input[name="price"]:checked')).map(i => i.value);
+        const selectedBrands = Array.from(document.querySelectorAll('input[name="brand"]:checked')).map(i => i.value);
+        const keyword = searchInput.value.trim().toLowerCase();
+
+        let visibleCount = 0;
+
+        cards.forEach(card => {
+          const cat = card.dataset.category;
+          const price = parseInt(card.dataset.price) || 0;
+          const brand = card.dataset.brand;
+          const name = card.querySelector('.name').innerText.toLowerCase();
+
+          const matchCat = selectedCats.length === 0 || selectedCats.includes(cat);
+          const matchBrand = selectedBrands.length === 0 || selectedBrands.includes(brand);
+          const matchKeyword = !keyword || name.includes(keyword);
+
+          let matchPrice = selectedPrices.length === 0;
+          if (!matchPrice) {
+            matchPrice = selectedPrices.some(range => {
+              if (range === 'under-3m') return price < 3000000;
+              if (range === '3m-10m') return price >= 3000000 && price <= 10000000;
+              if (range === 'over-10m') return price > 10000000;
+              return false;
+            });
+          }
+
+          if (matchCat && matchBrand && matchPrice && matchKeyword) {
+            card.style.display = 'flex';
+            visibleCount++;
+          } else {
+            card.style.display = 'none';
+          }
+        });
+
+        countDisplay.innerText = `Hiển thị ${visibleCount} trong ${cards.length} linh kiện`;
+      };
+
+      document.querySelectorAll('.filters input[type="checkbox"]').forEach(cb => {
+        cb.addEventListener('change', applyFilters);
+      });
+
+      searchInput.addEventListener('input', applyFilters);
+
+      sortSelect.addEventListener('change', () => {
+        const mode = sortSelect.value;
+        const sorted = [...cards].sort((a, b) => {
+          const pa = parseInt(a.dataset.price) || 0;
+          const pb = parseInt(b.dataset.price) || 0;
+          if (mode === 'asc') return pa - pb;
+          if (mode === 'desc') return pb - pa;
+          return 0;
+        });
+        sorted.forEach(c => grid.appendChild(c));
+      });
+
+      resetBtn.addEventListener('click', () => {
+        document.querySelectorAll('.filters input[type="checkbox"]').forEach(cb => cb.checked = false);
+        searchInput.value = '';
+        sortSelect.value = 'default';
+        applyFilters();
+      });
+    });
+  </script>
 </body>
 
 </html>

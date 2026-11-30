@@ -426,7 +426,7 @@
     <aside class="admin-sidebar">
       <div class="sidebar-brand">
         <a href="admin.html" class="brand"><span class="brand-mark">N</span> NTH PC</a>
-        <span class="sidebar-tag">ADMIN</span>
+        <span class="sidebar-tag" id="role-sidebar-tag">ADMIN</span>
       </div>
 
       <nav class="sidebar-nav" aria-label="Menu quản trị">
@@ -435,9 +435,11 @@
         <button class="nav-item" data-tab="orders">📦 Quản lý Đơn hàng</button>
         <button class="nav-item" data-tab="categories">🗂️ Quản lý Danh mục</button>
         <button class="nav-item" data-tab="users">👥 Quản lý Khách hàng</button>
+        <button class="nav-item" data-tab="permissions">🔑 Phân quyền Nhân viên</button>
       </nav>
 
       <div class="sidebar-footer">
+        <a href="staff.html">👷 Mở Cổng Nhân viên ↗</a>
         <a href="index.html" target="_blank">🌐 Xem trang bán hàng ↗</a>
         <a href="admin-login.html" id="logout-btn" style="color: #DC2626;">🚪 Đăng xuất</a>
       </div>
@@ -451,7 +453,7 @@
           <span style="font-size: 12px; color: var(--fg-mute, #64748B);">Showroom NTH PC · Khu vực Đại học Thăng Long, Hà Nội</span>
         </div>
         <div style="display: flex; align-items: center; gap: 12px;">
-          <span class="badge-pill badge-info">Admin: Quản trị viên</span>
+          <span class="badge-pill badge-info" id="role-topbar-badge">Admin: Quản trị viên</span>
         </div>
       </header>
 
@@ -685,6 +687,35 @@
           </div>
         </section>
 
+        <section class="tab-panel" id="tab-permissions">
+          <div class="panel-box">
+            <div class="panel-head">
+              <div>
+                <h2 style="font-size: 18px; margin: 0 0 4px;">Phân quyền tài khoản Nhân viên (<code>staff.html</code>)</h2>
+                <p style="font-size: 13px; color: var(--text-secondary, #6E6E73); margin: 0;">Bật hoặc tắt quyền cho nhóm Nhân viên bán hàng. Thay đổi có hiệu lực ngay trên Cổng Nhân viên.</p>
+              </div>
+              <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                <button type="button" class="action-btn" id="reset-perms-btn">Khôi phục mặc định</button>
+                <a href="staff.html" class="btn btn--indigo">Mở Cổng Nhân viên ↗</a>
+              </div>
+            </div>
+
+            <div class="table-wrap">
+              <table class="admin-table">
+                <thead>
+                  <tr>
+                    <th>Quyền nghiệp vụ</th>
+                    <th>Mô tả phạm vi</th>
+                    <th>Trạng thái cấp quyền</th>
+                    <th>Thao tác</th>
+                  </tr>
+                </thead>
+                <tbody id="admin-perms-body"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
       </main>
     </div>
   </div>
@@ -787,7 +818,8 @@
         products: 'Quản lý Sản phẩm (PC & Linh kiện)',
         orders: 'Quản lý Đơn hàng',
         categories: 'Quản lý Danh mục',
-        users: 'Quản lý Khách hàng'
+        users: 'Quản lý Khách hàng',
+        permissions: 'Phân quyền Nhân viên'
       };
       document.getElementById('page-title').innerText = titles[tabKey] || 'Dashboard';
     }
@@ -983,14 +1015,84 @@
       renderUsers();
     }
 
+    (function guardAdminAccess() {
+      const role = sessionStorage.getItem('nthpc_role') || 'admin';
+      if (role === 'staff') {
+        window.location.replace('staff.html');
+        return;
+      }
+      const userName = sessionStorage.getItem('nthpc_user_name') || 'Quản trị viên';
+      const badge = document.getElementById('role-topbar-badge');
+      if (badge) badge.textContent = `Admin: ${userName}`;
+    })();
+
+    const DEFAULT_STAFF_PERMS = {
+      orders: true,
+      stock: true,
+      support: true,
+      editPrice: false
+    };
+
+    const PERM_DEFS = [
+      { key: 'orders', name: 'Xử lý & cập nhật đơn hàng', desc: 'Cho phép xác nhận đơn, chuyển trạng thái Đang giao / Hoàn thành' },
+      { key: 'stock', name: 'Cập nhật số lượng tồn kho', desc: 'Cho phép kiểm tra và điều chỉnh tồn kho trong staff.html' },
+      { key: 'support', name: 'Hỗ trợ Bảo hành & CSKH', desc: 'Cho phép tiếp nhận và xử lý phiếu bảo hành, tư vấn khách hàng' },
+      { key: 'editPrice', name: 'Chỉnh sửa giá bán sản phẩm', desc: 'Mặc định tắt để đảm bảo chỉ Admin được thay đổi giá niêm yết' }
+    ];
+
+    function getStaffPerms() {
+      try {
+        const saved = JSON.parse(localStorage.getItem('nthpc_staff_perms') || 'null');
+        return Object.assign({}, DEFAULT_STAFF_PERMS, saved || {});
+      } catch (e) {
+        return Object.assign({}, DEFAULT_STAFF_PERMS);
+      }
+    }
+
+    function renderStaffPerms() {
+      const perms = getStaffPerms();
+      const tbody = document.getElementById('admin-perms-body');
+      if (!tbody) return;
+      tbody.innerHTML = PERM_DEFS.map((p) => {
+        const enabled = Boolean(perms[p.key]);
+        return `
+          <tr>
+            <td><strong>${p.name}</strong></td>
+            <td style="font-size:13px;color:#6E6E73;">${p.desc}</td>
+            <td><span class="badge-pill ${enabled ? 'badge-success' : 'badge-danger'}">${enabled ? '✓ Đang bật' : '🔒 Đang khóa'}</span></td>
+            <td>
+              <button type="button" class="action-btn" onclick="toggleStaffPerm('${p.key}')">
+                ${enabled ? 'Khóa quyền' : 'Cấp quyền'}
+              </button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function toggleStaffPerm(key) {
+      const perms = getStaffPerms();
+      perms[key] = !perms[key];
+      localStorage.setItem('nthpc_staff_perms', JSON.stringify(perms));
+      renderStaffPerms();
+    }
+
+    document.getElementById('reset-perms-btn').addEventListener('click', () => {
+      localStorage.setItem('nthpc_staff_perms', JSON.stringify(DEFAULT_STAFF_PERMS));
+      renderStaffPerms();
+    });
+
     document.getElementById('logout-btn').addEventListener('click', () => {
       sessionStorage.removeItem('nthpc_admin_auth');
+      sessionStorage.removeItem('nthpc_role');
+      sessionStorage.removeItem('nthpc_user_name');
     });
 
     renderProducts();
     renderOrders();
     renderCategories();
     renderUsers();
+    renderStaffPerms();
   </script>
 </body>
 
