@@ -41,7 +41,6 @@ CREATE TABLE IF NOT EXISTS products (
     max_bus INT,       -- Mức Bus tối đa Mainboard/CPU hỗ trợ
     tdp INT,           -- Công suất tiêu thụ của CPU/VGA
     psu_wattage INT,   -- Công suất cấp của bộ nguồn PSU (VD: 750)
-    form_factor VARCHAR(50),
     FOREIGN KEY (category_id) REFERENCES categories(category_id) ON DELETE SET NULL
 );
 
