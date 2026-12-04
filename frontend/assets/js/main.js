@@ -555,3 +555,74 @@
     });
   });
 })();
+/* === ĐỒNG BỘ GIÁ TỪ ADMIN (localStorage: nthpc_products) CHO TOÀN BỘ WEBSITE === */
+(function initGlobalPriceSync() {
+  const CODE_TO_ID = {
+    'NTH01': 'pc-gaming-nth01',
+    'NTH02': 'pc-office-nth02',
+    'VGA4070': 'vga-rtx4070ti',
+    'KB-F87': 'kb-aula-f87',
+    'LG144': 'monitor-lg-144hz'
+  };
+
+  const formatVND = (num) => Number(num).toLocaleString('vi-VN') + 'đ';
+
+  function syncAllPagesPrices() {
+    let savedProducts;
+    try {
+      savedProducts = JSON.parse(localStorage.getItem('nthpc_products') || 'null');
+    } catch (e) {
+      return;
+    }
+    if (!Array.isArray(savedProducts) || !savedProducts.length) return;
+
+    const params = new URLSearchParams(window.location.search);
+    const currentDetailId = params.get('id');
+
+    savedProducts.forEach((p) => {
+      const newPriceText = formatVND(p.price);
+      const mappedId = CODE_TO_ID[p.code];
+      const pNameLower = (p.name || '').trim().toLowerCase();
+
+      // 1. Cập nhật trên các thẻ sản phẩm (index, pc-build, linh-kien, gear)
+      if (mappedId) {
+        document.querySelectorAll(`a[href*="product.html?id=${mappedId}"]`).forEach((link) => {
+          const card = link.closest('.product-card, .bento-card, .compact-card, tr');
+          const priceEl = card?.querySelector('.price .now') || card?.querySelector('.price');
+          if (priceEl) priceEl.textContent = newPriceText;
+        });
+      }
+
+      // 2. Khớp theo tên sản phẩm trên tất cả các trang danh sách & giỏ hàng
+      document.querySelectorAll('.product-card, .compact-card, .cart-item, tr').forEach((container) => {
+        const nameEl = container.querySelector('.name, .cart-item-title, td strong');
+        if (!nameEl) return;
+        const domName = nameEl.textContent.trim().toLowerCase();
+        if (domName === pNameLower || (pNameLower.length > 8 && domName.includes(pNameLower))) {
+          const priceEl =
+            container.querySelector('.price .now') ||
+            container.querySelector('.price') ||
+            container.querySelector('.item-price');
+          if (priceEl) priceEl.textContent = newPriceText;
+        }
+      });
+
+      // 3. Cập nhật nếu đang mở trang chi tiết product.html?id=...
+      if (currentDetailId && mappedId === currentDetailId) {
+        const detailPriceEl = document.querySelector('.product-price .now, .pdp-price .now, .price .now, #product-price');
+        if (detailPriceEl) detailPriceEl.textContent = newPriceText;
+      }
+    });
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', syncAllPagesPrices);
+  } else {
+    syncAllPagesPrices();
+  }
+
+  // Tự động cập nhật ngay lập tức khi tab Admin lưu giá mới
+  window.addEventListener('storage', (e) => {
+    if (e.key === 'nthpc_products') syncAllPagesPrices();
+  });
+})();
