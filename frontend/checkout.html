@@ -89,12 +89,12 @@
 </head>
 
 <body>
-  <a class="skip-link" href="#main">Skip to content</a>
+  <a class="skip-link" href="#main">Chuyển đến nội dung chính</a>
 
   <div class="utility">
     <div class="container">
-      <span class="promo"><span class="tag">SALE</span>Miễn phí ship trong nội thành Hà Nội!</span>
-      <span class="links"><a href="#">Tra cứu đơn hàng</a><a href="contact.html">Hỗ trợ</a><a href="#">VN · VND</a></span>
+      <span class="promo"><span class="tag">ƯU ĐÃI</span>Miễn phí ship trong nội thành Hà Nội!</span>
+      <span class="links"><a href="contact.html#gui-yeu-cau">Tra cứu đơn hàng</a><a href="contact.html#bao-hanh">Hỗ trợ</a><a href="#">VN · VND</a></span>
     </div>
   </div>
 
@@ -103,31 +103,21 @@
       <a href="index.html" class="brand"><span class="brand-mark">N</span> NTH PC</a>
       <form class="search" role="search" onsubmit="event.preventDefault();">
         <input type="text" placeholder="Tìm kiếm PC, linh kiện, gear…" />
-        <button type="submit" aria-label="Search"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"
+        <button type="submit" aria-label="Tìm kiếm"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"
             stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
             <circle cx="11" cy="11" r="7" />
             <path d="M21 21l-4.3-4.3" />
           </svg></button>
       </form>
       <div class="icon-row">
-        <a href="#" class="icon-btn" aria-label="Account"><svg width="20" height="20" viewBox="0 0 24 24" fill="none"
-            stroke="currentColor" stroke-width="2" stroke-linecap="round">
-            <circle cx="12" cy="8" r="4" />
-            <path d="M4 21c0-4 4-7 8-7s8 3 8 7" />
-          </svg></a>
-        <a href="#" class="icon-btn" aria-label="Wishlist"><svg width="20" height="20" viewBox="0 0 24 24" fill="none"
-            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path
-              d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" />
-          </svg><span class="count">3</span></a>
-        <a href="cart.html" class="icon-btn icon-btn--cart" aria-label="Cart"><svg width="20" height="20"
+        <a href="cart.html" class="icon-btn icon-btn--cart" aria-label="Giỏ hàng"><svg width="20" height="20"
             viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
             stroke-linejoin="round">
             <path d="M6 2l-2 5v13a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7l-2-5z" />
             <path d="M4 7h16" />
             <path d="M16 11a4 4 0 0 1-8 0" />
-          </svg><span class="count">4</span></a>
-        <button class="nav-toggle" aria-label="Open menu">≡</button>
+          </svg><span class="count">0</span></a>
+        <button class="nav-toggle" aria-label="Mở menu">≡</button>
       </div>
     </div>
   </header>
@@ -254,9 +244,9 @@
               </div>
 
               <label class="pay-option" style="margin-bottom: 0;">
-                <input type="radio" name="payment" value="MOMO" />
+                <input type="radio" name="payment" value="CARD" />
                 <div>
-                  <strong style="display: block; font-size: var(--text-sm);">Ví điện tử MoMo / ZaloPay / Thẻ quốc tế</strong>
+                  <strong style="display: block; font-size: var(--text-sm);">Thẻ quốc tế (Visa / Mastercard)</strong>
                   <span style="font-size: 12px; color: var(--fg-mute);">Hỗ trợ trả góp 0% lãi suất qua thẻ tín dụng Visa/Mastercard.</span>
                 </div>
               </label>
@@ -264,42 +254,15 @@
           </div>
 
           <aside class="cart-summary">
-            <h3>Đơn hàng của bạn (4 sản phẩm)</h3>
+            <h3 id="checkout-order-title">Đơn hàng của bạn (0 sản phẩm)</h3>
 
-            <div style="margin-bottom: var(--s4);">
-              <div class="mini-item">
-                <img src="image/pcgaming.jpg" alt="PC Gaming" />
-                <div style="flex: 1;">
-                  <div style="font-weight: 600; font-size: 13px;">PC Gaming NTH-01 (i5 12400F / RTX 3060)</div>
-                  <div style="font-size: 12px; color: var(--fg-mute);">SL: 1 × 14.990.000đ</div>
-                </div>
-                <strong style="font-size: 13px;">14.990.000đ</strong>
-              </div>
+            <div id="checkout-items-list" style="margin-bottom: var(--s4);"></div>
 
-              <div class="mini-item">
-                <img src="image/vga.jpg" alt="VGA RTX 4070 Ti" />
-                <div style="flex: 1;">
-                  <div style="font-weight: 600; font-size: 13px;">VGA ASUS ROG Strix RTX 4070 Ti</div>
-                  <div style="font-size: 12px; color: var(--fg-mute);">SL: 1 × 24.590.000đ</div>
-                </div>
-                <strong style="font-size: 13px;">24.590.000đ</strong>
-              </div>
-
-              <div class="mini-item" style="border-bottom: none; margin-bottom: 0; padding-bottom: 0;">
-                <img src="image/akko.jpg" alt="Bàn phím Akko" />
-                <div style="flex: 1;">
-                  <div style="font-weight: 600; font-size: 13px;">Bàn phím cơ AKKO 3098B Multi-modes</div>
-                  <div style="font-size: 12px; color: var(--fg-mute);">SL: 2 × 1.890.000đ</div>
-                </div>
-                <strong style="font-size: 13px;">3.780.000đ</strong>
-              </div>
-            </div>
-
-            <div class="cart-line"><span>Tạm tính</span><span style="font-family:var(--ff-display); font-weight:600; color:var(--ink)">43.360.000đ</span></div>
+            <div class="cart-line"><span>Tạm tính</span><span id="checkout-subtotal" style="font-family:var(--ff-display); font-weight:600; color:var(--ink)">0đ</span></div>
             <div class="cart-line"><span>Phí giao hàng hỏa tốc</span><span style="color: var(--emerald); font-weight: 600">Miễn phí</span></div>
-            <div class="cart-line"><span>Mã giảm giá (KHUYENMAIPC)</span><span style="color: var(--rose); font-family:var(--ff-display); font-weight:600">−500.000đ</span></div>
+            <div class="cart-line"><span>Mã giảm giá (KHUYENMAIPC)</span><span id="checkout-discount" style="color: var(--rose); font-family:var(--ff-display); font-weight:600">0đ</span></div>
 
-            <div class="cart-line is-total"><span>Tổng thanh toán</span><span>42.860.000đ</span></div>
+            <div class="cart-line is-total"><span>Tổng thanh toán</span><span id="checkout-total">0đ</span></div>
 
             <button type="submit" class="btn btn--indigo btn--block" style="justify-content: center; margin-bottom: 10px;">
               Hoàn tất đặt hàng →
@@ -385,6 +348,56 @@
         });
       });
 
+      const escapeHtml = (str) => String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+      const formatVND = (amount) => Number(amount || 0).toLocaleString('vi-VN') + 'đ';
+
+      const renderCheckoutSummary = () => {
+        const items = window.NTHCart ? window.NTHCart.get() : [];
+        const listEl = document.getElementById('checkout-items-list');
+        const titleEl = document.getElementById('checkout-order-title');
+        const totalQty = items.reduce((sum, item) => sum + (parseInt(item.qty, 10) || 1), 0);
+        const subtotal = items.reduce((sum, item) => sum + (item.price || 0) * (parseInt(item.qty, 10) || 1), 0);
+        const activePromo = localStorage.getItem('nthpc_promo') || 'KHUYENMAIPC';
+        const discount = (subtotal > 0 && activePromo === 'KHUYENMAIPC') ? Math.min(500000, subtotal) : 0;
+        const total = Math.max(0, subtotal - discount);
+
+        if (titleEl) titleEl.innerText = `Đơn hàng của bạn (${totalQty} sản phẩm)`;
+        if (listEl) {
+          if (items.length === 0) {
+            listEl.innerHTML = '<div style="padding: 16px 0; text-align: center; color: var(--fg-mute); font-size: 13px;">Chưa có sản phẩm nào trong giỏ hàng.</div>';
+          } else {
+            listEl.innerHTML = items.map((item, idx) => {
+              const qty = parseInt(item.qty, 10) || 1;
+              const lineTotal = (item.price || 0) * qty;
+              const isLast = idx === items.length - 1;
+              return `
+                <div class="mini-item" ${isLast ? 'style="border-bottom: none; margin-bottom: 0; padding-bottom: 0;"' : ''}>
+                  <img src="${escapeHtml(item.img || 'image/pcgaming.jpg')}" alt="${escapeHtml(item.name)}" />
+                  <div style="flex: 1;">
+                    <div style="font-weight: 600; font-size: 13px;">${escapeHtml(item.name)}</div>
+                    <div style="font-size: 12px; color: var(--fg-mute);">SL: ${qty} × ${formatVND(item.price || 0)}</div>
+                  </div>
+                  <strong style="font-size: 13px;">${formatVND(lineTotal)}</strong>
+                </div>
+              `;
+            }).join('');
+          }
+        }
+
+        const subtotalEl = document.getElementById('checkout-subtotal');
+        const discountEl = document.getElementById('checkout-discount');
+        const totalEl = document.getElementById('checkout-total');
+        if (subtotalEl) subtotalEl.innerText = formatVND(subtotal);
+        if (discountEl) discountEl.innerText = discount > 0 ? `−${formatVND(discount)}` : '0đ';
+        if (totalEl) totalEl.innerText = formatVND(total);
+      };
+
+      renderCheckoutSummary();
+
       const checkoutForm = document.getElementById('checkout-form');
       const checkoutSection = document.getElementById('checkout-section');
       const successSection = document.getElementById('order-success-section');
@@ -400,7 +413,7 @@
         const payTextMap = {
           'COD': 'Thanh toán tiền mặt khi nhận hàng (COD)',
           'VIETQR': 'Chuyển khoản ngân hàng qua VietQR',
-          'MOMO': 'Ví điện tử / Thẻ quốc tế'
+          'CARD': 'Thẻ quốc tế (Visa / Mastercard)'
         };
 
         document.getElementById('confirm-name').innerText = name;
@@ -408,6 +421,8 @@
         document.getElementById('confirm-address').innerText = address;
         document.getElementById('confirm-payment').innerText = payTextMap[selectedPay];
         document.getElementById('order-code').innerText = '#NTH' + Math.floor(100000 + Math.random() * 900000);
+
+        if (window.NTHCart) window.NTHCart.clear();
 
         checkoutSection.style.display = 'none';
         successSection.style.display = 'block';

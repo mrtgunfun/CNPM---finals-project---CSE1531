@@ -16,12 +16,12 @@
 </head>
 
 <body>
-  <a class="skip-link" href="#main">Skip to content</a>
+  <a class="skip-link" href="#main">Chuyển đến nội dung chính</a>
 
   <div class="utility">
     <div class="container">
-      <span class="promo"><span class="tag">SALE</span>Miễn phí ship trong nội thành Hà Nội!</span>
-      <span class="links"><a href="#">Tra cứu đơn hàng</a><a href="contact.html">Hỗ trợ</a><a href="#">VN · VND</a></span>
+      <span class="promo"><span class="tag">ƯU ĐÃI</span>Miễn phí ship trong nội thành Hà Nội!</span>
+      <span class="links"><a href="contact.html#gui-yeu-cau">Tra cứu đơn hàng</a><a href="contact.html#bao-hanh">Hỗ trợ</a><a href="#">VN · VND</a></span>
     </div>
   </div>
 
@@ -30,31 +30,21 @@
       <a href="index.html" class="brand"><span class="brand-mark">N</span> NTH PC</a>
       <form class="search" role="search" onsubmit="event.preventDefault();">
         <input type="text" placeholder="Tìm kiếm PC, linh kiện, gear…" />
-        <button type="submit" aria-label="Search"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"
+        <button type="submit" aria-label="Tìm kiếm"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"
             stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
             <circle cx="11" cy="11" r="7" />
             <path d="M21 21l-4.3-4.3" />
           </svg></button>
       </form>
       <div class="icon-row">
-        <a href="#" class="icon-btn" aria-label="Account"><svg width="20" height="20" viewBox="0 0 24 24" fill="none"
-            stroke="currentColor" stroke-width="2" stroke-linecap="round">
-            <circle cx="12" cy="8" r="4" />
-            <path d="M4 21c0-4 4-7 8-7s8 3 8 7" />
-          </svg></a>
-        <a href="#" class="icon-btn" aria-label="Wishlist"><svg width="20" height="20" viewBox="0 0 24 24" fill="none"
-            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path
-              d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" />
-          </svg><span class="count">3</span></a>
-        <a href="cart.html" class="icon-btn icon-btn--cart" aria-label="Cart"><svg width="20" height="20"
+        <a href="cart.html" class="icon-btn icon-btn--cart" aria-label="Giỏ hàng"><svg width="20" height="20"
             viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
             stroke-linejoin="round">
             <path d="M6 2l-2 5v13a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7l-2-5z" />
             <path d="M4 7h16" />
             <path d="M16 11a4 4 0 0 1-8 0" />
-          </svg><span class="count" id="header-cart-count">4</span></a>
-        <button class="nav-toggle" aria-label="Open menu">≡</button>
+          </svg><span class="count" id="header-cart-count">0</span></a>
+        <button class="nav-toggle" aria-label="Mở menu">≡</button>
       </div>
     </div>
   </header>
@@ -102,54 +92,7 @@
         <div class="cart-layout">
 
           <div>
-            <div class="cart-list" id="cart-list-container">
-
-              <article class="cart-row" data-unit-price="14990000">
-                <div class="pic"><img src="image/pcgaming.jpg" alt="PC Gaming NTH-01" /></div>
-                <div class="info">
-                  <div class="name">PC Gaming NTH-01 (i5 12400F / RTX 3060)</div>
-                  <div class="variant">Cấu hình: RAM 16GB · SSD 512GB NVMe · FreeDOS</div>
-                </div>
-                <div class="qty">
-                  <button type="button" data-act="-" aria-label="Decrease">−</button>
-                  <input type="text" value="1" inputmode="numeric" aria-label="Quantity" />
-                  <button type="button" data-act="+" aria-label="Increase">+</button>
-                </div>
-                <span class="subtotal">14.990.000đ</span>
-                <button type="button" class="remove" aria-label="Remove">✕</button>
-              </article>
-
-              <article class="cart-row" data-unit-price="24590000">
-                <div class="pic"><img src="image/vga.jpg" alt="VGA RTX 4070 Ti" /></div>
-                <div class="info">
-                  <div class="name">VGA ASUS ROG Strix GeForce RTX 4070 Ti</div>
-                  <div class="variant">Dung lượng: 12GB GDDR6X · Bảo hành 36 tháng</div>
-                </div>
-                <div class="qty">
-                  <button type="button" data-act="-" aria-label="Decrease">−</button>
-                  <input type="text" value="1" inputmode="numeric" aria-label="Quantity" />
-                  <button type="button" data-act="+" aria-label="Increase">+</button>
-                </div>
-                <span class="subtotal">24.590.000đ</span>
-                <button type="button" class="remove" aria-label="Remove">✕</button>
-              </article>
-
-              <article class="cart-row" data-unit-price="1890000">
-                <div class="pic"><img src="image/akko.jpg" alt="Bàn phím Akko" /></div>
-                <div class="info">
-                  <div class="name">Bàn phím cơ AKKO 3098B Multi-modes</div>
-                  <div class="variant">Switch: CS Jelly White · Layout 98 phím</div>
-                </div>
-                <div class="qty">
-                  <button type="button" data-act="-" aria-label="Decrease">−</button>
-                  <input type="text" value="2" inputmode="numeric" aria-label="Quantity" />
-                  <button type="button" data-act="+" aria-label="Increase">+</button>
-                </div>
-                <span class="subtotal">3.780.000đ</span>
-                <button type="button" class="remove" aria-label="Remove">✕</button>
-              </article>
-
-            </div>
+            <div class="cart-list" id="cart-list-container"></div>
 
             <div style="margin-top: var(--s5); display: flex; gap: var(--s3); flex-wrap: wrap">
               <a href="pc-build.html" class="btn btn--ghost">← Tiếp tục mua hàng</a>
@@ -206,10 +149,6 @@
             <a href="checkout.html" class="btn btn--indigo btn--block" id="checkout-btn">Tiến hành thanh toán →</a>
 
             <div style="display: flex; justify-content: center; gap: 8px; margin-top: var(--s5); flex-wrap: wrap">
-              <span
-                style="font-family: var(--ff-mono); font-size: 11px; color: var(--fg-mute); padding: 6px 10px; background: var(--bg); border: 1px solid var(--border-card); border-radius: 10px">MOMO</span>
-              <span
-                style="font-family: var(--ff-mono); font-size: 11px; color: var(--fg-mute); padding: 6px 10px; background: var(--bg); border: 1px solid var(--border-card); border-radius: 10px">ZALOPAY</span>
               <span
                 style="font-family: var(--ff-mono); font-size: 11px; color: var(--fg-mute); padding: 6px 10px; background: var(--bg); border: 1px solid var(--border-card); border-radius: 10px">VIETQR</span>
               <span
@@ -270,39 +209,30 @@
 
   <script>
     document.addEventListener('DOMContentLoaded', () => {
-      const formatVND = (amount) => {
-        return amount.toLocaleString('vi-VN') + 'đ';
-      };
+      const escapeHtml = (str) => String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
 
-      const updateCartSummary = () => {
-        const rows = document.querySelectorAll('.cart-row');
-        let totalQtySum = 0;
-        let subtotal = 0;
+      const formatVND = (amount) => Number(amount || 0).toLocaleString('vi-VN') + 'đ';
 
-        rows.forEach(row => {
-          const unitPrice = parseInt(row.getAttribute('data-unit-price')) || 0;
-          const qtyInput = row.querySelector('.qty input');
-          let qty = parseInt(qtyInput.value) || 1;
-          
-          if (qty < 1) {
-            qty = 1;
-            qtyInput.value = 1;
-          }
+      const cartListContainer = document.getElementById('cart-list-container');
+      const headDesc = document.getElementById('cart-head-desc');
+      const checkoutBtn = document.getElementById('checkout-btn');
+      const promoInput = document.getElementById('promo-code-input');
+      const applyPromoBtn = document.getElementById('apply-promo-btn');
 
-          const rowSubtotal = unitPrice * qty;
-          row.querySelector('.subtotal').innerText = formatVND(rowSubtotal);
+      let activePromo = 'KHUYENMAIPC';
 
-          totalQtySum += qty;
-          subtotal += rowSubtotal;
-        });
-
-        const discount = subtotal > 0 ? 500000 : 0;
+      const updateSummary = (items) => {
+        const totalQtySum = items.reduce((sum, item) => sum + (parseInt(item.qty, 10) || 1), 0);
+        const subtotal = items.reduce((sum, item) => sum + (item.price || 0) * (parseInt(item.qty, 10) || 1), 0);
+        const discount = (subtotal > 0 && activePromo === 'KHUYENMAIPC') ? Math.min(500000, subtotal) : 0;
         const total = Math.max(0, subtotal - discount);
 
         const subtotalLabel = document.getElementById('cart-subtotal-label');
-        if (subtotalLabel) {
-          subtotalLabel.innerText = `Tạm tính (${totalQtySum} sản phẩm)`;
-        }
+        if (subtotalLabel) subtotalLabel.innerText = `Tạm tính (${totalQtySum} sản phẩm)`;
 
         const subtotalEl = document.getElementById('cart-subtotal');
         if (subtotalEl) subtotalEl.innerText = formatVND(subtotal);
@@ -313,72 +243,105 @@
         const totalEl = document.getElementById('cart-total');
         if (totalEl) totalEl.innerText = formatVND(total);
 
-        const headerBadge = document.getElementById('header-cart-count');
-        if (headerBadge) headerBadge.innerText = totalQtySum;
+        if (window.NTHCart) window.NTHCart.updateBadge(items);
 
-        const headDesc = document.getElementById('cart-head-desc');
-        const cartListContainer = document.getElementById('cart-list-container');
-        const checkoutBtn = document.getElementById('checkout-btn');
-
-        if (rows.length === 0) {
+        if (items.length === 0) {
           if (headDesc) headDesc.innerText = 'Giỏ hàng của bạn đang trống.';
-          if (cartListContainer) {
-            cartListContainer.innerHTML = '<div style="padding: 40px 0; text-align: center; color: var(--fg-mute); font-family: var(--ff-mono);">Không có sản phẩm nào trong giỏ hàng.</div>';
-          }
           if (checkoutBtn) {
             checkoutBtn.style.pointerEvents = 'none';
             checkoutBtn.style.opacity = '0.5';
           }
         } else {
-          if (headDesc) headDesc.innerText = `${rows.length} loại sản phẩm · Sẵn sàng giao hàng. Miễn phí vận chuyển hỏa tốc trong nội thành Hà Nội.`;
+          if (headDesc) headDesc.innerText = `${items.length} loại sản phẩm · Sẵn sàng giao hàng. Miễn phí vận chuyển hỏa tốc trong nội thành Hà Nội.`;
+          if (checkoutBtn) {
+            checkoutBtn.style.pointerEvents = '';
+            checkoutBtn.style.opacity = '';
+          }
         }
       };
 
-      const bindCartRowEvents = (row) => {
-        const decBtn = row.querySelector('button[data-act="-"]');
-        const incBtn = row.querySelector('button[data-act="+"]');
-        const qtyInput = row.querySelector('.qty input');
-        const removeBtn = row.querySelector('.remove');
+      const renderCart = () => {
+        const items = window.NTHCart ? window.NTHCart.get() : [];
 
-        if (decBtn) {
-          decBtn.addEventListener('click', () => {
-            let current = parseInt(qtyInput.value) || 1;
-            if (current > 1) {
-              qtyInput.value = current - 1;
-              updateCartSummary();
+        if (items.length === 0) {
+          cartListContainer.innerHTML = '<div style="padding: 40px 0; text-align: center; color: var(--fg-mute); font-family: var(--ff-mono);">Không có sản phẩm nào trong giỏ hàng.</div>';
+          updateSummary(items);
+          return;
+        }
+
+        cartListContainer.innerHTML = items.map((item, idx) => `
+          <article class="cart-row" data-index="${idx}" data-unit-price="${item.price || 0}">
+            <div class="pic"><img src="${escapeHtml(item.img || 'image/pcgaming.jpg')}" alt="${escapeHtml(item.name)}" /></div>
+            <div class="info">
+              <div class="name">${escapeHtml(item.name)}</div>
+              <div class="variant">${escapeHtml(item.variant || 'Chính hãng · Bảo hành 36 tháng')}</div>
+            </div>
+            <div class="qty">
+              <button type="button" data-act="-" aria-label="Decrease">−</button>
+              <input type="text" value="${parseInt(item.qty, 10) || 1}" inputmode="numeric" aria-label="Quantity" />
+              <button type="button" data-act="+" aria-label="Increase">+</button>
+            </div>
+            <span class="subtotal">${formatVND((item.price || 0) * (parseInt(item.qty, 10) || 1))}</span>
+            <button type="button" class="remove" aria-label="Remove">✕</button>
+          </article>
+        `).join('');
+
+        cartListContainer.querySelectorAll('.cart-row').forEach((row) => {
+          const idx = parseInt(row.dataset.index, 10);
+          const decBtn = row.querySelector('button[data-act="-"]');
+          const incBtn = row.querySelector('button[data-act="+"]');
+          const qtyInput = row.querySelector('.qty input');
+          const removeBtn = row.querySelector('.remove');
+
+          decBtn && decBtn.addEventListener('click', () => {
+            const currentItems = window.NTHCart.get();
+            if (currentItems[idx] && currentItems[idx].qty > 1) {
+              currentItems[idx].qty -= 1;
+              window.NTHCart.save(currentItems);
+              renderCart();
             }
           });
-        }
 
-        if (incBtn) {
-          incBtn.addEventListener('click', () => {
-            let current = parseInt(qtyInput.value) || 1;
-            qtyInput.value = current + 1;
-            updateCartSummary();
-          });
-        }
-
-        if (qtyInput) {
-          qtyInput.addEventListener('change', () => {
-            let current = parseInt(qtyInput.value);
-            if (isNaN(current) || current < 1) {
-              qtyInput.value = 1;
+          incBtn && incBtn.addEventListener('click', () => {
+            const currentItems = window.NTHCart.get();
+            if (currentItems[idx]) {
+              currentItems[idx].qty = (parseInt(currentItems[idx].qty, 10) || 1) + 1;
+              window.NTHCart.save(currentItems);
+              renderCart();
             }
-            updateCartSummary();
           });
-        }
 
-        if (removeBtn) {
-          removeBtn.addEventListener('click', () => {
-            row.remove();
-            updateCartSummary();
+          qtyInput && qtyInput.addEventListener('change', () => {
+            const currentItems = window.NTHCart.get();
+            let val = parseInt(qtyInput.value, 10);
+            if (isNaN(val) || val < 1) val = 1;
+            if (currentItems[idx]) {
+              currentItems[idx].qty = val;
+              window.NTHCart.save(currentItems);
+              renderCart();
+            }
           });
-        }
+
+          removeBtn && removeBtn.addEventListener('click', () => {
+            const currentItems = window.NTHCart.get();
+            currentItems.splice(idx, 1);
+            window.NTHCart.save(currentItems);
+            renderCart();
+          });
+        });
+
+        updateSummary(items);
       };
 
-      document.querySelectorAll('.cart-row').forEach(row => bindCartRowEvents(row));
+      if (applyPromoBtn && promoInput) {
+        applyPromoBtn.addEventListener('click', () => {
+          activePromo = promoInput.value.trim().toUpperCase();
+          localStorage.setItem('nthpc_promo', activePromo);
+          updateSummary(window.NTHCart ? window.NTHCart.get() : []);
+        });
+      }
 
-      updateCartSummary();
+      renderCart();
     });
   </script>
 </body>
