@@ -137,7 +137,7 @@
             <h2 style="font-size: var(--text-xl); margin-bottom: var(--s2);">Gửi yêu cầu hỗ trợ</h2>
             <p style="font-size: var(--text-sm); color: var(--fg-mute); margin-bottom: var(--s5);">Vui lòng điền thông tin bên dưới, nhân viên NTH PC sẽ liên hệ lại với bạn trong vòng 15 phút.</p>
 
-            <form onsubmit="event.preventDefault(); alert('Cảm ơn bạn! Yêu cầu hỗ trợ đã được gửi thành công.'); this.reset();">
+            <form id="contact-support-form" novalidate>
               <div style="margin-bottom: var(--s4);">
                 <label style="display: block; font-size: 11.5px; font-weight: 600; margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--fg-mute);">Họ và tên *</label>
                 <input type="text" required placeholder="Ví dụ: Nguyễn Văn A" style="width: 100%; padding: 11px 14px; border: 1px solid var(--border-strong); border-radius: 10px; background: var(--bg-body); font-family: inherit; font-size: var(--text-sm);" />

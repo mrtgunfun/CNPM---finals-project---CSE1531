@@ -332,8 +332,39 @@
       };
 
       if (applyPromoBtn && promoInput) {
+        let promoErr = document.getElementById('promo-error-msg');
+        if (!promoErr) {
+          promoErr = document.createElement('div');
+          promoErr.id = 'promo-error-msg';
+          promoErr.className = 'field-error';
+          promoErr.style.marginBottom = '10px';
+          promoInput.parentElement.insertAdjacentElement('afterend', promoErr);
+        }
+
+        promoInput.addEventListener('input', () => {
+          promoInput.classList.remove('is-invalid');
+          promoErr.textContent = '';
+        });
+
         applyPromoBtn.addEventListener('click', () => {
-          activePromo = promoInput.value.trim().toUpperCase();
+          const code = promoInput.value.trim().toUpperCase();
+          if (!code) {
+            promoInput.classList.add('is-invalid');
+            promoErr.textContent = 'Vui lòng nhập mã giảm giá.';
+            promoInput.focus();
+            return;
+          }
+          if (code !== 'KHUYENMAIPC') {
+            promoInput.classList.add('is-invalid');
+            promoErr.textContent = 'Mã giảm giá không hợp lệ (thử: KHUYENMAIPC).';
+            activePromo = '';
+            localStorage.setItem('nthpc_promo', '');
+            updateSummary(window.NTHCart ? window.NTHCart.get() : []);
+            return;
+          }
+          promoInput.classList.remove('is-invalid');
+          promoErr.textContent = '';
+          activePromo = code;
           localStorage.setItem('nthpc_promo', activePromo);
           updateSummary(window.NTHCart ? window.NTHCart.get() : []);
         });
