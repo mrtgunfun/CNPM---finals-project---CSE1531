@@ -94,7 +94,7 @@
   <div class="utility">
     <div class="container">
       <span class="promo"><span class="tag">ƯU ĐÃI</span>Miễn phí ship trong nội thành Hà Nội!</span>
-      <span class="links"><a href="contact.html#gui-yeu-cau">Tra cứu đơn hàng</a><a href="contact.html#bao-hanh">Hỗ trợ</a><a href="#">VN · VND</a></span>
+      <span class="links"><a href="customer-login.html">Tra cứu hóa đơn</a><a href="contact.html#bao-hanh">Hỗ trợ</a><a href="#">VN · VND</a></span>
     </div>
   </div>
 
@@ -110,6 +110,11 @@
           </svg></button>
       </form>
       <div class="icon-row">
+        <a href="customer-login.html" class="icon-btn" aria-label="Tài khoản khách hàng"><svg width="20" height="20" viewBox="0 0 24 24" fill="none"
+            stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <circle cx="12" cy="8" r="4" />
+            <path d="M4 21c0-4 4-7 8-7s8 3 8 7" />
+          </svg></a>
         <a href="cart.html" class="icon-btn icon-btn--cart" aria-label="Giỏ hàng"><svg width="20" height="20"
             viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
             stroke-linejoin="round">
@@ -166,7 +171,7 @@
 
     <section class="section" id="checkout-section">
       <div class="container">
-        <form id="checkout-form" class="checkout-grid">
+        <form id="checkout-form" class="checkout-grid" novalidate>
 
           <div>
             <div class="bento-form-card" style="margin-bottom: var(--bento-gap);">
@@ -200,7 +205,7 @@
                 </div>
                 <div class="form-group">
                   <label class="form-label">Quận / Huyện *</label>
-                  <input type="text" class="form-control" required placeholder="Ví dụ: Quận Hoàng Mai" />
+                  <input type="text" id="cus-district" class="form-control" required placeholder="Ví dụ: Quận Hoàng Mai" />
                 </div>
               </div>
 
@@ -234,7 +239,6 @@
                 </div>
               </label>
 
-              <!-- Khung hiển thị thông tin chuyển khoản (ẩn mặc định) -->
               <div id="vietqr-box" style="display: none; padding: 16px; background: var(--bg-body); border: 1px dashed var(--accent); border-radius: 12px; margin-top: 12px; font-size: var(--text-sm);">
                 <div style="font-weight: 700; color: var(--indigo); margin-bottom: 6px;">Thông tin chuyển khoản NTH PC:</div>
                 <div>• Ngân hàng: <strong>MB Bank (Quân Đội)</strong></div>
@@ -284,7 +288,10 @@
             <div><strong>Thanh toán:</strong> <span id="confirm-payment"></span></div>
           </div>
 
-          <a href="index.html" class="btn btn--indigo">Tiếp tục khám phá sản phẩm →</a>
+          <div style="display: flex; gap: 12px; justify-content: center; flex-wrap: wrap;">
+            <a href="customer-orders.html" class="btn btn--indigo">🧾 Xem hóa đơn đã mua →</a>
+            <a href="index.html" class="btn btn--ghost">Tiếp tục mua sắm</a>
+          </div>
         </div>
       </div>
     </section>
@@ -347,8 +354,41 @@
         .replace(/"/g, '&quot;');
       const formatVND = (amount) => Number(amount || 0).toLocaleString('vi-VN') + 'đ';
 
+      // Tự động điền thông tin nếu khách hàng đã đăng nhập
+      const loggedCustomer = (() => {
+        try {
+          return JSON.parse(sessionStorage.getItem('nthpc_customer_user') || 'null');
+        } catch (e) {
+          return null;
+        }
+      })();
+
+      if (loggedCustomer) {
+        const nameInput = document.getElementById('cus-name');
+        const phoneInput = document.getElementById('cus-phone');
+        const emailInput = document.getElementById('cus-email');
+        const addrInput = document.getElementById('cus-address');
+        if (nameInput && !nameInput.value) nameInput.value = loggedCustomer.name || '';
+        if (phoneInput && !phoneInput.value) phoneInput.value = loggedCustomer.phone || '';
+        if (emailInput && !emailInput.value) emailInput.value = loggedCustomer.email || '';
+        if (addrInput && !addrInput.value) addrInput.value = loggedCustomer.address || '';
+      }
+
+      // Kiểm tra luồng: Mua ngay trực tiếp (?mode=buynow) hay Mua từ Giỏ hàng
+      const isBuyNow = new URLSearchParams(window.location.search).get('mode') === 'buynow';
+      const getOrderItems = () => {
+        if (isBuyNow) {
+          try {
+            return JSON.parse(sessionStorage.getItem('nthpc_buy_now') || '[]');
+          } catch (e) {
+            return [];
+          }
+        }
+        return window.NTHCart ? window.NTHCart.get() : [];
+      };
+
       const renderCheckoutSummary = () => {
-        const items = window.NTHCart ? window.NTHCart.get() : [];
+        const items = getOrderItems();
         const listEl = document.getElementById('checkout-items-list');
         const titleEl = document.getElementById('checkout-order-title');
         const totalQty = items.reduce((sum, item) => sum + (parseInt(item.qty, 10) || 1), 0);
@@ -394,13 +434,104 @@
       const checkoutSection = document.getElementById('checkout-section');
       const successSection = document.getElementById('order-success-section');
 
+      const nameEl = document.getElementById('cus-name');
+      const phoneEl = document.getElementById('cus-phone');
+      const emailEl = document.getElementById('cus-email');
+      const districtEl = document.getElementById('cus-district');
+      const addressEl = document.getElementById('cus-address');
+
+      [nameEl, phoneEl, emailEl, districtEl, addressEl].forEach((el) => {
+        el && el.addEventListener('input', () => {
+          window.NTHValidate && window.NTHValidate.clearFieldError(el);
+        });
+      });
+
       checkoutForm.addEventListener('submit', (e) => {
         e.preventDefault();
 
-        const name = document.getElementById('cus-name').value;
-        const phone = document.getElementById('cus-phone').value;
-        const address = document.getElementById('cus-address').value;
+        const v = window.NTHValidate;
+        let firstInvalid = null;
+
+        if (v) {
+          if (!v.isValidName(nameEl.value)) {
+            v.setFieldError(nameEl, 'Vui lòng nhập họ và tên hợp lệ (ít nhất 2 ký tự).');
+            firstInvalid = firstInvalid || nameEl;
+          } else {
+            v.clearFieldError(nameEl);
+          }
+
+          if (!v.isValidPhoneVN(phoneEl.value)) {
+            v.setFieldError(phoneEl, 'Số điện thoại không đúng định dạng (10–11 số, bắt đầu bằng 0).');
+            firstInvalid = firstInvalid || phoneEl;
+          } else {
+            v.clearFieldError(phoneEl);
+          }
+
+          const emailVal = emailEl.value.trim();
+          if (emailVal && !v.isValidEmail(emailVal)) {
+            v.setFieldError(emailEl, 'Email không đúng định dạng (VD: ten@gmail.com).');
+            firstInvalid = firstInvalid || emailEl;
+          } else {
+            v.clearFieldError(emailEl);
+          }
+
+          if (districtEl && districtEl.value.trim().length < 2) {
+            v.setFieldError(districtEl, 'Vui lòng nhập Quận / Huyện.');
+            firstInvalid = firstInvalid || districtEl;
+          } else if (districtEl) {
+            v.clearFieldError(districtEl);
+          }
+
+          if (addressEl.value.trim().length < 5) {
+            v.setFieldError(addressEl, 'Vui lòng nhập địa chỉ chi tiết (ít nhất 5 ký tự).');
+            firstInvalid = firstInvalid || addressEl;
+          } else {
+            v.clearFieldError(addressEl);
+          }
+
+          if (firstInvalid) {
+            firstInvalid.focus();
+            return;
+          }
+        }
+
+        const name = nameEl.value.trim();
+        const phone = phoneEl.value.trim();
+        const address = addressEl.value.trim();
         const selectedPay = document.querySelector('input[name="payment"]:checked').value;
+        const orderCode = '#NTH' + Math.floor(100000 + Math.random() * 900000);
+
+        // === BƯỚC B: LƯU HÓA ĐƠN VÀO KHO CHUNG (nthpc_orders) CHO KHÁCH HÀNG & ADMIN ===
+        const purchasedItems = getOrderItems();
+        if (purchasedItems.length > 0) {
+          const subtotal = purchasedItems.reduce((sum, item) => sum + (item.price || 0) * (parseInt(item.qty, 10) || 1), 0);
+          const activePromo = localStorage.getItem('nthpc_promo') || 'KHUYENMAIPC';
+          const discount = (subtotal > 0 && activePromo === 'KHUYENMAIPC') ? Math.min(500000, subtotal) : 0;
+          const total = Math.max(0, subtotal - discount);
+
+          const now = new Date();
+          const dateStr = `${String(now.getDate()).padStart(2, '0')}/${String(now.getMonth() + 1).padStart(2, '0')}/${now.getFullYear()}`;
+          const itemsSummary = purchasedItems.map(item => `${item.name} (x${parseInt(item.qty, 10) || 1})`).join(', ');
+
+          const newInvoice = {
+            id: orderCode,
+            date: dateStr,
+            customer: loggedCustomer ? loggedCustomer.name : name,
+            phone: loggedCustomer ? loggedCustomer.phone : phone,
+            items: itemsSummary,
+            total: total,
+            payment: selectedPay === 'VIETQR' ? 'VietQR' : 'COD',
+            status: 'Chờ xác nhận'
+          };
+
+          try {
+            const existingOrders = JSON.parse(localStorage.getItem('nthpc_orders') || '[]');
+            const list = Array.isArray(existingOrders) ? existingOrders : [];
+            list.unshift(newInvoice);
+            localStorage.setItem('nthpc_orders', JSON.stringify(list));
+          } catch (err) {}
+        }
+        // === KẾT THÚC BƯỚC B ===
 
         const payTextMap = {
           'COD': 'Thanh toán tiền mặt khi nhận hàng (COD)',
@@ -411,9 +542,13 @@
         document.getElementById('confirm-phone').innerText = phone;
         document.getElementById('confirm-address').innerText = address;
         document.getElementById('confirm-payment').innerText = payTextMap[selectedPay];
-        document.getElementById('order-code').innerText = '#NTH' + Math.floor(100000 + Math.random() * 900000);
+        document.getElementById('order-code').innerText = orderCode;
 
-        if (window.NTHCart) window.NTHCart.clear();
+        if (isBuyNow) {
+          sessionStorage.removeItem('nthpc_buy_now');
+        } else if (window.NTHCart) {
+          window.NTHCart.clear();
+        }
 
         checkoutSection.style.display = 'none';
         successSection.style.display = 'block';
