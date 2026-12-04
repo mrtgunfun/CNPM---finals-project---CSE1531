@@ -2042,6 +2042,19 @@ input, select, textarea { font: inherit; color: inherit; }
   display: block;
 }
 
+/* Form validation */
+.is-invalid {
+  border-color: #E11D48 !important;
+  box-shadow: 0 0 0 3px rgba(225, 29, 72, 0.12) !important;
+}
+.field-error {
+  color: #E11D48;
+  font-size: 12px;
+  font-weight: 500;
+  margin-top: 5px;
+  line-height: 1.4;
+}
+
 .pdp-info {
   background: var(--surface);
   border: 1px solid var(--border-card);
@@ -2580,4 +2593,352 @@ input, select, textarea { font: inherit; color: inherit; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
   html { scroll-behavior: auto; }
+}
+
+/* ==========================================================================
+   FLUID & ASPECT-RATIO RESPONSIVE SYSTEM (CO GIÃN MỌI TỶ LỆ MÀN HÌNH)
+   ========================================================================== */
+
+:root {
+  /* Khung chứa co giãn từ 320px đến màn hình 4K / Ultrawide 21:9 */
+  --fluid-gutter: clamp(14px, 3vw, 48px);
+  --fluid-max-w: min(100% - (var(--fluid-gutter) * 2), 1600px);
+
+  /* Thang cỡ chữ co giãn tuyến tính theo chiều rộng màn hình */
+  --text-xs: clamp(11px, 0.72vw + 8px, 12.5px);
+  --text-sm: clamp(12.5px, 0.78vw + 9px, 14px);
+  --text-base: clamp(14px, 0.85vw + 10px, 16px);
+  --text-lg: clamp(16px, 1.1vw + 11px, 20px);
+  --text-xl: clamp(19px, 1.5vw + 12px, 26px);
+  --text-2xl: clamp(22px, 2.2vw + 13px, 34px);
+  --text-3xl: clamp(26px, 3vw + 14px, 44px);
+
+  /* Khoảng cách co giãn tỷ lệ thuận */
+  --space-section: clamp(28px, 4.5vw, 68px);
+  --space-gap: clamp(12px, 1.6vw, 24px);
+  --radius-fluid: clamp(14px, 1.4vw, 22px);
+}
+
+/* 1. Chống tràn ngang trên mọi tỷ lệ khung hình */
+html,
+body {
+  max-width: 100%;
+  overflow-x: clip;
+  -webkit-text-size-adjust: 100%;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+img,
+svg,
+video,
+canvas,
+iframe {
+  max-width: 100%;
+  height: auto;
+}
+
+/* 2. Container co giãn linh động (không bị bó hẹp ở 21:9 hay tràn ở 9:16) */
+.container {
+  width: var(--fluid-max-w) !important;
+  max-width: 1600px !important;
+  margin-inline: auto;
+  padding-inline: 0 !important;
+}
+
+.section {
+  padding-block: var(--space-section);
+}
+
+/* 3. Thanh tiện ích, Header & Menu điều hướng co giãn thông minh */
+.utility .container,
+.site-header .container,
+.nav-bar .container {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: clamp(10px, 1.5vw, 24px);
+  min-width: 0;
+}
+
+.site-header .brand {
+  flex-shrink: 0;
+  font-size: clamp(17px, 1.4vw, 22px);
+}
+
+.site-header .search {
+  flex: 1 1 260px;
+  min-width: 0;
+  max-width: clamp(280px, 42vw, 680px);
+}
+
+.site-header .search input {
+  width: 100%;
+  min-width: 0;
+  font-size: var(--text-sm);
+}
+
+.nav-bar .main-nav {
+  display: flex;
+  align-items: center;
+  gap: clamp(12px, 1.8vw, 28px);
+  flex-wrap: wrap;
+}
+
+/* 4. Hero Bento Grid thích ứng mọi tỷ lệ (16:9, 21:9, 4:3, 1:1, 9:16) */
+.hero .bento {
+  display: grid;
+  gap: var(--space-gap);
+  grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr) minmax(0, 1fr);
+}
+
+.hero .bento-row {
+  grid-column: 1 / -1;
+  display: grid;
+  gap: var(--space-gap);
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+}
+
+.bento-card {
+  border-radius: var(--radius-fluid);
+  padding: clamp(18px, 2.2vw, 32px);
+  min-height: clamp(180px, 22vw, 320px);
+  overflow: hidden;
+}
+
+.bento-card--lg {
+  min-height: clamp(260px, 30vw, 420px);
+}
+
+.bento-card--lg h2 {
+  font-size: var(--text-2xl);
+  line-height: 1.15;
+}
+
+/* 5. Lưới sản phẩm, danh mục, banner & thẻ gợi ý tự chia cột theo độ rộng thực */
+.products {
+  display: grid !important;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, clamp(210px, 18vw, 265px)), 1fr)) !important;
+  gap: var(--space-gap) !important;
+}
+
+.product-card {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  border-radius: var(--radius-fluid);
+}
+
+.product-card .img-wrap {
+  aspect-ratio: 4 / 3;
+  width: 100%;
+  height: auto !important;
+}
+
+.product-card .img-wrap img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.product-card .btn {
+  margin-top: auto;
+}
+
+.discount-row {
+  display: grid !important;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)) !important;
+  gap: var(--space-gap) !important;
+}
+
+.cats-grid {
+  display: grid !important;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 165px), 1fr)) !important;
+  gap: var(--space-gap) !important;
+}
+
+.compact-row {
+  display: grid !important;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)) !important;
+  gap: var(--space-gap) !important;
+}
+
+.brand-row {
+  display: grid !important;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 120px), 1fr)) !important;
+  gap: clamp(10px, 1.5vw, 20px) !important;
+  align-items: center;
+}
+
+/* 6. Các trang con: Danh mục lọc, Chi tiết sản phẩm, Giỏ hàng, Thanh toán, Liên hệ */
+.catalog-layout,
+.shop-layout,
+.filter-layout {
+  display: grid;
+  grid-template-columns: minmax(220px, 270px) minmax(0, 1fr);
+  gap: var(--space-gap);
+  align-items: start;
+}
+
+.product-detail-grid,
+.pdp-grid,
+.cart-layout,
+.checkout-layout,
+.contact-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(290px, 1fr);
+  gap: var(--space-gap);
+  align-items: start;
+}
+
+.newsletter-grid {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) !important;
+  gap: var(--space-gap) !important;
+  align-items: center;
+}
+
+.footer-grid {
+  display: grid !important;
+  grid-template-columns: minmax(220px, 1.4fr) repeat(auto-fit, minmax(min(100%, 170px), 1fr)) !important;
+  gap: var(--space-gap) !important;
+}
+
+/* 7. Trang Quản trị (admin.html) & Tài khoản khách hàng (customer-orders.html) */
+.admin-shell {
+  width: min(100%, 1720px);
+  grid-template-columns: clamp(220px, 18vw, 270px) minmax(0, 1fr);
+  gap: clamp(14px, 1.5vw, 22px);
+  padding: clamp(12px, 1.5vw, 22px);
+}
+
+.admin-sidebar {
+  height: calc(100dvh - clamp(24px, 3vw, 44px));
+  top: clamp(12px, 1.5vw, 22px);
+}
+
+.kpi-grid {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr));
+  gap: clamp(12px, 1.4vw, 20px);
+}
+
+.table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.modal-card {
+  width: min(100% - 24px, 680px);
+  max-height: 90dvh;
+  padding: clamp(18px, 2.5vw, 28px);
+}
+
+/* ==========================================================================
+   ĐIỀU CHỈNH THEO TỶ LỆ KHUNG HÌNH & KÍCH THƯỚC ĐẶC BIỆT
+   ========================================================================== */
+
+/* Màn hình tỷ lệ vuông / chia đôi cửa sổ / Tablet dọc (tỷ lệ < 4/3 hoặc <= 1024px) */
+@media (max-width: 1024px), (max-aspect-ratio: 4/3) {
+  .hero .bento {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .hero .bento-card--lg {
+    grid-column: 1 / -1;
+  }
+
+  .catalog-layout,
+  .shop-layout,
+  .filter-layout,
+  .product-detail-grid,
+  .pdp-grid,
+  .cart-layout,
+  .checkout-layout,
+  .contact-grid,
+  .newsletter-grid {
+    grid-template-columns: 1fr !important;
+  }
+
+  .nav-bar .nav-cta {
+    display: none;
+  }
+}
+
+/* Màn hình hẹp / Điện thoại dọc (9:16, 9:19.5, 9:20) */
+@media (max-width: 768px) {
+  .utility .links {
+    display: none;
+  }
+
+  .utility .container {
+    justify-content: center;
+    text-align: center;
+  }
+
+  .site-header .container {
+    flex-wrap: wrap;
+  }
+
+  .site-header .search {
+    order: 3;
+    flex: 1 1 100%;
+    max-width: 100%;
+  }
+
+  .nav-bar .main-nav {
+    display: none;
+  }
+
+  .hero .bento,
+  .hero .bento-row {
+    grid-template-columns: 1fr;
+  }
+
+  .newsletter-form {
+    flex-direction: column;
+  }
+
+  .newsletter-form input,
+  .newsletter-form button {
+    width: 100%;
+  }
+}
+
+/* Điện thoại rất nhỏ (chiều ngang <= 380px) */
+@media (max-width: 380px) {
+  .products {
+    grid-template-columns: 1fr !important;
+  }
+
+  .cats-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+}
+
+/* Màn hình ngang thấp (VD: điện thoại xoay ngang 16:9 / 20:9 hoặc cửa sổ thấp) */
+@media (max-height: 540px) and (orientation: landscape) {
+  .bento-card--lg {
+    min-height: 220px;
+  }
+
+  .admin-sidebar {
+    position: static;
+    height: auto;
+  }
+}
+
+/* Màn hình siêu rộng Ultrawide (21:9, 32:9) */
+@media (min-aspect-ratio: 21/9) {
+  :root {
+    --fluid-max-w: min(92vw, 1840px);
+  }
+
+  .hero .bento {
+    grid-template-columns: minmax(0, 1.8fr) repeat(2, minmax(0, 1fr));
+  }
 }
