@@ -1,0 +1,269 @@
+<!doctype html>
+<html lang="vi">
+
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Đăng nhập Quản trị - NTH PC</title>
+  <meta name="theme-color" content="#F5F5F7" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet"
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Roboto+Mono:wght@400;500&display=swap" />
+  <link rel="stylesheet" href="assets/css/styles.css" />
+  <style>
+    body {
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      background: var(--bg-body, #F5F5F7);
+      padding: 20px;
+    }
+    .login-card {
+      width: 100%;
+      max-width: 440px;
+      background: var(--surface, #FFFFFF);
+      border: 1px solid var(--border-card, rgba(0, 0, 0, 0.06));
+      border-radius: 20px;
+      padding: 32px;
+      box-shadow: var(--shadow-card, 0 4px 20px rgba(0, 0, 0, 0.03));
+      transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+    }
+    .login-card:hover {
+      transform: translateY(-3px);
+      border-color: rgba(0, 0, 0, 0.12);
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.06);
+    }
+    .login-header {
+      text-align: center;
+      margin-bottom: 24px;
+    }
+    .login-header .brand {
+      justify-content: center;
+      font-size: 22px;
+      margin-bottom: 10px;
+    }
+    .admin-badge {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--accent, #0066CC);
+      background: var(--accent-soft, rgba(0, 102, 204, 0.08));
+      padding: 5px 12px;
+      border-radius: 10px;
+      margin-bottom: 12px;
+    }
+    .admin-badge.is-staff {
+      color: #047857;
+      background: rgba(16, 185, 129, 0.12);
+    }
+    .role-switch {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      padding: 5px;
+      background: var(--bg-body, #F5F5F7);
+      border: 1px solid var(--border-card, rgba(0, 0, 0, 0.06));
+      border-radius: 12px;
+      margin-bottom: 20px;
+    }
+    .role-btn {
+      padding: 9px 12px;
+      border-radius: 9px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-secondary, #6E6E73);
+      transition: background 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .role-btn:hover {
+      color: var(--text-primary, #1D1D1F);
+    }
+    .role-btn.is-active {
+      background: var(--surface, #FFFFFF);
+      color: var(--text-primary, #1D1D1F);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+    }
+    .form-group {
+      margin-bottom: 16px;
+    }
+    .form-label {
+      display: block;
+      font-size: 11.5px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-secondary, #6E6E73);
+      margin-bottom: 6px;
+    }
+    .form-control {
+      width: 100%;
+      padding: 11px 14px;
+      border: 1px solid var(--border-strong, rgba(0, 0, 0, 0.12));
+      border-radius: 10px;
+      background: var(--bg-body, #F5F5F7);
+      font-family: inherit;
+      font-size: 14px;
+      color: var(--text-primary, #1D1D1F);
+      transition: border-color 0.25s ease, background 0.25s ease, box-shadow 0.25s ease;
+    }
+    .form-control:focus {
+      outline: none;
+      background: #FFFFFF;
+      border-color: var(--accent, #0066CC);
+      box-shadow: 0 0 0 4px rgba(0, 102, 204, 0.1);
+    }
+    .error-msg {
+      display: none;
+      background: #FEF2F2;
+      color: #DC2626;
+      border: 1px solid #FECACA;
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 13px;
+      margin-bottom: 16px;
+    }
+    .demo-hint {
+      margin-top: 20px;
+      padding: 14px 16px;
+      background: var(--bg-body, #F5F5F7);
+      border: 1px solid var(--border-card, rgba(0, 0, 0, 0.06));
+      border-radius: 12px;
+      font-family: var(--ff-mono, monospace);
+      font-size: 12px;
+      color: var(--text-secondary, #6E6E73);
+      line-height: 1.65;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="login-card">
+    <div class="login-header">
+      <a href="index.html" class="brand"><span class="brand-mark">N</span> NTH PC</a>
+      <div><span class="admin-badge" id="role-badge">Hệ thống Quản trị</span></div>
+      <h1 id="login-title" style="font-size: 22px; margin-bottom: 4px;">Đăng nhập Admin</h1>
+      <p id="login-subtitle" style="font-size: 13px; color: var(--fg-mute, #64748B);">Nhập tài khoản quản trị viên để quản lý cửa hàng</p>
+    </div>
+
+    <div class="role-switch" role="tablist" aria-label="Chọn vai trò đăng nhập">
+      <button type="button" class="role-btn is-active" data-role="admin" role="tab" aria-selected="true">Quản trị viên</button>
+      <button type="button" class="role-btn" data-role="staff" role="tab" aria-selected="false">Nhân viên</button>
+    </div>
+
+    <div class="error-msg" id="login-error">Tài khoản hoặc mật khẩu không chính xác!</div>
+
+    <form id="admin-login-form">
+      <div class="form-group">
+        <label class="form-label" id="account-label" for="admin-email">Email quản trị</label>
+        <input type="text" id="admin-email" class="form-control" value="admin@nthpc.vn" required />
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="admin-pass">Mật khẩu</label>
+        <input type="password" id="admin-pass" class="form-control" value="123456" required />
+      </div>
+
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; font-size: 13px;">
+        <label style="display: flex; align-items: center; gap: 6px; cursor: pointer; color: var(--fg-soft, #475569);">
+          <input type="checkbox" checked /> Ghi nhớ phiên đăng nhập
+        </label>
+        <a href="index.html" style="color: var(--indigo, #4F46E5); font-weight: 500;">← Về trang chủ</a>
+      </div>
+
+      <button type="submit" id="login-submit-btn" class="btn btn--indigo btn--block" style="justify-content: center; width: 100%;">
+        Đăng nhập vào Dashboard →
+      </button>
+    </form>
+
+    <div class="demo-hint">
+      <strong>Tài khoản demo thuyết trình:</strong><br />
+      • <strong>Admin (vào <code>admin.html</code>):</strong> <code>admin@nthpc.vn</code> · MK: <code>123456</code><br />
+      • <strong>Nhân viên (vào <code>staff.html</code>):</strong> <code>nhanvien@nthpc.vn</code> (hoặc <code>NV001</code>) · MK: <code>123456</code>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      let currentRole = 'admin';
+      const roleButtons = document.querySelectorAll('.role-btn');
+      const roleBadge = document.getElementById('role-badge');
+      const loginTitle = document.getElementById('login-title');
+      const loginSubtitle = document.getElementById('login-subtitle');
+      const accountLabel = document.getElementById('account-label');
+      const emailInput = document.getElementById('admin-email');
+      const passInput = document.getElementById('admin-pass');
+      const submitBtn = document.getElementById('login-submit-btn');
+      const errorBox = document.getElementById('login-error');
+
+      const ROLE_CONFIG = {
+        admin: {
+          badge: 'Hệ thống Quản trị',
+          title: 'Đăng nhập Admin',
+          subtitle: 'Nhập tài khoản quản trị viên để quản lý cửa hàng',
+          label: 'Email quản trị',
+          defaultAccount: 'admin@nthpc.vn',
+          placeholder: 'admin@nthpc.vn',
+          submitText: 'Đăng nhập vào Dashboard →',
+          errorText: 'Email hoặc mật khẩu quản trị không chính xác!'
+        },
+        staff: {
+          badge: 'Cổng Nhân viên',
+          title: 'Đăng nhập Nhân viên',
+          subtitle: 'Nhập tài khoản nhân viên để xử lý đơn hàng và kho',
+          label: 'Email hoặc Mã nhân viên',
+          defaultAccount: 'nhanvien@nthpc.vn',
+          placeholder: 'nhanvien@nthpc.vn hoặc NV001',
+          submitText: 'Đăng nhập Nhân viên →',
+          errorText: 'Email/Mã nhân viên hoặc mật khẩu không chính xác!'
+        }
+      };
+
+      roleButtons.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          currentRole = btn.dataset.role;
+          const cfg = ROLE_CONFIG[currentRole];
+
+          roleButtons.forEach((b) => {
+            const active = b === btn;
+            b.classList.toggle('is-active', active);
+            b.setAttribute('aria-selected', String(active));
+          });
+
+          roleBadge.textContent = cfg.badge;
+          roleBadge.classList.toggle('is-staff', currentRole === 'staff');
+          loginTitle.textContent = cfg.title;
+          loginSubtitle.textContent = cfg.subtitle;
+          accountLabel.textContent = cfg.label;
+          emailInput.placeholder = cfg.placeholder;
+          emailInput.value = cfg.defaultAccount;
+          passInput.value = '123456';
+          submitBtn.textContent = cfg.submitText;
+          errorBox.style.display = 'none';
+        });
+      });
+
+      document.getElementById('admin-login-form').addEventListener('submit', function (e) {
+        e.preventDefault();
+        const account = emailInput.value.trim();
+        const pass = passInput.value.trim();
+
+        const isAdminValid = currentRole === 'admin' && account.toLowerCase() === 'admin@nthpc.vn' && pass === '123456';
+        const isStaffValid = currentRole === 'staff' && (account.toLowerCase() === 'nhanvien@nthpc.vn' || account.toUpperCase() === 'NV001') && pass === '123456';
+
+        if (isAdminValid || isStaffValid) {
+          sessionStorage.setItem('nthpc_admin_auth', 'true');
+          sessionStorage.setItem('nthpc_role', currentRole);
+          sessionStorage.setItem('nthpc_user_name', currentRole === 'admin' ? 'Quản trị viên' : 'Nhân viên bán hàng');
+          window.location.href = currentRole === 'admin' ? 'admin.html' : 'staff.html';
+        } else {
+          errorBox.textContent = ROLE_CONFIG[currentRole].errorText;
+          errorBox.style.display = 'block';
+        }
+      });
+    })();
+  </script>
+</body>
+
+</html>

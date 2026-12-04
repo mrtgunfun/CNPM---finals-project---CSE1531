@@ -1,0 +1,959 @@
+<!doctype html>
+<html lang="vi">
+
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Cổng Nhân viên - NTH PC</title>
+  <meta name="theme-color" content="#F5F5F7" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet"
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Roboto+Mono:wght@400;500&display=swap" />
+  <link rel="stylesheet" href="assets/css/styles.css" />
+  <style>
+    body {
+      background: var(--bg-body, #F5F5F7);
+      color: var(--text-primary, #1D1D1F);
+      margin: 0;
+    }
+
+    .admin-shell {
+      display: grid;
+      grid-template-columns: 270px 1fr;
+      gap: 20px;
+      padding: 20px;
+      min-height: 100vh;
+      max-width: 1520px;
+      margin: 0 auto;
+    }
+
+    .admin-sidebar {
+      background: var(--surface, #FFFFFF);
+      border: 1px solid var(--border-card, rgba(0, 0, 0, 0.06));
+      border-radius: 20px;
+      box-shadow: var(--shadow-card, 0 4px 20px rgba(0, 0, 0, 0.03));
+      color: var(--text-primary, #1D1D1F);
+      display: flex;
+      flex-direction: column;
+      position: sticky;
+      top: 20px;
+      height: calc(100vh - 40px);
+      overflow: hidden;
+    }
+
+    .sidebar-brand {
+      padding: 22px 24px;
+      border-bottom: 1px solid var(--border-card, rgba(0, 0, 0, 0.06));
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .sidebar-brand .brand {
+      color: var(--text-primary, #1D1D1F);
+      font-size: 18px;
+    }
+
+    .sidebar-tag {
+      font-size: 10.5px;
+      background: rgba(16, 185, 129, 0.12);
+      color: #047857;
+      padding: 4px 10px;
+      border-radius: 10px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+    }
+
+    .sidebar-nav {
+      padding: 16px 14px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      width: 100%;
+      padding: 11px 14px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-secondary, #6E6E73);
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 500;
+      border-radius: 12px;
+      cursor: pointer;
+      text-align: left;
+      transition: all 0.25s ease;
+    }
+
+    .nav-item:hover {
+      background: var(--bg-body, #F5F5F7);
+      color: var(--text-primary, #1D1D1F);
+    }
+
+    .nav-item.is-active {
+      background: #047857;
+      color: #FFFFFF;
+      font-weight: 600;
+      box-shadow: 0 6px 16px rgba(4, 120, 87, 0.22);
+    }
+
+    .sidebar-footer {
+      padding: 14px;
+      border-top: 1px solid var(--border-card, rgba(0, 0, 0, 0.06));
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .sidebar-footer a {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-secondary, #6E6E73);
+      text-decoration: none;
+      transition: background 0.25s ease, color 0.25s ease;
+    }
+
+    .sidebar-footer a:hover {
+      background: var(--bg-body, #F5F5F7);
+      color: var(--text-primary, #1D1D1F);
+    }
+
+    .admin-main {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      min-width: 0;
+    }
+
+    .admin-topbar {
+      background: var(--surface, #FFFFFF);
+      border: 1px solid var(--border-card, rgba(0, 0, 0, 0.06));
+      border-radius: 20px;
+      box-shadow: var(--shadow-card, 0 4px 20px rgba(0, 0, 0, 0.03));
+      padding: 18px 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .admin-content {
+      padding: 0;
+      width: 100%;
+    }
+
+    .tab-panel { display: none; }
+    .tab-panel.is-active { display: block; }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 20px;
+      margin-bottom: 20px;
+    }
+
+    .kpi-card {
+      background: var(--surface, #FFFFFF);
+      border: 1px solid var(--border-card, rgba(0, 0, 0, 0.06));
+      border-radius: 20px;
+      padding: 24px;
+      box-shadow: var(--shadow-card, 0 4px 20px rgba(0, 0, 0, 0.03));
+      transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .kpi-card:hover {
+      transform: translateY(-3px);
+      border-color: rgba(0, 0, 0, 0.12);
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.06);
+    }
+
+    .kpi-label {
+      font-size: 11.5px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-secondary, #6E6E73);
+      margin-bottom: 8px;
+    }
+
+    .kpi-value {
+      font-family: var(--ff-display, sans-serif);
+      font-size: 26px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--text-primary, #1D1D1F);
+      margin-bottom: 6px;
+    }
+
+    .kpi-trend {
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .admin-bento-row {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 20px;
+    }
+
+    .panel-box {
+      background: var(--surface, #FFFFFF);
+      border: 1px solid var(--border-card, rgba(0, 0, 0, 0.06));
+      border-radius: 20px;
+      padding: 26px 28px;
+      box-shadow: var(--shadow-card, 0 4px 20px rgba(0, 0, 0, 0.03));
+      margin-bottom: 20px;
+    }
+
+    .panel-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+    }
+
+    .table-wrap { overflow-x: auto; }
+
+    .admin-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+    }
+
+    .admin-table th {
+      text-align: left;
+      padding: 12px 14px;
+      background: var(--bg-body, #F5F5F7);
+      border-bottom: 1px solid var(--border-card, rgba(0, 0, 0, 0.06));
+      font-size: 11.5px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--text-secondary, #6E6E73);
+    }
+
+    .admin-table th:first-child { border-radius: 10px 0 0 10px; }
+    .admin-table th:last-child { border-radius: 0 10px 10px 0; }
+
+    .admin-table td {
+      padding: 14px;
+      border-bottom: 1px solid var(--border-card, rgba(0, 0, 0, 0.06));
+      vertical-align: middle;
+    }
+
+    .admin-table tr:hover td { background: #FAFAFC; }
+
+    .prod-thumb {
+      width: 44px;
+      height: 44px;
+      border-radius: 10px;
+      object-fit: cover;
+      border: 1px solid var(--border-card, rgba(0, 0, 0, 0.06));
+      background: var(--bg-body, #F5F5F7);
+    }
+
+    .badge-pill {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .badge-success { background: #DCFCE7; color: #15803D; }
+    .badge-warning { background: #FEF3C7; color: #B45309; }
+    .badge-info    { background: rgba(0, 102, 204, 0.1); color: #0066CC; }
+    .badge-danger  { background: #FEE2E2; color: #B91C1C; }
+
+    .action-btn {
+      padding: 7px 12px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 600;
+      border: 1px solid var(--border-card, rgba(0, 0, 0, 0.08));
+      background: var(--bg-body, #F5F5F7);
+      cursor: pointer;
+      transition: background 0.25s ease, border-color 0.25s ease;
+    }
+
+    .action-btn:hover:not(:disabled) {
+      background: #FFFFFF;
+      border-color: rgba(0, 0, 0, 0.16);
+    }
+
+    .action-btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .input-sm {
+      padding: 9px 12px;
+      border: 1px solid var(--border-strong, rgba(0, 0, 0, 0.12));
+      border-radius: 10px;
+      background: var(--bg-body, #F5F5F7);
+      font-family: inherit;
+      font-size: 14px;
+      color: var(--text-primary, #1D1D1F);
+    }
+
+    .input-sm:focus {
+      outline: none;
+      background: #FFFFFF;
+      border-color: #047857;
+    }
+
+    .perm-notice {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      padding: 12px 16px;
+      border-radius: 12px;
+      background: rgba(16, 185, 129, 0.08);
+      border: 1px solid rgba(16, 185, 129, 0.25);
+      color: #065F46;
+      font-size: 13px;
+      margin-bottom: 18px;
+    }
+
+    .perm-notice.is-locked {
+      background: #FEF2F2;
+      border-color: #FECACA;
+      color: #991B1B;
+    }
+
+    .perm-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .perm-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: var(--bg-body, #F5F5F7);
+      border: 1px solid var(--border-card, rgba(0, 0, 0, 0.06));
+      font-size: 13.5px;
+    }
+
+    .stock-inline {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .stock-inline input {
+      width: 66px;
+      text-align: center;
+      padding: 6px 8px;
+    }
+
+    @media (max-width: 1024px) {
+      .admin-shell { grid-template-columns: 1fr; padding: 16px; }
+      .admin-sidebar { height: auto; position: static; }
+      .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .admin-bento-row { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 760px) {
+      .kpi-grid { grid-template-columns: 1fr; }
+      .panel-box { padding: 20px; }
+      .admin-topbar { padding: 18px 20px; }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="admin-shell">
+
+    <aside class="admin-sidebar">
+      <div class="sidebar-brand">
+        <a href="staff.html" class="brand"><span class="brand-mark">N</span> NTH PC</a>
+        <span class="sidebar-tag">NHÂN VIÊN</span>
+      </div>
+
+      <nav class="sidebar-nav" aria-label="Menu nhân viên">
+        <button class="nav-item is-active" data-tab="overview">📋 Tổng quan công việc</button>
+        <button class="nav-item" data-tab="orders">📦 Xử lý Đơn hàng</button>
+        <button class="nav-item" data-tab="inventory">🖥️ Kho &amp; Tồn kho</button>
+        <button class="nav-item" data-tab="support">🛠️ Bảo hành &amp; CSKH</button>
+        <button class="nav-item" data-tab="permissions">🔑 Quyền hạn tài khoản</button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <a href="admin.html" id="back-to-admin" hidden style="color: var(--accent, #0066CC);">⚡ Quay lại trang Admin</a>
+        <a href="index.html" target="_blank">🌐 Xem trang bán hàng ↗</a>
+        <a href="admin-login.html" id="logout-btn" style="color: #DC2626;">🚪 Đăng xuất</a>
+      </div>
+    </aside>
+
+    <div class="admin-main">
+      <header class="admin-topbar">
+        <div>
+          <h1 id="page-title" style="font-size: 20px; margin: 0;">Tổng quan công việc nhân viên</h1>
+          <span style="font-size: 12px; color: var(--fg-mute, #64748B);">Showroom NTH PC · Phiên làm việc áp dụng theo phân quyền từ Quản trị viên</span>
+        </div>
+        <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+          <span class="badge-pill badge-success" id="staff-name-badge">Nhân viên: Nhân viên bán hàng</span>
+          <span class="badge-pill badge-info" id="staff-perm-summary">3/4 quyền nghiệp vụ đang bật</span>
+        </div>
+      </header>
+
+      <main class="admin-content">
+
+        <!-- 1. TỔNG QUAN -->
+        <section class="tab-panel is-active" id="tab-overview">
+          <div class="kpi-grid">
+            <div class="kpi-card">
+              <div class="kpi-label">Đơn chờ xác nhận</div>
+              <div class="kpi-value" id="kpi-pending-orders">1 đơn</div>
+              <div class="kpi-trend" style="color: #D97706;">• Cần gọi xác nhận sớm</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">Đơn đang giao</div>
+              <div class="kpi-value" id="kpi-shipping-orders">1 đơn</div>
+              <div class="kpi-trend" style="color: #0066CC;">• Nội thành Hà Nội</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">Cảnh báo tồn kho thấp</div>
+              <div class="kpi-value" id="kpi-low-stock">1 mã</div>
+              <div class="kpi-trend" style="color: #DC2626;">• Dưới 10 sản phẩm</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">Phiếu bảo hành / CSKH</div>
+              <div class="kpi-value" id="kpi-open-tickets">2 phiếu</div>
+              <div class="kpi-trend" style="color: #047857;">• Hỗ trợ khách hàng 24/7</div>
+            </div>
+          </div>
+
+          <div class="admin-bento-row">
+            <div class="panel-box">
+              <div class="panel-head">
+                <h2 style="font-size: 17px; margin: 0;">Đơn hàng cần xử lý</h2>
+                <button class="action-btn" onclick="switchTab('orders')">Đi tới xử lý đơn →</button>
+              </div>
+              <div class="table-wrap">
+                <table class="admin-table">
+                  <thead>
+                    <tr>
+                      <th>Mã đơn</th>
+                      <th>Khách hàng</th>
+                      <th>Tổng thu</th>
+                      <th>Trạng thái</th>
+                    </tr>
+                  </thead>
+                  <tbody id="overview-orders-body"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="panel-box">
+              <div class="panel-head">
+                <h2 style="font-size: 17px; margin: 0;">Phân quyền hiện tại</h2>
+                <button class="action-btn" onclick="switchTab('permissions')">Xem ma trận →</button>
+              </div>
+              <div class="perm-list" id="overview-perm-list"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 2. XỬ LÝ ĐƠN HÀNG -->
+        <section class="tab-panel" id="tab-orders">
+          <div class="panel-box">
+            <div id="orders-perm-banner" class="perm-notice"></div>
+            <div class="panel-head">
+              <div style="display: flex; gap: 10px; flex-wrap: wrap; flex: 1;">
+                <input type="text" id="order-search" class="input-sm" placeholder="Tìm mã đơn hoặc tên khách..." style="min-width: 240px;" />
+                <select id="order-status-filter" class="input-sm">
+                  <option value="all">Tất cả trạng thái</option>
+                  <option value="Chờ xác nhận">Chờ xác nhận</option>
+                  <option value="Đang giao">Đang giao</option>
+                  <option value="Hoàn thành">Hoàn thành</option>
+                  <option value="Đã hủy">Đã hủy</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="table-wrap">
+              <table class="admin-table">
+                <thead>
+                  <tr>
+                    <th>Mã đơn</th>
+                    <th>Khách hàng &amp; SĐT</th>
+                    <th>Sản phẩm đặt mua</th>
+                    <th>Tổng thanh toán</th>
+                    <th>Thanh toán</th>
+                    <th>Cập nhật trạng thái</th>
+                  </tr>
+                </thead>
+                <tbody id="staff-order-body"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- 3. KHO & TỒN KHO -->
+        <section class="tab-panel" id="tab-inventory">
+          <div class="panel-box">
+            <div id="stock-perm-banner" class="perm-notice"></div>
+            <div class="panel-head">
+              <div style="display: flex; gap: 10px; flex-wrap: wrap; flex: 1;">
+                <input type="text" id="inv-search" class="input-sm" placeholder="Tìm tên sản phẩm, cấu hình..." style="min-width: 240px;" />
+                <select id="inv-cat-filter" class="input-sm">
+                  <option value="all">Tất cả danh mục</option>
+                  <option value="PC Build sẵn">PC Build sẵn</option>
+                  <option value="Linh kiện PC">Linh kiện PC</option>
+                  <option value="Màn hình & Gear">Màn hình &amp; Gear</option>
+                </select>
+              </div>
+              <span class="badge-pill badge-danger">🔒 Thêm / Xóa sản phẩm chỉ dành cho Admin</span>
+            </div>
+
+            <div class="table-wrap">
+              <table class="admin-table">
+                <thead>
+                  <tr>
+                    <th>Ảnh</th>
+                    <th>Tên sản phẩm</th>
+                    <th>Danh mục</th>
+                    <th>Giá bán</th>
+                    <th>Tồn kho hiện tại</th>
+                    <th>Thao tác kho</th>
+                  </tr>
+                </thead>
+                <tbody id="staff-inv-body"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- 4. BẢO HÀNH & CSKH -->
+        <section class="tab-panel" id="tab-support">
+          <div class="panel-box">
+            <div id="support-perm-banner" class="perm-notice"></div>
+            <div class="panel-head">
+              <h2 style="font-size: 18px; margin: 0;">Phiếu bảo hành &amp; Yêu cầu tư vấn</h2>
+              <select id="ticket-filter" class="input-sm">
+                <option value="all">Tất cả yêu cầu</option>
+                <option value="Mới tiếp nhận">Mới tiếp nhận</option>
+                <option value="Đang xử lý">Đang xử lý</option>
+                <option value="Đã hoàn tất">Đã hoàn tất</option>
+              </select>
+            </div>
+
+            <div class="table-wrap">
+              <table class="admin-table">
+                <thead>
+                  <tr>
+                    <th>Mã phiếu</th>
+                    <th>Khách hàng</th>
+                    <th>Loại yêu cầu</th>
+                    <th>Nội dung chi tiết</th>
+                    <th>Trạng thái xử lý</th>
+                  </tr>
+                </thead>
+                <tbody id="staff-ticket-body"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- 5. QUYỀN HẠN TÀI KHOẢN -->
+        <section class="tab-panel" id="tab-permissions">
+          <div class="panel-box">
+            <div class="panel-head">
+              <div>
+                <h2 style="font-size: 18px; margin: 0 0 4px;">Bảng phân quyền vai trò (Admin vs Nhân viên)</h2>
+                <p style="font-size: 13px; color: var(--text-secondary, #6E6E73); margin: 0;">
+                  Quyền của Nhân viên được đồng bộ trực tiếp từ tab <strong>Phân quyền Nhân viên</strong> trong trang Admin.
+                </p>
+              </div>
+              <span class="badge-pill badge-info">Tài khoản: Nhân viên bán hàng</span>
+            </div>
+
+            <div class="table-wrap">
+              <table class="admin-table">
+                <thead>
+                  <tr>
+                    <th>Chức năng hệ thống</th>
+                    <th>Quản trị viên (Admin)</th>
+                    <th>Nhân viên (hiện tại)</th>
+                    <th>Ghi chú phân quyền</th>
+                  </tr>
+                </thead>
+                <tbody id="perm-matrix-body"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <script>
+    const DEFAULT_PERMS = {
+      orders: true,
+      stock: true,
+      support: true,
+      editPrice: false
+    };
+
+    function getStaffPerms() {
+      try {
+        const saved = JSON.parse(localStorage.getItem('nthpc_staff_perms') || 'null');
+        return Object.assign({}, DEFAULT_PERMS, saved || {});
+      } catch (e) {
+        return Object.assign({}, DEFAULT_PERMS);
+      }
+    }
+
+    const ORDERS_KEY = 'nthpc_orders';
+    const DEFAULT_ORDERS = [
+      { id: '#NTH202689', customer: 'Nguyễn Văn An', phone: '0912 345 678', items: 'PC Gaming NTH-01 (x1), Phím AKKO (x2)', total: 42860000, payment: 'VietQR', status: 'Chờ xác nhận' },
+      { id: '#NTH202688', customer: 'Trần Minh Quân', phone: '0987 654 321', items: 'PC Gaming NTH-01 (x1)', total: 14990000, payment: 'COD', status: 'Đang giao' },
+      { id: '#NTH202687', customer: 'Lê Thu Hà', phone: '0904 112 233', items: 'Chuột Logitech G Pro X (x1)', total: 3190000, payment: 'VietQR', status: 'Hoàn thành' },
+      { id: '#NTH202686', customer: 'Phạm Hoàng Nam', phone: '0936 889 900', items: 'Màn hình LG UltraGear 24" (x1)', total: 3490000, payment: 'COD', status: 'Đã hủy' }
+    ];
+
+    function getSharedOrders() {
+      try {
+        const raw = localStorage.getItem(ORDERS_KEY);
+        if (!raw) return DEFAULT_ORDERS.map(o => Object.assign({}, o));
+        const parsed = JSON.parse(raw);
+        return Array.isArray(parsed) && parsed.length ? parsed : DEFAULT_ORDERS.map(o => Object.assign({}, o));
+      } catch (e) {
+        return DEFAULT_ORDERS.map(o => Object.assign({}, o));
+      }
+    }
+
+    function saveSharedOrders(list) {
+      localStorage.setItem(ORDERS_KEY, JSON.stringify(list));
+    }
+
+    let staffOrders = getSharedOrders();
+
+    let staffProducts = [
+      { name: 'PC Gaming NTH-01 (i5 12400F / RTX 3060)', category: 'PC Build sẵn', specs: 'i5-12400F · 16GB DDR4 · SSD 512GB · RTX 3060', price: 14990000, stock: 15, img: 'image/pcgaming.jpg' },
+      { name: 'PC Office NTH-02 (i3 12100 / 8GB / 256GB)', category: 'PC Build sẵn', specs: 'i3-12100 · 8GB DDR4 · SSD 256GB NVMe', price: 6490000, stock: 20, img: 'image/pcoffice.jpg' },
+      { name: 'VGA ASUS ROG Strix GeForce RTX 4070 Ti', category: 'Linh kiện PC', specs: '12GB GDDR6X · 3 Fan · PCIe 4.0', price: 24590000, stock: 8, img: 'image/vga.jpg' },
+      { name: 'RAM Kingston Fury 16GB DDR5 5200MHz', category: 'Linh kiện PC', specs: 'DDR5 · Bus 5200MHz · Tản nhiệt nhôm', price: 1590000, stock: 12, img: 'image/ram.jpg' },
+      { name: 'Ổ cứng SSD Samsung 980 PRO 1TB NVMe', category: 'Linh kiện PC', specs: 'PCIe 4.0 · Đọc 7000MB/s', price: 2590000, stock: 45, img: 'image/ssd.jpg' },
+      { name: 'Màn hình Gaming LG UltraGear 24" 144Hz', category: 'Màn hình & Gear', specs: '24 inch FHD · IPS · 1ms GtG', price: 3490000, stock: 18, img: 'image/lg144hz.jpg' }
+    ];
+
+    let staffTickets = [
+      { id: '#BH-104', customer: 'Nguyễn Văn An · 0912 345 678', type: 'Bảo hành tận nơi', detail: 'Kiểm tra keo tản nhiệt & vệ sinh bộ PC Gaming NTH-01', status: 'Mới tiếp nhận' },
+      { id: '#TV-209', customer: 'Hoàng Minh Đức · 0978 221 445', type: 'Tư vấn cấu hình', detail: 'Xin báo giá nâng cấp RAM 32GB và SSD 1TB cho PC đồ họa', status: 'Đang xử lý' },
+      { id: '#DT-088', customer: 'Lê Thu Hà · 0904 112 233', type: 'Đổi trả 30 ngày', detail: 'Đổi chuột Logitech G Pro X sang màu trắng', status: 'Đã hoàn tất' }
+    ];
+
+    const formatVND = (num) => Number(num).toLocaleString('vi-VN') + 'đ';
+
+    function switchTab(tabKey) {
+      document.querySelectorAll('.nav-item').forEach((btn) => {
+        btn.classList.toggle('is-active', btn.dataset.tab === tabKey);
+      });
+      document.querySelectorAll('.tab-panel').forEach((panel) => {
+        panel.classList.toggle('is-active', panel.id === 'tab-' + tabKey);
+      });
+
+      const titles = {
+        overview: 'Tổng quan công việc nhân viên',
+        orders: 'Xử lý Đơn hàng khách đặt',
+        inventory: 'Kiểm tra & Cập nhật Tồn kho',
+        support: 'Hỗ trợ Bảo hành & CSKH',
+        permissions: 'Quyền hạn tài khoản Nhân viên'
+      };
+      document.getElementById('page-title').textContent = titles[tabKey] || 'Cổng Nhân viên';
+    }
+
+    document.querySelectorAll('.nav-item').forEach((btn) => {
+      btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+    });
+
+    function renderOverview() {
+      const perms = getStaffPerms();
+      const pending = staffOrders.filter((o) => o.status === 'Chờ xác nhận').length;
+      const shipping = staffOrders.filter((o) => o.status === 'Đang giao').length;
+      const lowStock = staffProducts.filter((p) => p.stock < 10).length;
+      const openTickets = staffTickets.filter((t) => t.status !== 'Đã hoàn tất').length;
+
+      document.getElementById('kpi-pending-orders').textContent = `${pending} đơn`;
+      document.getElementById('kpi-shipping-orders').textContent = `${shipping} đơn`;
+      document.getElementById('kpi-low-stock').textContent = `${lowStock} mã`;
+      document.getElementById('kpi-open-tickets').textContent = `${openTickets} phiếu`;
+
+      const enabledCount = [perms.orders, perms.stock, perms.support, perms.editPrice].filter(Boolean).length;
+      document.getElementById('staff-perm-summary').textContent = `${enabledCount}/4 quyền nghiệp vụ đang bật`;
+
+      const overviewOrders = document.getElementById('overview-orders-body');
+      overviewOrders.innerHTML = staffOrders.slice(0, 3).map((o) => {
+        const badgeClass = o.status === 'Hoàn thành' ? 'badge-success' : (o.status === 'Đang giao' ? 'badge-info' : (o.status === 'Đã hủy' ? 'badge-danger' : 'badge-warning'));
+        return `
+          <tr>
+            <td><strong>${o.id}</strong></td>
+            <td>${o.customer}</td>
+            <td>${formatVND(o.total)}</td>
+            <td><span class="badge-pill ${badgeClass}">${o.status}</span></td>
+          </tr>
+        `;
+      }).join('');
+
+      const overviewPerms = document.getElementById('overview-perm-list');
+      const items = [
+        { label: 'Xử lý & cập nhật trạng thái đơn hàng', allowed: perms.orders },
+        { label: 'Kiểm tra & cập nhật số lượng tồn kho', allowed: perms.stock },
+        { label: 'Tiếp nhận bảo hành & hỗ trợ khách hàng', allowed: perms.support },
+        { label: 'Chỉnh sửa giá bán sản phẩm', allowed: perms.editPrice },
+        { label: 'Xem doanh thu, xóa SP & khóa tài khoản', allowed: false }
+      ];
+      overviewPerms.innerHTML = items.map((it) => `
+        <div class="perm-row">
+          <span>${it.label}</span>
+          <span class="badge-pill ${it.allowed ? 'badge-success' : 'badge-danger'}">${it.allowed ? '✓ Được phép' : '🔒 Chỉ Admin'}</span>
+        </div>
+      `).join('');
+    }
+
+    function renderOrders() {
+      const perms = getStaffPerms();
+      const banner = document.getElementById('orders-perm-banner');
+      if (perms.orders) {
+        banner.className = 'perm-notice';
+        banner.innerHTML = '<span>✓ <strong>Đã cấp quyền:</strong> Bạn được phép xác nhận và cập nhật trạng thái giao hàng cho đơn của khách.</span>';
+      } else {
+        banner.className = 'perm-notice is-locked';
+        banner.innerHTML = '<span>🔒 <strong>Quyền bị khóa:</strong> Quản trị viên đã tạm tắt quyền cập nhật đơn hàng. Bạn chỉ có thể xem thông tin.</span>';
+      }
+
+      const keyword = document.getElementById('order-search').value.toLowerCase();
+      const statusFilter = document.getElementById('order-status-filter').value;
+      const tbody = document.getElementById('staff-order-body');
+
+      tbody.innerHTML = staffOrders.map((o, idx) => {
+        const matchStatus = statusFilter === 'all' || o.status === statusFilter;
+        const matchKey = !keyword || o.id.toLowerCase().includes(keyword) || o.customer.toLowerCase().includes(keyword);
+        if (!matchStatus || !matchKey) return '';
+        return `
+          <tr>
+            <td><strong>${o.id}</strong></td>
+            <td><strong>${o.customer}</strong><div style="font-size:12px;color:#6E6E73;">${o.phone}</div></td>
+            <td style="font-size:13px;">${o.items}</td>
+            <td><strong style="color:var(--accent);">${formatVND(o.total)}</strong></td>
+            <td><span class="badge-pill badge-info">${o.payment}</span></td>
+            <td>
+              <select class="input-sm" ${perms.orders ? '' : 'disabled'} onchange="updateStaffOrderStatus(${idx}, this.value)">
+                <option value="Chờ xác nhận" ${o.status === 'Chờ xác nhận' ? 'selected' : ''}>Chờ xác nhận</option>
+                <option value="Đang giao" ${o.status === 'Đang giao' ? 'selected' : ''}>Đang giao</option>
+                <option value="Hoàn thành" ${o.status === 'Hoàn thành' ? 'selected' : ''}>Hoàn thành</option>
+                <option value="Đã hủy" ${o.status === 'Đã hủy' ? 'selected' : ''}>Đã hủy</option>
+              </select>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function updateStaffOrderStatus(idx, val) {
+      if (!getStaffPerms().orders) return;
+      staffOrders[idx].status = val;
+      saveSharedOrders(staffOrders);
+      renderOverview();
+      renderOrders();
+    }
+
+    window.addEventListener('storage', (e) => {
+      if (e.key === ORDERS_KEY) {
+        staffOrders = getSharedOrders();
+        renderOverview();
+        renderOrders();
+      }
+    });
+
+    function renderInventory() {
+      const perms = getStaffPerms();
+      const banner = document.getElementById('stock-perm-banner');
+      if (perms.stock) {
+        banner.className = 'perm-notice';
+        banner.innerHTML = `<span>✓ <strong>Quyền kho hàng:</strong> Bạn được phép cập nhật số lượng tồn kho.${perms.editPrice ? ' (Được phép sửa giá bán)' : ' (Giá bán & xóa sản phẩm bị khóa — chỉ Admin)'}</span>`;
+      } else {
+        banner.className = 'perm-notice is-locked';
+        banner.innerHTML = '<span>🔒 <strong>Quyền bị khóa:</strong> Quản trị viên đã tắt quyền sửa tồn kho. Bạn chỉ có thể tra cứu số lượng hàng.</span>';
+      }
+
+      const keyword = document.getElementById('inv-search').value.toLowerCase();
+      const cat = document.getElementById('inv-cat-filter').value;
+      const tbody = document.getElementById('staff-inv-body');
+
+      tbody.innerHTML = staffProducts.map((p, idx) => {
+        const matchCat = cat === 'all' || p.category === cat;
+        const matchKey = !keyword || p.name.toLowerCase().includes(keyword) || p.specs.toLowerCase().includes(keyword);
+        if (!matchCat || !matchKey) return '';
+
+        const stockBadge = p.stock < 10 ? 'badge-danger' : 'badge-success';
+        const priceCell = perms.editPrice
+          ? `<div class="stock-inline"><input type="number" class="input-sm" id="price-in-${idx}" value="${p.price}" style="width:110px;" /><button type="button" class="action-btn" onclick="savePrice(${idx})">Lưu giá</button></div>`
+          : `<strong>${formatVND(p.price)}</strong> <span style="font-size:11px;color:#86868B;">(Khóa)</span>`;
+
+        return `
+          <tr>
+            <td><img src="${p.img}" alt="${p.name}" class="prod-thumb" onerror="this.src='image/pcgaming.jpg'" /></td>
+            <td><strong>${p.name}</strong><div style="font-size:12px;color:#6E6E73;">${p.specs}</div></td>
+            <td><span class="badge-pill badge-info">${p.category}</span></td>
+            <td>${priceCell}</td>
+            <td><span class="badge-pill ${stockBadge}">${p.stock} sản phẩm</span></td>
+            <td>
+              <div class="stock-inline">
+                <input type="number" min="0" class="input-sm" id="stock-in-${idx}" value="${p.stock}" ${perms.stock ? '' : 'disabled'} />
+                <button type="button" class="action-btn" ${perms.stock ? '' : 'disabled'} onclick="saveStock(${idx})">Cập nhật</button>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function saveStock(idx) {
+      if (!getStaffPerms().stock) return;
+      const val = parseInt(document.getElementById(`stock-in-${idx}`).value, 10);
+      if (!isNaN(val) && val >= 0) {
+        staffProducts[idx].stock = val;
+        renderOverview();
+        renderInventory();
+      }
+    }
+
+    function savePrice(idx) {
+      if (!getStaffPerms().editPrice) return;
+      const val = parseInt(document.getElementById(`price-in-${idx}`).value, 10);
+      if (!isNaN(val) && val > 0) {
+        staffProducts[idx].price = val;
+        renderInventory();
+      }
+    }
+
+    function renderTickets() {
+      const perms = getStaffPerms();
+      const banner = document.getElementById('support-perm-banner');
+      if (perms.support) {
+        banner.className = 'perm-notice';
+        banner.innerHTML = '<span>✓ <strong>Quyền CSKH &amp; Bảo hành:</strong> Bạn được phép tiếp nhận và cập nhật tiến độ xử lý phiếu bảo hành.</span>';
+      } else {
+        banner.className = 'perm-notice is-locked';
+        banner.innerHTML = '<span>🔒 <strong>Quyền bị khóa:</strong> Quản trị viên đã tạm tắt quyền cập nhật phiếu hỗ trợ.</span>';
+      }
+
+      const filter = document.getElementById('ticket-filter').value;
+      const tbody = document.getElementById('staff-ticket-body');
+
+      tbody.innerHTML = staffTickets.map((t, idx) => {
+        if (filter !== 'all' && t.status !== filter) return '';
+        return `
+          <tr>
+            <td><strong>${t.id}</strong></td>
+            <td>${t.customer}</td>
+            <td><span class="badge-pill badge-info">${t.type}</span></td>
+            <td style="font-size:13px;">${t.detail}</td>
+            <td>
+              <select class="input-sm" ${perms.support ? '' : 'disabled'} onchange="updateTicketStatus(${idx}, this.value)">
+                <option value="Mới tiếp nhận" ${t.status === 'Mới tiếp nhận' ? 'selected' : ''}>Mới tiếp nhận</option>
+                <option value="Đang xử lý" ${t.status === 'Đang xử lý' ? 'selected' : ''}>Đang xử lý</option>
+                <option value="Đã hoàn tất" ${t.status === 'Đã hoàn tất' ? 'selected' : ''}>Đã hoàn tất</option>
+              </select>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function updateTicketStatus(idx, val) {
+      if (!getStaffPerms().support) return;
+      staffTickets[idx].status = val;
+      renderOverview();
+      renderTickets();
+    }
+
+    function renderPermissionMatrix() {
+      const perms = getStaffPerms();
+      const rows = [
+        { name: 'Xem & cập nhật trạng thái đơn hàng', admin: true, staff: perms.orders, note: 'Admin cấu hình bật/tắt được' },
+        { name: 'Kiểm tra & cập nhật số lượng tồn kho', admin: true, staff: perms.stock, note: 'Admin cấu hình bật/tắt được' },
+        { name: 'Tiếp nhận & xử lý phiếu bảo hành / CSKH', admin: true, staff: perms.support, note: 'Admin cấu hình bật/tắt được' },
+        { name: 'Chỉnh sửa giá bán sản phẩm', admin: true, staff: perms.editPrice, note: 'Mặc định khóa, Admin có thể mở khi cần' },
+        { name: 'Thêm mới / Xóa sản phẩm & Danh mục', admin: true, staff: false, note: 'Giới hạn vĩnh viễn cho Quản trị viên' },
+        { name: 'Xem báo cáo doanh thu 6 tháng & Lợi nhuận', admin: true, staff: false, note: 'Thông tin tài chính nội bộ chỉ Admin xem' },
+        { name: 'Khóa / Mở khóa khách hàng & Phân quyền', admin: true, staff: false, note: 'Chỉ Quản trị viên toàn quyền' }
+      ];
+
+      document.getElementById('perm-matrix-body').innerHTML = rows.map((r) => `
+        <tr>
+          <td><strong>${r.name}</strong></td>
+          <td><span class="badge-pill badge-success">✓ Toàn quyền</span></td>
+          <td><span class="badge-pill ${r.staff ? 'badge-success' : 'badge-danger'}">${r.staff ? '✓ Được phép' : '🔒 Bị khóa'}</span></td>
+          <td style="font-size:13px;color:#6E6E73;">${r.note}</td>
+        </tr>
+      `).join('');
+    }
+
+    document.getElementById('order-search').addEventListener('input', renderOrders);
+    document.getElementById('order-status-filter').addEventListener('change', renderOrders);
+    document.getElementById('inv-search').addEventListener('input', renderInventory);
+    document.getElementById('inv-cat-filter').addEventListener('change', renderInventory);
+    document.getElementById('ticket-filter').addEventListener('change', renderTickets);
+
+    window.addEventListener('storage', (e) => {
+      if (e.key === 'nthpc_staff_perms') {
+        renderOverview();
+        renderOrders();
+        renderInventory();
+        renderTickets();
+        renderPermissionMatrix();
+      }
+    });
+
+    (function syncSession() {
+      const role = sessionStorage.getItem('nthpc_role');
+      const userName = sessionStorage.getItem('nthpc_user_name');
+      if (userName) {
+        document.getElementById('staff-name-badge').textContent = `${role === 'admin' ? 'Admin xem thử' : 'Nhân viên'}: ${userName}`;
+      }
+      if (role === 'admin') {
+        document.getElementById('back-to-admin').hidden = false;
+      }
+    })();
+
+    document.getElementById('logout-btn').addEventListener('click', () => {
+      sessionStorage.removeItem('nthpc_admin_auth');
+      sessionStorage.removeItem('nthpc_role');
+      sessionStorage.removeItem('nthpc_user_name');
+    });
+
+    renderOverview();
+    renderOrders();
+    renderInventory();
+    renderTickets();
+    renderPermissionMatrix();
+  </script>
+</body>
+
+</html>

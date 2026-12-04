@@ -1,0 +1,1380 @@
+<!doctype html>
+<html lang="vi">
+
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Admin Dashboard - NTH PC</title>
+  <meta name="theme-color" content="#F5F5F7" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet"
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Roboto+Mono:wght@400;500&display=swap" />
+  <link rel="stylesheet" href="assets/css/styles.css" />
+  <style>
+    body {
+      background: var(--bg-body, #F5F5F7);
+      color: var(--text-primary, #1D1D1F);
+      margin: 0;
+    }
+
+    .admin-shell {
+      display: grid;
+      grid-template-columns: 270px 1fr;
+      gap: 20px;
+      padding: 20px;
+      min-height: 100vh;
+      max-width: 1520px;
+      margin: 0 auto;
+    }
+
+    .admin-sidebar {
+      background: var(--surface, #FFFFFF);
+      border: 1px solid var(--border-card, rgba(0, 0, 0, 0.06));
+      border-radius: 20px;
+      box-shadow: var(--shadow-card, 0 4px 20px rgba(0, 0, 0, 0.03));
+      color: var(--text-primary, #1D1D1F);
+      display: flex;
+      flex-direction: column;
+      position: sticky;
+      top: 20px;
+      height: calc(100vh - 40px);
+      overflow: hidden;
+    }
+
+    .sidebar-brand {
+      padding: 22px 24px;
+      border-bottom: 1px solid var(--border-card, rgba(0, 0, 0, 0.06));
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .sidebar-brand .brand {
+      color: var(--text-primary, #1D1D1F);
+      font-size: 18px;
+    }
+
+    .sidebar-tag {
+      font-size: 10.5px;
+      background: var(--accent-soft, rgba(0, 102, 204, 0.08));
+      color: var(--accent, #0066CC);
+      padding: 4px 10px;
+      border-radius: 10px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+    }
+
+    .sidebar-nav {
+      padding: 16px 14px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      width: 100%;
+      padding: 11px 14px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-secondary, #6E6E73);
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 500;
+      border-radius: 12px;
+      cursor: pointer;
+      text-align: left;
+      transition: all 0.25s ease;
+    }
+
+    .nav-item:hover {
+      background: var(--bg-body, #F5F5F7);
+      color: var(--text-primary, #1D1D1F);
+    }
+
+    .nav-item.is-active {
+      background: var(--accent, #0066CC);
+      color: #FFFFFF;
+      font-weight: 600;
+      box-shadow: 0 6px 16px rgba(0, 102, 204, 0.22);
+    }
+
+    .sidebar-footer {
+      padding: 14px;
+      border-top: 1px solid var(--border-card, rgba(0, 0, 0, 0.06));
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .sidebar-footer a {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-secondary, #6E6E73);
+      text-decoration: none;
+      transition: background 0.25s ease, color 0.25s ease;
+    }
+
+    .sidebar-footer a:hover {
+      background: var(--bg-body, #F5F5F7);
+      color: var(--text-primary, #1D1D1F);
+    }
+
+    .admin-main {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      min-width: 0;
+    }
+
+    .admin-topbar {
+      background: var(--surface, #FFFFFF);
+      border: 1px solid var(--border-card, rgba(0, 0, 0, 0.06));
+      border-radius: 20px;
+      box-shadow: var(--shadow-card, 0 4px 20px rgba(0, 0, 0, 0.03));
+      padding: 18px 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .admin-content {
+      padding: 0;
+      width: 100%;
+    }
+
+    .tab-panel {
+      display: none;
+    }
+
+    .tab-panel.is-active {
+      display: block;
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 20px;
+      margin-bottom: 20px;
+    }
+
+    .kpi-card {
+      background: var(--surface, #FFFFFF);
+      border: 1px solid var(--border-card, rgba(0, 0, 0, 0.06));
+      border-radius: 20px;
+      padding: 22px 20px;
+      min-width: 0;
+      box-shadow: var(--shadow-card, 0 4px 20px rgba(0, 0, 0, 0.03));
+      transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .kpi-card:hover {
+      transform: translateY(-3px);
+      border-color: rgba(0, 0, 0, 0.12);
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.06);
+    }
+
+    .kpi-label {
+      font-size: 11.5px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-secondary, #6E6E73);
+      margin-bottom: 8px;
+    }
+
+    .kpi-value {
+      font-family: var(--ff-display, sans-serif);
+      font-size: clamp(18px, 1.7vw, 23px);
+      line-height: 1.25;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--text-primary, #1D1D1F);
+      margin-bottom: 6px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .kpi-trend {
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .admin-bento-row {
+      display: grid;
+      grid-template-columns: 1.2fr 1fr;
+      gap: 20px;
+    }
+
+    .panel-box {
+      background: var(--surface, #FFFFFF);
+      border: 1px solid var(--border-card, rgba(0, 0, 0, 0.06));
+      border-radius: 20px;
+      padding: 26px 28px;
+      box-shadow: var(--shadow-card, 0 4px 20px rgba(0, 0, 0, 0.03));
+      margin-bottom: 20px;
+      transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .panel-box:hover {
+      transform: translateY(-3px);
+      border-color: rgba(0, 0, 0, 0.12);
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.06);
+    }
+
+    .panel-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+    }
+
+    .admin-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+    }
+
+    .admin-table th {
+      text-align: left;
+      padding: 12px 14px;
+      background: var(--bg-body, #F5F5F7);
+      border-bottom: 1px solid var(--border-card, rgba(0, 0, 0, 0.06));
+      font-size: 11.5px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--text-secondary, #6E6E73);
+    }
+
+    .admin-table th:first-child { border-radius: 10px 0 0 10px; }
+    .admin-table th:last-child { border-radius: 0 10px 10px 0; }
+
+    .admin-table td {
+      padding: 14px;
+      border-bottom: 1px solid var(--border-card, rgba(0, 0, 0, 0.06));
+      vertical-align: middle;
+    }
+
+    .admin-table tr:hover td {
+      background: #FAFAFC;
+    }
+
+    .prod-thumb {
+      width: 44px;
+      height: 44px;
+      border-radius: 10px;
+      object-fit: cover;
+      border: 1px solid var(--border-card, rgba(0, 0, 0, 0.06));
+      background: var(--bg-body, #F5F5F7);
+    }
+
+    .badge-pill {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .badge-success { background: #DCFCE7; color: #15803D; }
+    .badge-warning { background: #FEF3C7; color: #B45309; }
+    .badge-info    { background: rgba(0, 102, 204, 0.1); color: #0066CC; }
+    .badge-danger  { background: #FEE2E2; color: #B91C1C; }
+
+    .action-btn {
+      padding: 7px 12px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 600;
+      border: 1px solid var(--border-card, rgba(0, 0, 0, 0.08));
+      background: var(--bg-body, #F5F5F7);
+      cursor: pointer;
+      transition: background 0.25s ease, border-color 0.25s ease;
+    }
+
+    .action-btn:hover {
+      background: #FFFFFF;
+      border-color: rgba(0, 0, 0, 0.16);
+    }
+
+    .action-btn--del {
+      color: #DC2626;
+      background: #FEF2F2;
+      border-color: #FECACA;
+    }
+
+    .action-btn--del:hover {
+      background: #FEE2E2;
+    }
+
+    .chart-bars {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 16px;
+      height: 210px;
+      padding-top: 24px;
+      border-bottom: 1px solid var(--border-card, rgba(0, 0, 0, 0.06));
+    }
+
+    .bar-col {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      height: 100%;
+      justify-content: flex-end;
+    }
+
+    .bar-fill {
+      width: 100%;
+      max-width: 44px;
+      background: var(--accent, #0066CC);
+      border-radius: 10px 10px 0 0;
+      transition: height 0.3s ease;
+      position: relative;
+    }
+
+    .bar-val {
+      font-family: var(--ff-mono, monospace);
+      font-size: 11px;
+      color: var(--text-secondary, #6E6E73);
+      margin-bottom: 6px;
+    }
+
+    .bar-lbl {
+      margin-top: 8px;
+      font-family: var(--ff-mono, monospace);
+      font-size: 12px;
+      color: var(--text-secondary, #6E6E73);
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(29, 29, 31, 0.45);
+      backdrop-filter: blur(6px);
+      display: none;
+      place-items: center;
+      z-index: 100;
+      padding: 16px;
+    }
+
+    .modal-backdrop.is-open {
+      display: grid;
+    }
+
+    .modal-card {
+      background: #FFFFFF;
+      border: 1px solid var(--border-card, rgba(0, 0, 0, 0.06));
+      width: 100%;
+      max-width: 520px;
+      border-radius: 20px;
+      padding: 28px;
+      box-shadow: 0 24px 48px rgba(0, 0, 0, 0.14);
+    }
+
+    .input-sm {
+      padding: 9px 12px;
+      border: 1px solid var(--border-strong, rgba(0, 0, 0, 0.12));
+      border-radius: 10px;
+      background: var(--bg-body, #F5F5F7);
+      font-family: inherit;
+      font-size: 14px;
+      color: var(--text-primary, #1D1D1F);
+    }
+
+    .input-sm:focus {
+      outline: none;
+      background: #FFFFFF;
+      border-color: var(--accent, #0066CC);
+    }
+
+    @media (max-width: 1024px) {
+      .admin-shell { grid-template-columns: 1fr; padding: 16px; }
+      .admin-sidebar { height: auto; position: static; }
+      .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .admin-bento-row { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 760px) {
+      .kpi-grid { grid-template-columns: 1fr; }
+      .panel-box { padding: 24px; }
+      .admin-topbar { padding: 18px 24px; }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="admin-shell">
+
+    <!-- SIDEBAR BÊN TRÁI -->
+    <aside class="admin-sidebar">
+      <div class="sidebar-brand">
+        <a href="admin.html" class="brand"><span class="brand-mark">N</span> NTH PC</a>
+        <span class="sidebar-tag" id="role-sidebar-tag">ADMIN</span>
+      </div>
+
+      <nav class="sidebar-nav" aria-label="Menu quản trị">
+        <button class="nav-item is-active" data-tab="dashboard">📊 Tổng quan (Dashboard)</button>
+        <button class="nav-item" data-tab="products">🖥️ Quản lý Sản phẩm</button>
+        <button class="nav-item" data-tab="orders">📦 Quản lý Đơn hàng</button>
+        <button class="nav-item" data-tab="categories">🗂️ Quản lý Danh mục</button>
+        <button class="nav-item" data-tab="users">👥 Quản lý Khách hàng</button>
+        <button class="nav-item" data-tab="permissions">🔑 Phân quyền Nhân viên</button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <a href="staff.html">👷 Mở Cổng Nhân viên ↗</a>
+        <a href="index.html" target="_blank">🌐 Xem trang bán hàng ↗</a>
+        <a href="admin-login.html" id="logout-btn" style="color: #DC2626;">🚪 Đăng xuất</a>
+      </div>
+    </aside>
+
+    <!-- NỘI DUNG CHÍNH BÊN PHẢI -->
+    <div class="admin-main">
+      <header class="admin-topbar">
+        <div>
+          <h1 id="page-title" style="font-size: 20px; margin: 0;">Tổng quan hệ thống</h1>
+          <span style="font-size: 12px; color: var(--fg-mute, #64748B);">Showroom NTH PC · Khu vực Đại học Thăng Long, Hà Nội</span>
+        </div>
+        <div style="display: flex; align-items: center; gap: 12px;">
+          <span class="badge-pill badge-info" id="role-topbar-badge">Admin: Quản trị viên</span>
+        </div>
+      </header>
+
+      <main class="admin-content">
+
+        <!-- 1. TAB TỔNG QUAN (DASHBOARD) -->
+        <section class="tab-panel is-active" id="tab-dashboard">
+          <div class="kpi-grid">
+            <div class="kpi-card">
+              <div class="kpi-label">Doanh thu tháng</div>
+              <div class="kpi-value">486.500.000đ</div>
+              <div class="kpi-trend" style="color: #16A34A;">↑ +18,5% so với tháng trước</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">Đơn hàng mới</div>
+              <div class="kpi-value" id="kpi-orders-count">34 đơn</div>
+              <div class="kpi-trend" id="kpi-orders-pending" style="color: #D97706;">• 1 đơn đang chờ xác nhận</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">Sản phẩm đang bán</div>
+              <div class="kpi-value" id="kpi-products-count">5 mã</div>
+              <div class="kpi-trend" style="color: var(--indigo, #4F46E5);">• Kho hàng sẵn sàng</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">Khách hàng thành viên</div>
+              <div class="kpi-value">412</div>
+              <div class="kpi-trend" style="color: #16A34A;">↑ +24 tài khoản mới</div>
+            </div>
+          </div>
+
+          <div class="admin-bento-row">
+            <!-- Biểu đồ doanh thu -->
+            <div class="panel-box">
+              <div class="panel-head">
+                <h2 style="font-size: 17px; margin: 0;">Biểu đồ doanh thu 6 tháng (Triệu VNĐ)</h2>
+              </div>
+              <div class="chart-bars">
+                <div class="bar-col">
+                  <span class="bar-val">310tr</span>
+                  <div class="bar-fill" style="height: 55%; opacity: 0.7;"></div>
+                  <span class="bar-lbl">T6</span>
+                </div>
+                <div class="bar-col">
+                  <span class="bar-val">345tr</span>
+                  <div class="bar-fill" style="height: 64%; opacity: 0.75;"></div>
+                  <span class="bar-lbl">T7</span>
+                </div>
+                <div class="bar-col">
+                  <span class="bar-val">420tr</span>
+                  <div class="bar-fill" style="height: 80%; opacity: 0.85;"></div>
+                  <span class="bar-lbl">T8</span>
+                </div>
+                <div class="bar-col">
+                  <span class="bar-val">390tr</span>
+                  <div class="bar-fill" style="height: 72%; opacity: 0.85;"></div>
+                  <span class="bar-lbl">T9</span>
+                </div>
+                <div class="bar-col">
+                  <span class="bar-val">412tr</span>
+                  <div class="bar-fill" style="height: 78%; opacity: 0.9;"></div>
+                  <span class="bar-lbl">T10</span>
+                </div>
+                <div class="bar-col">
+                  <span class="bar-val">486tr</span>
+                  <div class="bar-fill" style="height: 95%;"></div>
+                  <span class="bar-lbl">T11</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Đơn hàng mới nhất -->
+            <div class="panel-box">
+              <div class="panel-head">
+                <h2 style="font-size: 17px; margin: 0;">Đơn hàng vừa đặt</h2>
+                <button class="action-btn" onclick="switchTab('orders')">Xem tất cả →</button>
+              </div>
+              <div class="table-wrap">
+                <table class="admin-table">
+                  <thead>
+                    <tr>
+                      <th>Mã đơn</th>
+                      <th>Khách hàng</th>
+                      <th>Tổng tiền</th>
+                      <th>Trạng thái</th>
+                    </tr>
+                  </thead>
+                  <tbody id="dashboard-recent-orders"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="tab-panel" id="tab-products">
+          <div class="panel-box">
+            <div class="panel-head">
+              <div style="display: flex; gap: 10px; flex-wrap: wrap; flex: 1;">
+                <input type="text" id="prod-search" class="input-sm" placeholder="Tìm tên PC, linh kiện..." style="min-width: 240px;" />
+                <select id="prod-cat-filter" class="input-sm">
+                  <option value="all">Tất cả danh mục</option>
+                  <option value="PC Build sẵn">PC Build sẵn</option>
+                  <option value="Linh kiện PC">Linh kiện PC</option>
+                  <option value="Màn hình & Gear">Màn hình & Gear</option>
+                </select>
+              </div>
+              <button type="button" class="btn btn--indigo" id="open-add-modal">+ Thêm sản phẩm mới</button>
+            </div>
+
+            <div class="table-wrap">
+              <table class="admin-table">
+                <thead>
+                  <tr>
+                    <th>Ảnh</th>
+                    <th>Tên sản phẩm</th>
+                    <th>Danh mục</th>
+                    <th>Cấu hình / Thông số</th>
+                    <th>Giá bán</th>
+                    <th>Tồn kho</th>
+                    <th>Thao tác</th>
+                  </tr>
+                </thead>
+                <tbody id="product-table-body">
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <section class="tab-panel" id="tab-orders">
+          <div class="panel-box">
+            <div class="panel-head">
+              <h2 style="font-size: 18px; margin: 0;">Danh sách đơn hàng của khách</h2>
+              <select id="order-status-filter" class="input-sm">
+                <option value="all">Tất cả trạng thái</option>
+                <option value="Chờ xác nhận">Chờ xác nhận</option>
+                <option value="Đang giao">Đang giao</option>
+                <option value="Hoàn thành">Hoàn thành</option>
+                <option value="Đã hủy">Đã hủy</option>
+              </select>
+            </div>
+
+            <div class="table-wrap">
+              <table class="admin-table">
+                <thead>
+                  <tr>
+                    <th>Mã đơn</th>
+                    <th>Khách hàng &amp; SĐT</th>
+                    <th>Sản phẩm đặt mua</th>
+                    <th>Tổng thanh toán</th>
+                    <th>Thanh toán</th>
+                    <th>Cập nhật trạng thái</th>
+                  </tr>
+                </thead>
+                <tbody id="order-table-body">
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <section class="tab-panel" id="tab-categories">
+          <div class="panel-box">
+            <div class="panel-head">
+              <h2 style="font-size: 18px; margin: 0;">Danh mục sản phẩm NTH PC</h2>
+              <form id="add-cat-form" style="display: flex; gap: 8px; flex-wrap: wrap;">
+                <input type="text" id="new-cat-name" class="input-sm" placeholder="Tên danh mục mới..." required />
+                <input type="text" id="new-cat-desc" class="input-sm" placeholder="Mô tả ngắn..." />
+                <button type="submit" class="btn btn--indigo">+ Thêm danh mục</button>
+              </form>
+            </div>
+
+            <div class="table-wrap">
+              <table class="admin-table">
+                <thead>
+                  <tr>
+                    <th>ID</th>
+                    <th>Tên danh mục</th>
+                    <th>Nhóm sản phẩm</th>
+                    <th>Tổng SP</th>
+                    <th>Thao tác</th>
+                  </tr>
+                </thead>
+                <tbody id="category-table-body">
+                </tbody>
+              </table>
+            </div>
+
+            <div id="subcategory-detail-box" style="margin-top: 22px; padding: 18px 20px; border-radius: 16px; border: 1px solid var(--border-card, rgba(0,0,0,0.08)); background: var(--bg-body, #F8FAFC);"></div>
+          </div>
+        </section>
+
+        <section class="tab-panel" id="tab-users">
+          <div class="panel-box">
+            <div class="panel-head">
+              <h2 style="font-size: 18px; margin: 0;">Danh sách tài khoản khách hàng</h2>
+            </div>
+
+            <div class="table-wrap">
+              <table class="admin-table">
+                <thead>
+                  <tr>
+                    <th>ID</th>
+                    <th>Họ và tên</th>
+                    <th>Email</th>
+                    <th>Số điện thoại</th>
+                    <th>Đơn đã mua</th>
+                    <th>Trạng thái</th>
+                    <th>Hành động</th>
+                  </tr>
+                </thead>
+                <tbody id="user-table-body">
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <section class="tab-panel" id="tab-permissions">
+          <div class="panel-box">
+            <div class="panel-head">
+              <div>
+                <h2 style="font-size: 18px; margin: 0 0 4px;">Phân quyền tài khoản Nhân viên (<code>staff.html</code>)</h2>
+                <p style="font-size: 13px; color: var(--text-secondary, #6E6E73); margin: 0;">Bật hoặc tắt quyền cho nhóm Nhân viên bán hàng. Thay đổi có hiệu lực ngay trên Cổng Nhân viên.</p>
+              </div>
+              <div style="display: flex; gap: 8px; flex-wrap: wrap; align-items: center;">
+                <button type="button" class="action-btn" id="reset-perms-btn">Khôi phục mặc định</button>
+                <button type="button" class="btn btn--indigo" id="confirm-perms-btn">✓ Xác nhận cấp quyền</button>
+                <a href="staff.html" class="action-btn" style="text-decoration: none;">Mở Cổng Nhân viên ↗</a>
+              </div>
+            </div>
+            <div id="perms-save-msg" style="display: none; margin-bottom: 14px; padding: 10px 14px; border-radius: 12px; background: #DCFCE7; color: #15803D; font-size: 13px; font-weight: 600;"></div>
+
+            <div class="table-wrap">
+              <table class="admin-table">
+                <thead>
+                  <tr>
+                    <th>Quyền nghiệp vụ</th>
+                    <th>Mô tả phạm vi</th>
+                    <th>Trạng thái cấp quyền</th>
+                    <th>Thao tác</th>
+                  </tr>
+                </thead>
+                <tbody id="admin-perms-body"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="product-modal">
+    <div class="modal-card">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px;">
+        <h3 id="modal-title" style="margin: 0; font-size: 18px;">Thêm sản phẩm mới</h3>
+        <button type="button" id="close-modal-btn" style="border: none; background: none; font-size: 18px; cursor: pointer;">✕</button>
+      </div>
+
+      <form id="product-form">
+        <input type="hidden" id="edit-prod-index" value="-1" />
+
+        <div style="margin-bottom: 14px;">
+          <label style="display: block; font-size: 12px; font-weight: 600; margin-bottom: 4px;">Tên sản phẩm *</label>
+          <input type="text" id="prod-name" class="input-sm" style="width: 100%;" required placeholder="VD: PC Gaming NTH-05 (i7 14700K / RTX 4070)" />
+        </div>
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 14px;">
+          <div>
+            <label style="display: block; font-size: 12px; font-weight: 600; margin-bottom: 4px;">Danh mục *</label>
+            <select id="prod-category" class="input-sm" style="width: 100%;">
+              <option value="PC Build sẵn">PC Build sẵn</option>
+              <option value="Linh kiện PC">Linh kiện PC</option>
+              <option value="Màn hình & Gear">Màn hình & Gear</option>
+            </select>
+          </div>
+          <div>
+            <label style="display: block; font-size: 12px; font-weight: 600; margin-bottom: 4px;">Đường dẫn ảnh</label>
+            <input type="text" id="prod-img" class="input-sm" style="width: 100%;" value="image/pcgaming.jpg" />
+          </div>
+        </div>
+
+        <div style="margin-bottom: 14px;">
+          <label style="display: block; font-size: 12px; font-weight: 600; margin-bottom: 4px;">Cấu hình / Thông số chính *</label>
+          <input type="text" id="prod-specs" class="input-sm" style="width: 100%;" required placeholder="VD: Core i5 12400F / RAM 16GB / RTX 3060" />
+        </div>
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 20px;">
+          <div>
+            <label style="display: block; font-size: 12px; font-weight: 600; margin-bottom: 4px;">Giá bán (VNĐ) *</label>
+            <input type="number" id="prod-price" class="input-sm" style="width: 100%;" required placeholder="14990000" />
+          </div>
+          <div>
+            <label style="display: block; font-size: 12px; font-weight: 600; margin-bottom: 4px;">Số lượng tồn kho *</label>
+            <input type="number" id="prod-stock" class="input-sm" style="width: 100%;" required value="10" />
+          </div>
+        </div>
+
+        <div style="display: flex; justify-content: flex-end; gap: 10px;">
+          <button type="button" class="btn btn--ghost" id="cancel-modal-btn">Hủy</button>
+          <button type="submit" class="btn btn--indigo">Lưu sản phẩm</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    let products = [
+      { name: 'PC Gaming NTH-01 (i5 12400F / RTX 3060)', category: 'PC Build sẵn', specs: 'i5-12400F · 16GB DDR4 · SSD 512GB · RTX 3060 12GB', price: 14990000, stock: 15, img: 'image/pcgaming.jpg' },
+      { name: 'PC Office NTH-02 (i3 12100 / 8GB / 256GB)', category: 'PC Build sẵn', specs: 'i3-12100 · 8GB DDR4 · SSD 256GB NVMe', price: 6490000, stock: 20, img: 'image/pcoffice.jpg' },
+      { name: 'VGA ASUS ROG Strix GeForce RTX 4070 Ti', category: 'Linh kiện PC', specs: '12GB GDDR6X · 3 Fan · PCIe 4.0', price: 24590000, stock: 8, img: 'image/vga.jpg' },
+      { name: 'Bàn phím cơ không dây Aula F87', category: 'Màn hình & Gear', specs: 'Gasket Mount · Mạch xuôi · LED RGB', price: 990000, stock: 45, img: 'image/aulaf87.jpg' },
+      { name: 'Màn hình Gaming LG UltraGear 24" 144Hz', category: 'Màn hình & Gear', specs: '24 inch FHD · Tấm nền IPS · 1ms GtG', price: 3490000, stock: 18, img: 'image/lg144hz.jpg' }
+    ];
+
+    const ORDERS_KEY = 'nthpc_orders';
+    const DEFAULT_ORDERS = [
+      { id: '#NTH202689', customer: 'Nguyễn Văn An', phone: '0912 345 678', items: 'PC Gaming NTH-01 (x1), Phím AKKO (x2)', total: 42860000, payment: 'VietQR', status: 'Chờ xác nhận' },
+      { id: '#NTH202688', customer: 'Trần Minh Quân', phone: '0987 654 321', items: 'PC Gaming NTH-01 (x1)', total: 14990000, payment: 'COD', status: 'Đang giao' },
+      { id: '#NTH202687', customer: 'Lê Thu Hà', phone: '0904 112 233', items: 'Chuột Logitech G Pro X (x1)', total: 3190000, payment: 'VietQR', status: 'Hoàn thành' },
+      { id: '#NTH202686', customer: 'Phạm Hoàng Nam', phone: '0936 889 900', items: 'Màn hình LG UltraGear 24" (x1)', total: 3490000, payment: 'COD', status: 'Đã hủy' }
+    ];
+
+    function getSharedOrders() {
+      try {
+        const raw = localStorage.getItem(ORDERS_KEY);
+        if (!raw) return DEFAULT_ORDERS.map(o => Object.assign({}, o));
+        const parsed = JSON.parse(raw);
+        return Array.isArray(parsed) && parsed.length ? parsed : DEFAULT_ORDERS.map(o => Object.assign({}, o));
+      } catch (e) {
+        return DEFAULT_ORDERS.map(o => Object.assign({}, o));
+      }
+    }
+
+    function saveSharedOrders(list) {
+      localStorage.setItem(ORDERS_KEY, JSON.stringify(list));
+    }
+
+    let orders = getSharedOrders();
+
+    let categories = [
+      {
+        id: 'DM01',
+        name: 'PC Build sẵn',
+        desc: 'PC Gaming, PC Văn phòng, Workstation lắp ráp sẵn',
+        subcategories: [
+          {
+            id: 'pc-gaming',
+            name: 'PC Gaming',
+            items: [
+              { name: 'PC Gaming NTH-01 (i5 12400F / 16GB / RTX 3060)', price: 14990000, stock: 15 },
+              { name: 'PC Gaming NTH-04 (Ryzen 5 7600 / 16GB / RX 7600)', price: 17500000, stock: 8 },
+              { name: 'PC Gaming Core i9 (i9-14900K / 64GB / RTX 4090)', price: 89990000, stock: 3 }
+            ]
+          },
+          {
+            id: 'pc-office',
+            name: 'PC Văn phòng & Mini PC',
+            items: [
+              { name: 'PC Office NTH-02 (i3 12100 / 8GB / 256GB SSD)', price: 6490000, stock: 20 },
+              { name: 'Mini PC NTH-05 (i5 13400 / 16GB / 512GB)', price: 11200000, stock: 15 }
+            ]
+          },
+          {
+            id: 'pc-workstation',
+            name: 'PC Đồ họa & Workstation',
+            items: [
+              { name: 'PC Creator NTH-03 (i7 13700K / 32GB / RTX 4070)', price: 32990000, stock: 3 },
+              { name: 'PC Workstation NTH-06 (i9 14900K / 64GB / RTX 4090)', price: 89990000, stock: 2 }
+            ]
+          }
+        ]
+      },
+      {
+        id: 'DM02',
+        name: 'Linh kiện PC',
+        desc: 'CPU, VGA, Mainboard, RAM, SSD, Nguồn, Tản nhiệt',
+        subcategories: [
+          {
+            id: 'vga',
+            name: 'VGA - Card đồ họa',
+            items: [
+              { name: 'VGA ASUS ROG Strix GeForce RTX 4070 Ti 12GB GDDR6X', price: 24590000, stock: 8 },
+              { name: 'VGA GIGABYTE GeForce RTX 4060 Windforce OC 8GB', price: 8490000, stock: 14 },
+              { name: 'VGA GIGABYTE RTX 3060 Windforce OC 12GB', price: 7290000, stock: 10 }
+            ]
+          },
+          {
+            id: 'cpu',
+            name: 'CPU - Vi xử lý',
+            items: [
+              { name: 'CPU Intel Core i5-14600K (Up to 5.3GHz, 14 Nhân 20 Luồng)', price: 7890000, stock: 18 },
+              { name: 'CPU Intel Core i5-12400F (6 Nhân 12 Luồng)', price: 3390000, stock: 25 },
+              { name: 'CPU AMD Ryzen 7 7800X3D (8 Nhân 16 Luồng)', price: 10490000, stock: 9 }
+            ]
+          },
+          {
+            id: 'mainboard',
+            name: 'Mainboard - Bo mạch chủ',
+            items: [
+              { name: 'Mainboard MSI PRO B760M-E DDR4 (LGA 1700)', price: 2490000, stock: 22 },
+              { name: 'Mainboard ASUS PRIME H610M-K D4', price: 1990000, stock: 30 }
+            ]
+          },
+          {
+            id: 'ram',
+            name: 'RAM - Bộ nhớ trong',
+            items: [
+              { name: 'RAM Kingston Fury 16GB DDR5 5200MHz', price: 1590000, stock: 12 },
+              { name: 'RAM Corsair Vengeance LPX 16GB DDR4 3200MHz', price: 990000, stock: 120 }
+            ]
+          },
+          {
+            id: 'ssd',
+            name: 'Ổ cứng SSD NVMe',
+            items: [
+              { name: 'Ổ cứng SSD Samsung 980 PRO 1TB NVMe PCIe Gen 4', price: 2590000, stock: 45 },
+              { name: 'Ổ cứng SSD Kingston NV2 500GB M.2 NVMe', price: 1090000, stock: 32 }
+            ]
+          },
+          {
+            id: 'psu-cooler',
+            name: 'Nguồn & Tản nhiệt',
+            items: [
+              { name: 'Nguồn MSI MAG A750GL 750W 80 Plus Gold Full Modular', price: 2390000, stock: 16 },
+              { name: 'Nguồn MSI MAG A650BN 650W 80 Plus Bronze', price: 1250000, stock: 28 },
+              { name: 'Tản nhiệt nước AIO Corsair iCUE H100i RGB ELITE', price: 3290000, stock: 14 }
+            ]
+          }
+        ]
+      },
+      {
+        id: 'DM03',
+        name: 'Màn hình & Gear',
+        desc: 'Màn hình 144Hz-240Hz, Bàn phím cơ, Chuột, Tai nghe',
+        subcategories: [
+          {
+            id: 'monitor',
+            name: 'Màn hình máy tính',
+            items: [
+              { name: 'Màn hình Gaming LG UltraGear 24" 144Hz IPS 1ms', price: 3490000, stock: 18 },
+              { name: 'Màn hình Dell UltraSharp U2723QE 27" 4K IPS Black', price: 12990000, stock: 12 }
+            ]
+          },
+          {
+            id: 'keyboard',
+            name: 'Bàn phím cơ',
+            items: [
+              { name: 'Bàn phím cơ không dây Aula F87 (Gasket Mount / RGB)', price: 990000, stock: 45 },
+              { name: 'Bàn phím cơ AKKO 3098B Multi-modes', price: 1890000, stock: 50 }
+            ]
+          },
+          {
+            id: 'mouse-headset',
+            name: 'Chuột & Tai nghe Gaming',
+            items: [
+              { name: 'Chuột Gaming không dây Logitech G Pro X Superlight', price: 3190000, stock: 24 },
+              { name: 'Chuột Razer DeathAdder V3 Pro', price: 3490000, stock: 19 },
+              { name: 'Tai nghe Gaming HyperX Cloud II 7.1 Surround Red', price: 1990000, stock: 36 }
+            ]
+          }
+        ]
+      }
+    ];
+
+    let users = [
+      { id: 'KH01', name: 'Nguyễn Văn An', email: 'nguyenvanan@gmail.com', phone: '0912 345 678', orders: 3, active: true },
+      { id: 'KH02', name: 'Trần Minh Quân', email: 'minhquan.tran@gmail.com', phone: '0987 654 321', orders: 1, active: true },
+      { id: 'KH03', name: 'Lê Thu Hà', email: 'thuhale99@gmail.com', phone: '0904 112 233', orders: 5, active: true },
+      { id: 'KH04', name: 'Tài khoản Spam Demo', email: 'spam.test@gmail.com', phone: '0900 000 000', orders: 0, active: false }
+    ];
+
+    const formatVND = (num) => Number(num).toLocaleString('vi-VN') + 'đ';
+
+    function switchTab(tabKey) {
+      document.querySelectorAll('.nav-item').forEach(btn => {
+        btn.classList.toggle('is-active', btn.dataset.tab === tabKey);
+      });
+      document.querySelectorAll('.tab-panel').forEach(panel => {
+        panel.classList.toggle('is-active', panel.id === 'tab-' + tabKey);
+      });
+
+      const titles = {
+        dashboard: 'Tổng quan hệ thống',
+        products: 'Quản lý Sản phẩm (PC & Linh kiện)',
+        orders: 'Quản lý Đơn hàng',
+        categories: 'Quản lý Danh mục',
+        users: 'Quản lý Khách hàng',
+        permissions: 'Phân quyền Nhân viên'
+      };
+      document.getElementById('page-title').innerText = titles[tabKey] || 'Dashboard';
+    }
+
+    document.querySelectorAll('.nav-item').forEach(btn => {
+      btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+    });
+
+    function renderProducts() {
+      const keyword = document.getElementById('prod-search').value.toLowerCase();
+      const catFilter = document.getElementById('prod-cat-filter').value;
+      const tbody = document.getElementById('product-table-body');
+      tbody.innerHTML = '';
+
+      products.forEach((p, idx) => {
+        const matchSearch = p.name.toLowerCase().includes(keyword) || p.specs.toLowerCase().includes(keyword);
+        const matchCat = catFilter === 'all' || p.category === catFilter;
+        if (!matchSearch || !matchCat) return;
+
+        tbody.innerHTML += `
+          <tr>
+            <td><img src="${p.img}" alt="" class="prod-thumb" onerror="this.src='image/pcgaming.jpg'" /></td>
+            <td><strong>${p.name}</strong></td>
+            <td><span class="badge-pill badge-info">${p.category}</span></td>
+            <td style="font-size: 13px; color: var(--fg-soft, #475569);">${p.specs}</td>
+            <td><strong>${formatVND(p.price)}</strong></td>
+            <td>${p.stock} chiếc</td>
+            <td>
+              <div style="display: flex; gap: 6px;">
+                <button type="button" class="action-btn" onclick="openEditProduct(${idx})">Sửa</button>
+                <button type="button" class="action-btn action-btn--del" onclick="deleteProduct(${idx})">Xóa</button>
+              </div>
+            </td>
+          </tr>
+        `;
+      });
+
+      document.getElementById('kpi-products-count').innerText = products.length + ' mã';
+    }
+
+    document.getElementById('prod-search').addEventListener('input', renderProducts);
+    document.getElementById('prod-cat-filter').addEventListener('change', renderProducts);
+
+    const modal = document.getElementById('product-modal');
+    const prodForm = document.getElementById('product-form');
+
+    document.getElementById('open-add-modal').addEventListener('click', () => {
+      document.getElementById('modal-title').innerText = 'Thêm sản phẩm mới';
+      document.getElementById('edit-prod-index').value = '-1';
+      prodForm.reset();
+      document.getElementById('prod-img').value = 'image/pcgaming.jpg';
+      modal.classList.add('is-open');
+    });
+
+    function openEditProduct(index) {
+      const p = products[index];
+      document.getElementById('modal-title').innerText = 'Cập nhật thông tin sản phẩm';
+      document.getElementById('edit-prod-index').value = index;
+      document.getElementById('prod-name').value = p.name;
+      document.getElementById('prod-category').value = p.category;
+      document.getElementById('prod-img').value = p.img;
+      document.getElementById('prod-specs').value = p.specs;
+      document.getElementById('prod-price').value = p.price;
+      document.getElementById('prod-stock').value = p.stock;
+      modal.classList.add('is-open');
+    }
+
+    function deleteProduct(index) {
+      if (confirm(`Bạn có chắc muốn xóa "${products[index].name}" khỏi danh sách?`)) {
+        products.splice(index, 1);
+        renderProducts();
+      }
+    }
+
+    const closeModal = () => modal.classList.remove('is-open');
+    document.getElementById('close-modal-btn').addEventListener('click', closeModal);
+    document.getElementById('cancel-modal-btn').addEventListener('click', closeModal);
+
+    prodForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const idx = parseInt(document.getElementById('edit-prod-index').value);
+      const item = {
+        name: document.getElementById('prod-name').value.trim(),
+        category: document.getElementById('prod-category').value,
+        img: document.getElementById('prod-img').value.trim() || 'image/pcgaming.jpg',
+        specs: document.getElementById('prod-specs').value.trim(),
+        price: parseInt(document.getElementById('prod-price').value) || 0,
+        stock: parseInt(document.getElementById('prod-stock').value) || 0
+      };
+
+      if (idx === -1) {
+        products.unshift(item);
+      } else {
+        products[idx] = item;
+      }
+      closeModal();
+      renderProducts();
+    });
+
+    function getOrderBadgeClass(status) {
+      if (status === 'Hoàn thành') return 'badge-success';
+      if (status === 'Đang giao') return 'badge-info';
+      if (status === 'Đã hủy') return 'badge-danger';
+      return 'badge-warning';
+    }
+
+    function renderDashboardOrders() {
+      const dashBody = document.getElementById('dashboard-recent-orders');
+      if (dashBody) {
+        dashBody.innerHTML = orders.slice(0, 4).map(o => `
+          <tr>
+            <td><strong>${o.id}</strong></td>
+            <td>${o.customer}</td>
+            <td>${formatVND(o.total)}</td>
+            <td><span class="badge-pill ${getOrderBadgeClass(o.status)}">${o.status}</span></td>
+          </tr>
+        `).join('');
+      }
+      const pendingCount = orders.filter(o => o.status === 'Chờ xác nhận').length;
+      const pendingEl = document.getElementById('kpi-orders-pending');
+      if (pendingEl) {
+        pendingEl.textContent = `• ${pendingCount} đơn đang chờ xác nhận`;
+      }
+    }
+
+    function renderOrders() {
+      orders = getSharedOrders();
+      const statusFilter = document.getElementById('order-status-filter').value;
+      const tbody = document.getElementById('order-table-body');
+      tbody.innerHTML = '';
+
+      orders.forEach((o, idx) => {
+        if (statusFilter !== 'all' && o.status !== statusFilter) return;
+
+        tbody.innerHTML += `
+          <tr>
+            <td><strong>${o.id}</strong></td>
+            <td>
+              <div><strong>${o.customer}</strong></div>
+              <div style="font-size: 12px; color: var(--fg-mute, #64748B);">${o.phone}</div>
+            </td>
+            <td style="font-size: 13px;">${o.items}</td>
+            <td><strong>${formatVND(o.total)}</strong></td>
+            <td><span class="badge-pill badge-info">${o.payment}</span></td>
+            <td>
+              <select class="input-sm" onchange="updateOrderStatus(${idx}, this.value)">
+                <option value="Chờ xác nhận" ${o.status === 'Chờ xác nhận' ? 'selected' : ''}>Chờ xác nhận</option>
+                <option value="Đang giao" ${o.status === 'Đang giao' ? 'selected' : ''}>Đang giao</option>
+                <option value="Hoàn thành" ${o.status === 'Hoàn thành' ? 'selected' : ''}>Hoàn thành</option>
+                <option value="Đã hủy" ${o.status === 'Đã hủy' ? 'selected' : ''}>Đã hủy</option>
+              </select>
+            </td>
+          </tr>
+        `;
+      });
+
+      renderDashboardOrders();
+    }
+
+    function updateOrderStatus(idx, newStatus) {
+      orders[idx].status = newStatus;
+      saveSharedOrders(orders);
+      renderOrders();
+    }
+
+    window.addEventListener('storage', (e) => {
+      if (e.key === ORDERS_KEY) {
+        renderOrders();
+      }
+    });
+
+    document.getElementById('order-status-filter').addEventListener('change', renderOrders);
+
+    let selectedCatIdx = 1; // Mặc định mở Linh kiện PC
+    let selectedSubId = 'vga'; // Mặc định mở VGA
+
+    function selectCategoryView(catIdx, subId = 'all') {
+      selectedCatIdx = catIdx;
+      const cat = categories[catIdx];
+      if (!cat) return;
+      selectedSubId = subId || 'all';
+      renderCategories();
+      const detailBox = document.getElementById('subcategory-detail-box');
+      if (detailBox) {
+        detailBox.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }
+    }
+
+    function renderCategories() {
+      const tbody = document.getElementById('category-table-body');
+      const detailBox = document.getElementById('subcategory-detail-box');
+      tbody.innerHTML = '';
+
+      categories.forEach((c, idx) => {
+        const subs = c.subcategories || [];
+        const totalItems = subs.reduce((sum, s) => sum + (s.items ? s.items.length : 0), 0);
+        const subBadges = subs.map((s) => {
+          const isActiveSub = idx === selectedCatIdx && s.id === selectedSubId;
+          return `<button type="button" class="action-btn" style="padding:4px 10px;font-size:12px;${isActiveSub ? 'background:var(--accent);color:#fff;border-color:var(--accent);' : ''}" onclick="selectCategoryView(${idx}, '${s.id}')">${s.name} (${s.items.length})</button>`;
+        }).join(' ');
+
+        tbody.innerHTML += `
+          <tr style="${idx === selectedCatIdx ? 'background: rgba(0, 102, 255, 0.04);' : ''}">
+            <td><code>${c.id}</code></td>
+            <td><strong>${c.name}</strong><div style="font-size:12px;color:#6E6E73;margin-top:2px;">${c.desc}</div></td>
+            <td><div style="display:flex;gap:6px;flex-wrap:wrap;">${subBadges || '<span style="color:#6E6E73;font-size:12px;">Chưa có nhóm sản phẩm</span>'}</div></td>
+            <td><strong>${totalItems}</strong> mẫu</td>
+            <td>
+              <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                <button type="button" class="action-btn" onclick="selectCategoryView(${idx}, 'all')">Xem chi tiết</button>
+                <button type="button" class="action-btn action-btn--del" onclick="deleteCategory(${idx})">Xóa</button>
+              </div>
+            </td>
+          </tr>
+        `;
+      });
+
+      if (!detailBox) return;
+      const activeCat = categories[selectedCatIdx];
+      if (!activeCat || !activeCat.subcategories || activeCat.subcategories.length === 0) {
+        detailBox.innerHTML = '<div style="font-size:13px;color:#6E6E73;">Danh mục này chưa có nhóm sản phẩm hoặc linh kiện nào.</div>';
+        return;
+      }
+
+      const totalCatItems = activeCat.subcategories.reduce((sum, s) => sum + s.items.length, 0);
+      const isAll = selectedSubId === 'all';
+      const activeSub = isAll ? null : (activeCat.subcategories.find((s) => s.id === selectedSubId) || activeCat.subcategories[0]);
+
+      const allTabHtml = `<button type="button" class="action-btn" style="${isAll ? 'background:var(--accent);color:#fff;border-color:var(--accent);font-weight:600;' : ''}" onclick="selectCategoryView(${selectedCatIdx}, 'all')">Tất cả (${totalCatItems})</button>`;
+      const subTabsHtml = allTabHtml + activeCat.subcategories.map((s) => {
+        const active = !isAll && activeSub && s.id === activeSub.id;
+        return `<button type="button" class="action-btn" style="${active ? 'background:var(--accent);color:#fff;border-color:var(--accent);font-weight:600;' : ''}" onclick="selectCategoryView(${selectedCatIdx}, '${s.id}')">${s.name} (${s.items.length})</button>`;
+      }).join('');
+
+      const displayItems = isAll
+        ? activeCat.subcategories.flatMap((s) => s.items.map((item) => Object.assign({ groupName: s.name }, item)))
+        : activeSub.items.map((item) => Object.assign({ groupName: activeSub.name }, item));
+
+      const rowsHtml = displayItems.map((item, i) => `
+        <tr>
+          <td><strong>#${i + 1}</strong></td>
+          <td><strong>${item.name}</strong></td>
+          <td><span class="badge-pill badge-info">${item.groupName}</span></td>
+          <td><strong style="color:var(--accent);">${formatVND(item.price)}</strong></td>
+          <td><span class="badge-pill badge-success">Còn ${item.stock}</span></td>
+        </tr>
+      `).join('');
+
+      detailBox.innerHTML = `
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px;">
+          <div>
+            <div style="font-size:12px;color:#6E6E73;text-transform:uppercase;font-weight:600;letter-spacing:0.04em;">${activeCat.name} · Nhóm sản phẩm</div>
+            <h3 style="margin:2px 0 0;font-size:16px;">${isAll ? `Tất cả sản phẩm (${displayItems.length} sản phẩm)` : `${activeSub.name} (${displayItems.length} sản phẩm)`}</h3>
+          </div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">${subTabsHtml}</div>
+        </div>
+        <div class="table-wrap" style="background:#fff;border-radius:12px;border:1px solid rgba(0,0,0,0.06);">
+          <table class="admin-table">
+            <thead>
+              <tr>
+                <th>STT</th>
+                <th>Tên linh kiện / Sản phẩm</th>
+                <th>Nhóm sản phẩm</th>
+                <th>Giá bán</th>
+                <th>Tồn kho</th>
+              </tr>
+            </thead>
+            <tbody>${rowsHtml}</tbody>
+          </table>
+        </div>
+      `;
+    }
+
+    document.getElementById('add-cat-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const name = document.getElementById('new-cat-name').value.trim();
+      const desc = document.getElementById('new-cat-desc').value.trim() || 'Danh mục sản phẩm mới';
+      if (!name) return;
+      categories.push({ id: 'DM0' + (categories.length + 1), name, desc, subcategories: [] });
+      e.target.reset();
+      renderCategories();
+    });
+
+    function deleteCategory(idx) {
+      categories.splice(idx, 1);
+      if (selectedCatIdx >= categories.length) selectedCatIdx = Math.max(0, categories.length - 1);
+      renderCategories();
+    }
+
+    function renderUsers() {
+      const tbody = document.getElementById('user-table-body');
+      tbody.innerHTML = '';
+      users.forEach((u, idx) => {
+        const badge = u.active
+          ? '<span class="badge-pill badge-success">Hoạt động</span>'
+          : '<span class="badge-pill badge-danger">Đã khóa</span>';
+        const btnLabel = u.active ? 'Khóa tài khoản' : 'Mở khóa';
+
+        tbody.innerHTML += `
+          <tr>
+            <td><strong>${u.id}</strong></td>
+            <td><strong>${u.name}</strong></td>
+            <td>${u.email}</td>
+            <td>${u.phone}</td>
+            <td>${u.orders} đơn</td>
+            <td>${badge}</td>
+            <td><button type="button" class="action-btn" onclick="toggleUser(${idx})">${btnLabel}</button></td>
+          </tr>
+        `;
+      });
+    }
+
+    function toggleUser(idx) {
+      users[idx].active = !users[idx].active;
+      renderUsers();
+    }
+
+    (function guardAdminAccess() {
+      const role = sessionStorage.getItem('nthpc_role') || 'admin';
+      if (role === 'staff') {
+        window.location.replace('staff.html');
+        return;
+      }
+      const userName = sessionStorage.getItem('nthpc_user_name') || 'Quản trị viên';
+      const badge = document.getElementById('role-topbar-badge');
+      if (badge) badge.textContent = `Admin: ${userName}`;
+    })();
+
+    const DEFAULT_STAFF_PERMS = {
+      orders: true,
+      stock: true,
+      support: true,
+      editPrice: false
+    };
+
+    const PERM_DEFS = [
+      { key: 'orders', name: 'Xử lý & cập nhật đơn hàng', desc: 'Cho phép xác nhận đơn, chuyển trạng thái Đang giao / Hoàn thành' },
+      { key: 'stock', name: 'Cập nhật số lượng tồn kho', desc: 'Cho phép kiểm tra và điều chỉnh tồn kho trong staff.html' },
+      { key: 'support', name: 'Hỗ trợ Bảo hành & CSKH', desc: 'Cho phép tiếp nhận và xử lý phiếu bảo hành, tư vấn khách hàng' },
+      { key: 'editPrice', name: 'Chỉnh sửa giá bán sản phẩm', desc: 'Mặc định tắt để đảm bảo chỉ Admin được thay đổi giá niêm yết' }
+    ];
+
+    function getStaffPerms() {
+      try {
+        const saved = JSON.parse(localStorage.getItem('nthpc_staff_perms') || 'null');
+        return Object.assign({}, DEFAULT_STAFF_PERMS, saved || {});
+      } catch (e) {
+        return Object.assign({}, DEFAULT_STAFF_PERMS);
+      }
+    }
+
+    let draftPerms = getStaffPerms();
+    let hasPendingPerms = false;
+
+    function renderStaffPerms() {
+      const savedPerms = getStaffPerms();
+      const tbody = document.getElementById('admin-perms-body');
+      const confirmBtn = document.getElementById('confirm-perms-btn');
+      if (!tbody) return;
+      tbody.innerHTML = PERM_DEFS.map((p) => {
+        const enabled = Boolean(draftPerms[p.key]);
+        const changed = Boolean(savedPerms[p.key]) !== enabled;
+        const statusBadge = changed
+          ? `<span class="badge-pill badge-warning">${enabled ? '⏳ Chờ xác nhận bật' : '⏳ Chờ xác nhận khóa'}</span>`
+          : `<span class="badge-pill ${enabled ? 'badge-success' : 'badge-danger'}">${enabled ? '✓ Đang bật' : '🔒 Đang khóa'}</span>`;
+        return `
+          <tr>
+            <td><strong>${p.name}</strong></td>
+            <td style="font-size:13px;color:#6E6E73;">${p.desc}</td>
+            <td>${statusBadge}</td>
+            <td>
+              <button type="button" class="action-btn" onclick="toggleStaffPerm('${p.key}')">
+                ${enabled ? 'Khóa quyền' : 'Cấp quyền'}
+              </button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+      if (confirmBtn) {
+        confirmBtn.textContent = hasPendingPerms ? '✓ Xác nhận cấp quyền (Có thay đổi)' : '✓ Xác nhận cấp quyền';
+      }
+    }
+
+    function toggleStaffPerm(key) {
+      draftPerms[key] = !draftPerms[key];
+      const savedPerms = getStaffPerms();
+      hasPendingPerms = PERM_DEFS.some((p) => Boolean(draftPerms[p.key]) !== Boolean(savedPerms[p.key]));
+      const msgEl = document.getElementById('perms-save-msg');
+      if (msgEl) msgEl.style.display = 'none';
+      renderStaffPerms();
+    }
+
+    document.getElementById('confirm-perms-btn').addEventListener('click', () => {
+      localStorage.setItem('nthpc_staff_perms', JSON.stringify(draftPerms));
+      hasPendingPerms = false;
+      renderStaffPerms();
+      const msgEl = document.getElementById('perms-save-msg');
+      if (msgEl) {
+        msgEl.textContent = '✓ Đã xác nhận và áp dụng trạng thái cấp quyền cho Nhân viên (staff.html).';
+        msgEl.style.display = 'block';
+      }
+    });
+
+    document.getElementById('reset-perms-btn').addEventListener('click', () => {
+      draftPerms = Object.assign({}, DEFAULT_STAFF_PERMS);
+      localStorage.setItem('nthpc_staff_perms', JSON.stringify(draftPerms));
+      hasPendingPerms = false;
+      renderStaffPerms();
+      const msgEl = document.getElementById('perms-save-msg');
+      if (msgEl) {
+        msgEl.textContent = '✓ Đã khôi phục phân quyền mặc định và áp dụng cho Nhân viên.';
+        msgEl.style.display = 'block';
+      }
+    });
+
+    document.getElementById('logout-btn').addEventListener('click', () => {
+      sessionStorage.removeItem('nthpc_admin_auth');
+      sessionStorage.removeItem('nthpc_role');
+      sessionStorage.removeItem('nthpc_user_name');
+    });
+
+    renderProducts();
+    renderOrders();
+    renderCategories();
+    renderUsers();
+    renderStaffPerms();
+  </script>
+</body>
+
+</html>
