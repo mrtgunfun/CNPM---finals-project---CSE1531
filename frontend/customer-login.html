@@ -1,0 +1,288 @@
+<!doctype html>
+<html lang="vi">
+
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Đăng nhập Khách hàng - NTH PC</title>
+  <meta name="theme-color" content="#F5F5F7" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet"
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Roboto+Mono:wght@400;500&display=swap" />
+  <link rel="stylesheet" href="assets/css/styles.css" />
+  <style>
+    body {
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      background: var(--bg-body, #F5F5F7);
+      padding: 20px;
+    }
+    .login-card {
+      width: 100%;
+      max-width: 440px;
+      background: var(--surface, #FFFFFF);
+      border: 1px solid var(--border-card, rgba(0, 0, 0, 0.06));
+      border-radius: 20px;
+      padding: 32px;
+      box-shadow: var(--shadow-card, 0 4px 20px rgba(0, 0, 0, 0.03));
+      transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+    }
+    .login-card:hover {
+      transform: translateY(-3px);
+      border-color: rgba(0, 0, 0, 0.12);
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.06);
+    }
+    .login-header {
+      text-align: center;
+      margin-bottom: 24px;
+    }
+    .login-header .brand {
+      justify-content: center;
+      font-size: 22px;
+      margin-bottom: 10px;
+    }
+    .customer-badge {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--accent, #0066CC);
+      background: var(--accent-soft, rgba(0, 102, 204, 0.08));
+      padding: 5px 12px;
+      border-radius: 10px;
+      margin-bottom: 12px;
+    }
+    .auth-switch {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      padding: 5px;
+      background: var(--bg-body, #F5F5F7);
+      border: 1px solid var(--border-card, rgba(0, 0, 0, 0.06));
+      border-radius: 12px;
+      margin-bottom: 20px;
+    }
+    .auth-tab {
+      display: block;
+      text-align: center;
+      text-decoration: none;
+      padding: 9px 12px;
+      border-radius: 9px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-secondary, #6E6E73);
+      transition: background 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .auth-tab:hover {
+      color: var(--text-primary, #1D1D1F);
+    }
+    .auth-tab.is-active {
+      background: var(--surface, #FFFFFF);
+      color: var(--text-primary, #1D1D1F);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+    }
+    .form-group {
+      margin-bottom: 16px;
+    }
+    .form-label {
+      display: block;
+      font-size: 11.5px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-secondary, #6E6E73);
+      margin-bottom: 6px;
+    }
+    .form-control {
+      width: 100%;
+      padding: 11px 14px;
+      border: 1px solid var(--border-strong, rgba(0, 0, 0, 0.12));
+      border-radius: 10px;
+      background: var(--bg-body, #F5F5F7);
+      font-family: inherit;
+      font-size: 14px;
+      color: var(--text-primary, #1D1D1F);
+      transition: border-color 0.25s ease, background 0.25s ease, box-shadow 0.25s ease;
+    }
+    .form-control:focus {
+      outline: none;
+      background: #FFFFFF;
+      border-color: var(--accent, #0066CC);
+      box-shadow: 0 0 0 4px rgba(0, 102, 204, 0.1);
+    }
+    .error-msg {
+      display: none;
+      background: #FEF2F2;
+      color: #DC2626;
+      border: 1px solid #FECACA;
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 13px;
+      margin-bottom: 16px;
+    }
+    .demo-hint {
+      margin-top: 20px;
+      padding: 14px 16px;
+      background: var(--bg-body, #F5F5F7);
+      border: 1px solid var(--border-card, rgba(0, 0, 0, 0.06));
+      border-radius: 12px;
+      font-family: var(--ff-mono, monospace);
+      font-size: 12px;
+      color: var(--text-secondary, #6E6E73);
+      line-height: 1.65;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="login-card">
+    <div class="login-header">
+      <a href="index.html" class="brand"><span class="brand-mark">N</span> NTH PC</a>
+      <div><span class="customer-badge">Khách hàng thành viên</span></div>
+      <h1 style="font-size: 22px; margin-bottom: 4px;">Đăng nhập tài khoản</h1>
+      <p style="font-size: 13px; color: var(--fg-mute, #64748B);">Tra cứu hóa đơn đã mua, lịch sử đơn hàng &amp; bảo hành</p>
+    </div>
+
+    <div class="auth-switch" role="tablist" aria-label="Chuyển đổi đăng nhập và đăng ký">
+      <a href="customer-login.html" class="auth-tab is-active" aria-current="page">Đăng nhập</a>
+      <a href="customer-register.html" class="auth-tab">Đăng ký</a>
+    </div>
+
+    <div class="error-msg" id="login-error">Email/Số điện thoại hoặc mật khẩu không chính xác!</div>
+
+    <form id="customer-login-form" novalidate>
+      <div class="form-group">
+        <label class="form-label" for="cust-account">Email hoặc Số điện thoại</label>
+        <input type="text" id="cust-account" class="form-control" value="nguyenvanan@gmail.com" placeholder="VD: nguyenvanan@gmail.com" required />
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="cust-pass">Mật khẩu</label>
+        <input type="password" id="cust-pass" class="form-control" value="123456" placeholder="Nhập mật khẩu..." required />
+      </div>
+
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; font-size: 13px;">
+        <label style="display: flex; align-items: center; gap: 6px; cursor: pointer; color: var(--fg-soft, #475569);">
+          <input type="checkbox" checked /> Ghi nhớ đăng nhập
+        </label>
+        <a href="index.html" style="color: var(--accent, #0066CC); font-weight: 500;">← Về trang chủ</a>
+      </div>
+
+      <button type="submit" class="btn btn--indigo btn--block" style="justify-content: center; width: 100%;">
+        Đăng nhập &amp; Xem hóa đơn →
+      </button>
+    </form>
+
+    <div class="demo-hint">
+      <strong>Tài khoản khách hàng có sẵn hóa đơn:</strong><br />
+      • Email: <code>nguyenvanan@gmail.com</code> · MK: <code>123456</code><br />
+      • Email: <code>thuhale99@gmail.com</code> · MK: <code>123456</code><br />
+      <div style="margin-top: 8px; padding-top: 8px; border-top: 1px dashed rgba(0,0,0,0.1); display: flex; justify-content: space-between; font-family: inherit;">
+        <span>Chưa có tài khoản? <a href="customer-register.html" style="color: var(--accent, #0066CC); font-weight: 600;">Đăng ký ngay</a></span>
+        <a href="admin-login.html" style="color: #6E6E73;">Cổng Quản trị ↗</a>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const CUSTOMERS_KEY = 'nthpc_customers';
+      const DEFAULT_CUSTOMERS = [
+        {
+          id: 'KH01',
+          name: 'Nguyễn Văn An',
+          email: 'nguyenvanan@gmail.com',
+          phone: '0912345678',
+          address: 'Số 18 Ngõ 120 Trường Chinh, Đống Đa, Hà Nội',
+          pass: '123456',
+          active: true
+        },
+        {
+          id: 'KH02',
+          name: 'Trần Minh Quân',
+          email: 'minhquan.tran@gmail.com',
+          phone: '0987654321',
+          address: 'Tòa A2 Chung cư Imperia Garden, Thanh Xuân, Hà Nội',
+          pass: '123456',
+          active: true
+        },
+        {
+          id: 'KH03',
+          name: 'Lê Thu Hà',
+          email: 'thuhale99@gmail.com',
+          phone: '0904112233',
+          address: 'Số 45 Đường Nghiêm Xuân Yêm, Hoàng Mai, Hà Nội',
+          pass: '123456',
+          active: true
+        }
+      ];
+
+      function getCustomers() {
+        try {
+          const raw = JSON.parse(localStorage.getItem(CUSTOMERS_KEY) || 'null');
+          if (Array.isArray(raw) && raw.length) return raw;
+        } catch (e) {}
+        localStorage.setItem(CUSTOMERS_KEY, JSON.stringify(DEFAULT_CUSTOMERS));
+        return DEFAULT_CUSTOMERS;
+      }
+
+      if (sessionStorage.getItem('nthpc_customer_auth') === 'true' && sessionStorage.getItem('nthpc_customer_user')) {
+        window.location.replace('customer-orders.html');
+        return;
+      }
+
+      const form = document.getElementById('customer-login-form');
+      const accountInput = document.getElementById('cust-account');
+      const passInput = document.getElementById('cust-pass');
+      const errorBox = document.getElementById('login-error');
+
+      form.addEventListener('submit', function (e) {
+        e.preventDefault();
+        errorBox.style.display = 'none';
+
+        const rawAccount = accountInput.value.trim();
+        const normalizedPhone = rawAccount.replace(/\s+/g, '');
+        const pass = passInput.value.trim();
+
+        if (!rawAccount) {
+          errorBox.textContent = 'Vui lòng nhập Email hoặc Số điện thoại.';
+          errorBox.style.display = 'block';
+          accountInput.focus();
+          return;
+        }
+        if (pass.length < 6) {
+          errorBox.textContent = 'Mật khẩu phải có ít nhất 6 ký tự.';
+          errorBox.style.display = 'block';
+          passInput.focus();
+          return;
+        }
+
+        const customers = getCustomers();
+        const found = customers.find(c =>
+          (c.email.toLowerCase() === rawAccount.toLowerCase() || c.phone.replace(/\s+/g, '') === normalizedPhone) &&
+          c.pass === pass
+        );
+
+        if (!found) {
+          errorBox.textContent = 'Email/Số điện thoại hoặc mật khẩu không chính xác!';
+          errorBox.style.display = 'block';
+          return;
+        }
+        if (found.active === false) {
+          errorBox.textContent = 'Tài khoản của bạn hiện đang tạm khóa. Vui lòng liên hệ CSKH NTH PC.';
+          errorBox.style.display = 'block';
+          return;
+        }
+
+        sessionStorage.setItem('nthpc_customer_auth', 'true');
+        sessionStorage.setItem('nthpc_customer_user', JSON.stringify(found));
+        window.location.href = 'customer-orders.html';
+      });
+    })();
+  </script>
+</body>
+
+</html>
