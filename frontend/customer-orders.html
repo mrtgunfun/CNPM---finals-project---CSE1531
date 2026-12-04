@@ -4,7 +4,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Tài khoản &amp; Hóa đơn đã mua - NTH PC</title>
+  <title>Tài khoản Khách hàng - NTH PC</title>
   <meta name="theme-color" content="#F5F5F7" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -211,7 +211,7 @@
       background: var(--surface, #FFFFFF);
       border: 1px solid var(--border-card, rgba(0, 0, 0, 0.06));
       border-radius: 20px;
-      padding: 26px 28px;
+      padding: 24px 26px;
       box-shadow: var(--shadow-card, 0 4px 20px rgba(0, 0, 0, 0.03));
       margin-bottom: 20px;
     }
@@ -222,7 +222,185 @@
       align-items: center;
       gap: 16px;
       flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+
+    /* Thanh tab lọc trạng thái kiểu Shopee */
+    .status-tabs {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 14px;
       margin-bottom: 18px;
+      border-bottom: 1px solid var(--border-card, rgba(0, 0, 0, 0.06));
+    }
+
+    .status-tab {
+      padding: 8px 16px;
+      border-radius: 10px;
+      border: 1px solid var(--border-card, rgba(0, 0, 0, 0.08));
+      background: var(--bg-body, #F5F5F7);
+      color: var(--text-secondary, #6E6E73);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.2s ease;
+    }
+
+    .status-tab:hover {
+      color: var(--text-primary, #1D1D1F);
+      border-color: rgba(0, 0, 0, 0.16);
+    }
+
+    .status-tab.is-active {
+      background: var(--accent, #0066CC);
+      color: #FFFFFF;
+      border-color: var(--accent, #0066CC);
+    }
+
+    /* Thẻ đơn hàng kiểu Shopee */
+    .orders-feed {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .shopee-order-card {
+      border: 1px solid var(--border-card, rgba(0, 0, 0, 0.08));
+      border-radius: 16px;
+      background: #FFFFFF;
+      overflow: hidden;
+      transition: border-color 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .shopee-order-card:hover {
+      border-color: rgba(0, 102, 204, 0.28);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.04);
+    }
+
+    .order-card-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      padding: 14px 20px;
+      background: #FAFAFC;
+      border-bottom: 1px solid var(--border-card, rgba(0, 0, 0, 0.06));
+    }
+
+    .order-card-id {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      font-size: 13.5px;
+    }
+
+    .order-items-list {
+      padding: 6px 20px;
+    }
+
+    .order-product-row {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 14px 0;
+      border-bottom: 1px solid var(--border-card, rgba(0, 0, 0, 0.06));
+      text-decoration: none;
+      color: inherit;
+      transition: background 0.2s ease;
+    }
+
+    .order-product-row:last-child {
+      border-bottom: none;
+    }
+
+    .order-product-thumb {
+      width: 68px;
+      height: 68px;
+      border-radius: 12px;
+      object-fit: cover;
+      background: var(--bg-body, #F5F5F7);
+      border: 1px solid var(--border-card, rgba(0, 0, 0, 0.06));
+      flex-shrink: 0;
+      transition: transform 0.2s ease;
+    }
+
+    .order-product-row:hover .order-product-thumb {
+      transform: scale(1.03);
+    }
+
+    .order-product-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .order-product-title {
+      font-size: 14.5px;
+      font-weight: 600;
+      color: var(--text-primary, #1D1D1F);
+      margin-bottom: 4px;
+      transition: color 0.2s ease;
+    }
+
+    .order-product-row:hover .order-product-title {
+      color: var(--accent, #0066CC);
+    }
+
+    .order-product-meta {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      font-size: 12.5px;
+      color: var(--text-secondary, #6E6E73);
+    }
+
+    .order-product-link-hint {
+      color: var(--accent, #0066CC);
+      font-weight: 500;
+    }
+
+    .order-product-price {
+      text-align: right;
+      font-family: var(--ff-display, sans-serif);
+      font-size: 14.5px;
+      font-weight: 700;
+      color: var(--text-primary, #1D1D1F);
+      white-space: nowrap;
+    }
+
+    .order-card-foot {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+      padding: 14px 20px;
+      background: #FAFAFC;
+      border-top: 1px solid var(--border-card, rgba(0, 0, 0, 0.06));
+    }
+
+    .order-total-box {
+      font-size: 13.5px;
+      color: var(--text-secondary, #6E6E73);
+    }
+
+    .order-total-box strong {
+      font-family: var(--ff-display, sans-serif);
+      font-size: 18px;
+      color: var(--accent, #0066CC);
+      margin-left: 6px;
+    }
+
+    .order-card-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
     }
 
     .table-wrap {
@@ -274,31 +452,31 @@
     .badge-danger  { background: #FEE2E2; color: #B91C1C; }
 
     .action-btn {
-      padding: 7px 12px;
+      padding: 8px 14px;
       border-radius: 10px;
-      font-size: 12px;
+      font-size: 12.5px;
       font-weight: 600;
-      border: 1px solid var(--border-card, rgba(0, 0, 0, 0.08));
-      background: var(--bg-body, #F5F5F7);
+      border: 1px solid var(--border-card, rgba(0, 0, 0, 0.1));
+      background: #FFFFFF;
       color: var(--text-primary, #1D1D1F);
       cursor: pointer;
-      transition: background 0.25s ease, border-color 0.25s ease;
+      transition: all 0.2s ease;
     }
 
     .action-btn:hover {
-      background: #FFFFFF;
-      border-color: rgba(0, 0, 0, 0.16);
+      background: var(--bg-body, #F5F5F7);
+      border-color: rgba(0, 0, 0, 0.18);
     }
 
     .action-btn--primary {
-      background: var(--accent-soft, rgba(0, 102, 204, 0.08));
-      color: var(--accent, #0066CC);
-      border-color: rgba(0, 102, 204, 0.2);
+      background: var(--accent, #0066CC);
+      color: #FFFFFF;
+      border-color: var(--accent, #0066CC);
     }
 
     .action-btn--primary:hover {
-      background: var(--accent, #0066CC);
-      color: #FFFFFF;
+      background: #0052A3;
+      box-shadow: 0 4px 12px rgba(0, 102, 204, 0.2);
     }
 
     .input-sm {
@@ -336,7 +514,7 @@
       background: #FFFFFF;
       border: 1px solid var(--border-card, rgba(0, 0, 0, 0.06));
       width: 100%;
-      max-width: 640px;
+      max-width: 680px;
       border-radius: 20px;
       padding: 28px;
       box-shadow: 0 24px 48px rgba(0, 0, 0, 0.14);
@@ -362,6 +540,18 @@
       font-size: 13px;
     }
 
+    .inv-prod-link {
+      color: var(--text-primary, #1D1D1F);
+      text-decoration: none;
+      font-weight: 600;
+      transition: color 0.2s ease;
+    }
+
+    .inv-prod-link:hover {
+      color: var(--accent, #0066CC);
+      text-decoration: underline;
+    }
+
     @media (max-width: 1024px) {
       .admin-shell { grid-template-columns: 1fr; padding: 16px; }
       .admin-sidebar { height: auto; position: static; }
@@ -373,6 +563,7 @@
       .panel-box { padding: 20px; }
       .admin-topbar { padding: 18px 20px; }
       .invoice-meta-grid { grid-template-columns: 1fr; }
+      .order-product-row { align-items: flex-start; }
     }
   </style>
 </head>
@@ -380,7 +571,7 @@
 <body>
   <div class="admin-shell">
 
-    <!-- SIDEBAR KHÁCH HÀNG -->
+    <!-- SIDEBAR KHÁCH HÀNG (Tách riêng Lịch sử mua hàng & Hóa đơn) -->
     <aside class="admin-sidebar">
       <div class="sidebar-brand">
         <a href="index.html" class="brand"><span class="brand-mark">N</span> NTH PC</a>
@@ -388,7 +579,8 @@
       </div>
 
       <nav class="sidebar-nav" aria-label="Menu tài khoản khách hàng">
-        <button class="nav-item is-active" data-tab="invoices">🧾 Hóa đơn đã mua</button>
+        <button class="nav-item is-active" data-tab="history">🛍️ Lịch sử mua hàng</button>
+        <button class="nav-item" data-tab="invoices">🧾 Hóa đơn đã mua</button>
         <button class="nav-item" data-tab="warranty">🛡️ Bảo hành điện tử</button>
         <button class="nav-item" data-tab="profile">👤 Thông tin cá nhân</button>
       </nav>
@@ -404,8 +596,8 @@
     <div class="admin-main">
       <header class="admin-topbar">
         <div>
-          <h1 id="page-title" style="font-size: 20px; margin: 0;">Hóa đơn &amp; Đơn hàng đã mua</h1>
-          <span id="topbar-sub" style="font-size: 12px; color: var(--fg-mute, #64748B);">Tra cứu chi tiết hóa đơn mua hàng tại Showroom NTH PC</span>
+          <h1 id="page-title" style="font-size: 20px; margin: 0;">Lịch sử mua hàng</h1>
+          <span id="topbar-sub" style="font-size: 12px; color: var(--fg-mute, #64748B);">Theo dõi trạng thái đơn hàng và bấm vào sản phẩm để xem lại chi tiết cấu hình</span>
         </div>
         <div style="display: flex; align-items: center; gap: 10px;">
           <span class="badge-pill badge-info" id="cust-topbar-badge">Xin chào, Khách hàng</span>
@@ -413,13 +605,13 @@
       </header>
 
       <main>
-        <!-- TAB 1: HÓA ĐƠN ĐÃ MUA -->
-        <section class="tab-panel is-active" id="tab-invoices">
+        <!-- TAB 1: LỊCH SỬ MUA HÀNG (KIỂU SHOPEE) -->
+        <section class="tab-panel is-active" id="tab-history">
           <div class="kpi-grid">
             <div class="kpi-card">
-              <div class="kpi-label">Tổng hóa đơn</div>
-              <div class="kpi-value" id="kpi-total-orders">0 hóa đơn</div>
-              <div class="kpi-trend" style="color: var(--accent, #0066CC);">• Lưu trữ điện tử trọn đời</div>
+              <div class="kpi-label">Tổng đơn hàng</div>
+              <div class="kpi-value" id="kpi-total-orders">0 đơn hàng</div>
+              <div class="kpi-trend" style="color: var(--accent, #0066CC);">• Cập nhật tự động khi đặt mua</div>
             </div>
             <div class="kpi-card">
               <div class="kpi-label">Tổng giá trị đã mua</div>
@@ -429,7 +621,7 @@
             <div class="kpi-card">
               <div class="kpi-label">Đang xử lý / Giao</div>
               <div class="kpi-value" id="kpi-active-orders">0 đơn</div>
-              <div class="kpi-trend" style="color: #D97706;">• Cập nhật trạng thái thời gian thực</div>
+              <div class="kpi-trend" style="color: #D97706;">• Theo dõi giao vận thời gian thực</div>
             </div>
             <div class="kpi-card">
               <div class="kpi-label">Hạng thành viên</div>
@@ -439,9 +631,35 @@
           </div>
 
           <div class="panel-box">
+            <div class="status-tabs" id="status-tabs-bar" role="tablist">
+              <button type="button" class="status-tab is-active" data-status="all">Tất cả đơn</button>
+              <button type="button" class="status-tab" data-status="Chờ xác nhận">Chờ xác nhận</button>
+              <button type="button" class="status-tab" data-status="Đang giao">Đang giao</button>
+              <button type="button" class="status-tab" data-status="Hoàn thành">Hoàn thành</button>
+              <button type="button" class="status-tab" data-status="Đã hủy">Đã hủy</button>
+            </div>
+
             <div class="panel-head">
               <div style="display: flex; gap: 10px; flex-wrap: wrap; flex: 1;">
-                <input type="text" id="invoice-search" class="input-sm" placeholder="Tìm mã hóa đơn (#NTH...) hoặc tên sản phẩm..." style="min-width: 260px;" />
+                <input type="text" id="history-search" class="input-sm" placeholder="Tìm theo mã đơn (#NTH...) hoặc tên sản phẩm đã mua..." style="min-width: 280px; flex: 1; max-width: 440px;" />
+              </div>
+              <a href="index.html" class="btn btn--indigo">+ Mua thêm sản phẩm</a>
+            </div>
+
+            <div class="orders-feed" id="customer-orders-list"></div>
+          </div>
+        </section>
+
+        <!-- TAB 2: HÓA ĐƠN ĐÃ MUA (TÁCH RIÊNG BIỆT) -->
+        <section class="tab-panel" id="tab-invoices">
+          <div class="panel-box">
+            <div class="panel-head">
+              <div>
+                <h2 style="font-size: 18px; margin: 0 0 4px;">Danh sách Hóa đơn Điện tử</h2>
+                <p style="font-size: 13px; color: var(--text-secondary, #6E6E73); margin: 0;">Tra cứu chứng từ thanh toán, chiết khấu và in phiếu hóa đơn VAT / bán lẻ.</p>
+              </div>
+              <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+                <input type="text" id="invoice-search" class="input-sm" placeholder="Tìm mã hóa đơn (#NTH...) hoặc tên món..." style="min-width: 240px;" />
                 <select id="invoice-status-filter" class="input-sm">
                   <option value="all">Tất cả trạng thái</option>
                   <option value="Hoàn thành">Hoàn thành</option>
@@ -450,7 +668,6 @@
                   <option value="Đã hủy">Đã hủy</option>
                 </select>
               </div>
-              <a href="index.html" class="btn btn--indigo">+ Mua hàng mới</a>
             </div>
 
             <div class="table-wrap">
@@ -459,26 +676,27 @@
                   <tr>
                     <th>Mã hóa đơn</th>
                     <th>Ngày lập</th>
-                    <th>Sản phẩm đã mua</th>
-                    <th>Tổng tiền</th>
+                    <th>Sản phẩm &amp; Đơn giá</th>
+                    <th>Tạm tính / Giảm giá</th>
+                    <th>Tổng thanh toán</th>
                     <th>Thanh toán</th>
                     <th>Trạng thái</th>
-                    <th>Hóa đơn</th>
+                    <th>Chứng từ</th>
                   </tr>
                 </thead>
-                <tbody id="customer-invoices-body"></tbody>
+                <tbody id="customer-invoices-table-body"></tbody>
               </table>
             </div>
           </div>
         </section>
 
-        <!-- TAB 2: BẢO HÀNH ĐIỆN TỬ -->
+        <!-- TAB 3: BẢO HÀNH ĐIỆN TỬ -->
         <section class="tab-panel" id="tab-warranty">
           <div class="panel-box">
             <div class="panel-head">
               <div>
                 <h2 style="font-size: 18px; margin: 0 0 4px;">Danh sách thiết bị bảo hành điện tử</h2>
-                <p style="font-size: 13px; color: var(--text-secondary, #6E6E73); margin: 0;">Tự động kích hoạt bảo hành 36 tháng theo mã hóa đơn mua hàng tại NTH PC.</p>
+                <p style="font-size: 13px; color: var(--text-secondary, #6E6E73); margin: 0;">Tự động kích hoạt bảo hành 36 tháng theo mã hóa đơn. Bấm vào tên thiết bị để xem thông số.</p>
               </div>
             </div>
 
@@ -499,7 +717,7 @@
           </div>
         </section>
 
-        <!-- TAB 3: THÔNG TIN CÁ NHÂN -->
+        <!-- TAB 4: THÔNG TIN CÁ NHÂN -->
         <section class="tab-panel" id="tab-profile">
           <div class="panel-box" style="max-width: 680px;">
             <div class="panel-head">
@@ -551,7 +769,7 @@
   <div class="modal-backdrop" id="invoice-detail-modal">
     <div class="modal-card">
       <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
-        <h3 style="margin: 0; font-size: 18px;">Chi tiết Hóa đơn Mua hàng</h3>
+        <h3 style="margin: 0; font-size: 18px;">Phiếu Hóa đơn Điện tử</h3>
         <button type="button" id="close-invoice-modal" style="border: none; background: none; font-size: 18px; cursor: pointer;">✕</button>
       </div>
 
@@ -568,7 +786,7 @@
           </div>
           <div style="text-align: right;">
             <div style="font-family: var(--ff-mono, monospace); font-size: 15px; font-weight: 700; color: var(--accent, #0066CC);" id="inv-modal-id">#NTH202689</div>
-            <div style="font-size: 12px; color: #6E6E73; margin-top: 2px;" id="inv-modal-date">Ngày lập: 01/12/2026</div>
+            <div style="font-size: 12px; color: #6E6E73; margin-top: 2px;" id="inv-modal-date">Ngày lập: 04/12/2026</div>
             <div style="margin-top: 6px;" id="inv-modal-status"></div>
           </div>
         </div>
@@ -594,7 +812,8 @@
               <tr>
                 <th>STT</th>
                 <th>Tên sản phẩm / Linh kiện</th>
-                <th>SL</th>
+                <th style="text-align: right;">Đơn giá</th>
+                <th style="text-align: center;">SL</th>
                 <th style="text-align: right;">Thành tiền</th>
               </tr>
             </thead>
@@ -603,10 +822,14 @@
         </div>
 
         <div style="margin-top: 16px; display: flex; justify-content: flex-end;">
-          <div style="min-width: 240px; font-size: 13.5px;">
+          <div style="min-width: 260px; font-size: 13.5px;">
             <div style="display: flex; justify-content: space-between; margin-bottom: 6px; color: #6E6E73;">
-              <span>Tạm tính:</span>
+              <span>Tạm tính (giá gốc):</span>
               <span id="inv-modal-subtotal">0đ</span>
+            </div>
+            <div id="inv-modal-discount-row" style="display: flex; justify-content: space-between; margin-bottom: 6px; color: #E11D48; font-weight: 600;">
+              <span>Giảm giá khuyến mãi:</span>
+              <span id="inv-modal-discount">0đ</span>
             </div>
             <div style="display: flex; justify-content: space-between; margin-bottom: 8px; color: #6E6E73;">
               <span>Phí giao hàng:</span>
@@ -629,7 +852,6 @@
 
   <script>
     (function () {
-      // Kiểm tra đăng nhập khách hàng
       if (sessionStorage.getItem('nthpc_customer_auth') !== 'true') {
         window.location.replace('customer-login.html');
         return;
@@ -647,27 +869,134 @@
 
       const ORDERS_KEY = 'nthpc_orders';
       const CUSTOMERS_KEY = 'nthpc_customers';
+      const CART_KEY = 'nthpc_cart';
 
-      // Dữ liệu đơn hàng đồng bộ với admin.html + bổ sung lịch sử cho tài khoản demo
+      // Bảng giá chuẩn đồng bộ 100% với index.html, pc-build.html, linh-kien.html, gear.html, product.html
+      const PRODUCT_CATALOG = [
+        { keywords: ['core i9', 'corei9'], id: 'pc-gaming-corei9', img: 'image/corei9.jpg', unitPrice: 54990000 },
+        { keywords: ['nth-01', 'nth01', '12400f'], id: 'pc-gaming-nth01', img: 'image/pcgaming.jpg', unitPrice: 14990000 },
+        { keywords: ['nth-02', 'nth02', 'office', '12100'], id: 'pc-office-nth02', img: 'image/pcoffice.jpg', unitPrice: 6490000 },
+        { keywords: ['4070', 'rog strix'], id: 'vga-rtx4070ti', img: 'image/rtx4070ti.jpg', unitPrice: 24590000 },
+        { keywords: ['aula', 'f87'], id: 'kb-aula-f87', img: 'image/aulaf87.jpg', unitPrice: 990000 },
+        { keywords: ['akko', '3098b'], id: 'kb-akko-3098b', img: 'image/akko.jpg', unitPrice: 1890000 },
+        { keywords: ['logitech', 'g pro'], id: 'mouse-logitech-gprox', img: 'image/gprox.jpg', unitPrice: 3190000 },
+        { keywords: ['razer', 'deathadder'], id: 'mouse-razer-dav3', img: 'image/gprox.jpg', unitPrice: 3490000 },
+        { keywords: ['7.1', 'surround', 'hyperx', 'tai nghe'], id: 'headset-71-surround', img: 'image/tainghe.jpg', unitPrice: 1990000 },
+        { keywords: ['lg', 'ultragear', '144hz'], id: 'monitor-lg-144hz', img: 'image/lg144hz.jpg', unitPrice: 3490000 },
+        { keywords: ['dell', 'ultrasharp', 'u2723qe'], id: 'monitor-dell-u2723qe', img: 'image/dell.jpg', unitPrice: 12990000 },
+        { keywords: ['samsung', '980 pro', 'ssd'], id: 'ssd-samsung-980-pro-1tb', img: 'image/ram.jpg', unitPrice: 2590000 },
+        { keywords: ['kingston', 'fury', 'ddr5', 'ram'], id: 'ram-kingston-fury-16gb', img: 'image/ram.jpg', unitPrice: 1590000 },
+        { keywords: ['corsair', 'aio', 'tản nhiệt'], id: 'aio-corsair', img: 'image/cooler.jpg', unitPrice: 3290000 }
+      ];
+
+      function slugify(text) {
+        return String(text || '')
+          .toLowerCase()
+          .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+          .replace(/đ/g, 'd')
+          .replace(/[^a-z0-9]+/g, '-')
+          .replace(/^-+|-+$/g, '') || 'pc-gaming-nth01';
+      }
+
+      function resolveProductInfo(rawName, explicitId, explicitImg) {
+        const lower = String(rawName || '').toLowerCase();
+        const matched = PRODUCT_CATALOG.find(item => item.keywords.some(kw => lower.includes(kw)));
+        const id = explicitId || (matched ? matched.id : slugify(rawName));
+        const img = explicitImg || (matched ? matched.img : 'image/pcgaming.jpg');
+        const unitPrice = matched ? matched.unitPrice : 0;
+        return {
+          id,
+          img,
+          unitPrice,
+          url: `product.html?id=${encodeURIComponent(id)}`
+        };
+      }
+
+      // Chuẩn hóa danh sách sản phẩm với ĐÚNG ĐƠN GIÁ NIÊM YẾT (không chia bình quân)
+      function extractOrderDetails(order) {
+        let products = [];
+
+        if (Array.isArray(order.itemDetails) && order.itemDetails.length) {
+          products = order.itemDetails.map(it => {
+            const qty = parseInt(it.qty, 10) || 1;
+            const info = resolveProductInfo(it.name, it.id, it.img);
+            const unitPrice = Number(it.price) || info.unitPrice;
+            return {
+              id: info.id,
+              name: it.name,
+              qty,
+              img: info.img,
+              url: info.url,
+              unitPrice,
+              lineTotal: unitPrice * qty
+            };
+          });
+        } else {
+          const parts = String(order.items || '').split(',').map(s => s.trim()).filter(Boolean);
+          products = parts.map(part => {
+            const matchQty = part.match(/\(x(\d+)\)/i);
+            const qty = matchQty ? parseInt(matchQty[1], 10) : 1;
+            const cleanName = part.replace(/\(x\d+\)/i, '').trim();
+            const info = resolveProductInfo(cleanName);
+            const unitPrice = info.unitPrice || Math.round((Number(order.total) || 0) / Math.max(1, parts.length * qty));
+            return {
+              id: info.id,
+              name: cleanName,
+              qty,
+              img: info.img,
+              url: info.url,
+              unitPrice,
+              lineTotal: unitPrice * qty
+            };
+          });
+        }
+
+        const calculatedSubtotal = products.reduce((sum, p) => sum + p.lineTotal, 0);
+        const subtotal = Number(order.subtotal) || calculatedSubtotal;
+        const paidTotal = Number(order.total) || subtotal;
+        const discount = Number(order.discount) || Math.max(0, subtotal - paidTotal);
+
+        return {
+          products,
+          subtotal,
+          discount,
+          paidTotal
+        };
+      }
+
       const SEED_ORDERS = [
-        { id: '#NTH202689', date: '03/12/2026', customer: 'Nguyễn Văn An', phone: '0912 345 678', items: 'PC Gaming NTH-01 (x1), Phím AKKO (x2)', total: 42860000, payment: 'VietQR', status: 'Chờ xác nhận' },
-        { id: '#NTH202674', date: '18/11/2026', customer: 'Nguyễn Văn An', phone: '0912 345 678', items: 'Ổ cứng SSD Samsung 980 PRO 1TB (x1)', total: 2590000, payment: 'VietQR', status: 'Hoàn thành' },
-        { id: '#NTH202688', date: '02/12/2026', customer: 'Trần Minh Quân', phone: '0987 654 321', items: 'PC Gaming NTH-01 (x1)', total: 14990000, payment: 'COD', status: 'Đang giao' },
-        { id: '#NTH202687', date: '29/11/2026', customer: 'Lê Thu Hà', phone: '0904 112 233', items: 'Chuột Logitech G Pro X (x1)', total: 3190000, payment: 'VietQR', status: 'Hoàn thành' },
-        { id: '#NTH202686', date: '25/11/2026', customer: 'Phạm Hoàng Nam', phone: '0936 889 900', items: 'Màn hình LG UltraGear 24" (x1)', total: 3490000, payment: 'COD', status: 'Đã hủy' }
+        { id: '#NTH202689', date: '03/12/2026', customer: 'Nguyễn Văn An', phone: '0912 345 678', items: 'PC Gaming NTH-01 (x1), Bàn phím cơ AKKO 3098B Multi-modes (x2)', subtotal: 18770000, discount: 0, total: 18770000, payment: 'VietQR', status: 'Chờ xác nhận' },
+        { id: '#NTH202674', date: '18/11/2026', customer: 'Nguyễn Văn An', phone: '0912 345 678', items: 'Ổ cứng SSD Samsung 980 PRO 1TB (x1)', subtotal: 2590000, discount: 0, total: 2590000, payment: 'VietQR', status: 'Hoàn thành' },
+        { id: '#NTH202688', date: '02/12/2026', customer: 'Trần Minh Quân', phone: '0987 654 321', items: 'PC Gaming NTH-01 (x1)', subtotal: 14990000, discount: 0, total: 14990000, payment: 'COD', status: 'Đang giao' },
+        { id: '#NTH202687', date: '29/11/2026', customer: 'Lê Thu Hà', phone: '0904 112 233', items: 'Chuột Gaming Logitech G Pro X (x1)', subtotal: 3190000, discount: 0, total: 3190000, payment: 'VietQR', status: 'Hoàn thành' },
+        { id: '#NTH202686', date: '25/11/2026', customer: 'Phạm Hoàng Nam', phone: '0936 889 900', items: 'Màn hình LG UltraGear 24" (x1)', subtotal: 3490000, discount: 0, total: 3490000, payment: 'COD', status: 'Đã hủy' }
       ];
 
       function getAllOrders() {
         try {
           const raw = JSON.parse(localStorage.getItem(ORDERS_KEY) || 'null');
           if (Array.isArray(raw) && raw.length) {
-            return raw.map((o, i) => Object.assign({ date: '01/12/2026' }, o));
+            return raw.map(o => {
+              const order = Object.assign({ date: '04/12/2026' }, o);
+              // Chuẩn hóa lại đơn mẫu cũ #NTH202689 nếu từng lưu tổng lệch
+              if (order.id === '#NTH202689' && order.total === 42860000 && String(order.items).includes('Phím AKKO (x2)')) {
+                order.total = 18770000;
+                order.subtotal = 18770000;
+              }
+              return order;
+            });
           }
         } catch (e) {}
         return SEED_ORDERS;
       }
 
-      const formatVND = (num) => Number(num).toLocaleString('vi-VN') + 'đ';
+      const escapeHtml = (str) => String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+
+      const formatVND = (num) => Number(num || 0).toLocaleString('vi-VN') + 'đ';
 
       function getStatusBadge(status) {
         if (status === 'Hoàn thành') return 'badge-success';
@@ -676,7 +1005,6 @@
         return 'badge-warning';
       }
 
-      // Cập nhật thông tin lên giao diện
       function syncUserUI() {
         document.getElementById('cust-sidebar-id').textContent = currentUser.id || 'KHÁCH HÀNG';
         document.getElementById('cust-topbar-badge').textContent = `Khách hàng: ${currentUser.name}`;
@@ -700,66 +1028,146 @@
       }
 
       let customerOrders = [];
+      let currentStatusFilter = 'all';
 
-      function renderInvoices() {
+      // Render đồng thời cả 2 tab: (1) Lịch sử mua hàng & (2) Hóa đơn đã mua
+      function renderAllSections() {
         customerOrders = getCustomerOrders();
-        const keyword = document.getElementById('invoice-search').value.trim().toLowerCase();
-        const statusFilter = document.getElementById('invoice-status-filter').value;
 
-        // Cập nhật KPI
+        // 1. Cập nhật 4 thẻ KPI
         const validOrders = customerOrders.filter(o => o.status !== 'Đã hủy');
         const totalSpent = validOrders.reduce((sum, o) => sum + (Number(o.total) || 0), 0);
         const activeCount = customerOrders.filter(o => o.status === 'Chờ xác nhận' || o.status === 'Đang giao').length;
 
-        document.getElementById('kpi-total-orders').textContent = `${customerOrders.length} hóa đơn`;
+        document.getElementById('kpi-total-orders').textContent = `${customerOrders.length} đơn hàng`;
         document.getElementById('kpi-total-spent').textContent = formatVND(totalSpent);
         document.getElementById('kpi-active-orders').textContent = `${activeCount} đơn`;
         document.getElementById('kpi-member-tier').textContent = totalSpent >= 20000000 ? 'VIP Gold' : 'NTH Member';
 
-        // Lọc bảng hóa đơn
-        const filtered = customerOrders.filter(o => {
-          const matchStatus = statusFilter === 'all' || o.status === statusFilter;
-          const matchKey = !keyword || o.id.toLowerCase().includes(keyword) || o.items.toLowerCase().includes(keyword);
+        // 2. Render TAB 1: LỊCH SỬ MUA HÀNG (Thẻ đơn hàng kiểu Shopee, đúng giá từng món)
+        const historyKeyword = document.getElementById('history-search').value.trim().toLowerCase();
+        const filteredHistory = customerOrders.filter(o => {
+          const matchStatus = currentStatusFilter === 'all' || o.status === currentStatusFilter;
+          const matchKey = !historyKeyword || o.id.toLowerCase().includes(historyKeyword) || String(o.items || '').toLowerCase().includes(historyKeyword);
           return matchStatus && matchKey;
         });
 
-        const tbody = document.getElementById('customer-invoices-body');
-        if (filtered.length === 0) {
-          tbody.innerHTML = `
-            <tr>
-              <td colspan="7" style="text-align: center; padding: 32px 16px; color: var(--text-secondary, #6E6E73);">
-                <div style="font-size: 15px; font-weight: 600; color: var(--text-primary, #1D1D1F); margin-bottom: 6px;">Chưa có hóa đơn nào phù hợp</div>
-                <div style="font-size: 13px; margin-bottom: 14px;">Bạn chưa có đơn hàng nào hoặc không tìm thấy mã hóa đơn khớp bộ lọc.</div>
-                <a href="linh-kien.html" class="btn btn--indigo">Khám phá sản phẩm ngay →</a>
-              </td>
-            </tr>
+        const listContainer = document.getElementById('customer-orders-list');
+        if (filteredHistory.length === 0) {
+          listContainer.innerHTML = `
+            <div style="text-align: center; padding: 40px 16px; border: 1px dashed rgba(0,0,0,0.12); border-radius: 16px; color: var(--text-secondary, #6E6E73);">
+              <div style="font-size: 16px; font-weight: 700; color: var(--text-primary, #1D1D1F); margin-bottom: 6px;">Chưa có đơn hàng nào trong mục này</div>
+              <div style="font-size: 13px; margin-bottom: 16px;">Hãy khám phá các cấu hình PC Gaming, linh kiện và phụ kiện mới nhất tại NTH PC.</div>
+              <a href="index.html" class="btn btn--indigo">Mua sắm ngay →</a>
+            </div>
           `;
-          return;
+        } else {
+          listContainer.innerHTML = filteredHistory.map(order => {
+            const detail = extractOrderDetails(order);
+            const productsHtml = detail.products.map(p => `
+              <a href="${p.url}" class="order-product-row" title="Bấm để xem chi tiết ${escapeHtml(p.name)}">
+                <img src="${escapeHtml(p.img)}" alt="${escapeHtml(p.name)}" class="order-product-thumb" onerror="this.onerror=null;this.src='image/pcgaming.jpg';" />
+                <div class="order-product-info">
+                  <div class="order-product-title">${escapeHtml(p.name)}</div>
+                  <div class="order-product-meta">
+                    <span>Đơn giá: <strong>${formatVND(p.unitPrice)}</strong></span>
+                    <span>• SL: <strong>x${p.qty}</strong></span>
+                    <span class="order-product-link-hint">Xem sản phẩm ↗</span>
+                  </div>
+                </div>
+                <div class="order-product-price">${formatVND(p.lineTotal)}</div>
+              </a>
+            `).join('');
+
+            const discountNote = detail.discount > 0
+              ? `<span style="font-size: 12px; color: #E11D48; margin-right: 10px;">(Đã giảm ${formatVND(detail.discount)})</span>`
+              : '';
+
+            return `
+              <article class="shopee-order-card">
+                <div class="order-card-head">
+                  <div class="order-card-id">
+                    <strong>Mã đơn: ${escapeHtml(order.id)}</strong>
+                    <span style="color: #6E6E73;">• Ngày đặt: ${escapeHtml(order.date || '04/12/2026')}</span>
+                    <span class="badge-pill badge-info">${escapeHtml(order.payment || 'COD')}</span>
+                  </div>
+                  <div>
+                    <span class="badge-pill ${getStatusBadge(order.status)}">${escapeHtml(order.status)}</span>
+                  </div>
+                </div>
+
+                <div class="order-items-list">
+                  ${productsHtml}
+                </div>
+
+                <div class="order-card-foot">
+                  <div class="order-total-box">
+                    ${discountNote}Thành tiền (${detail.products.reduce((s, p) => s + p.qty, 0)} sản phẩm):
+                    <strong>${formatVND(detail.paidTotal)}</strong>
+                  </div>
+                  <div class="order-card-actions">
+                    <button type="button" class="action-btn" onclick="rebuyOrder('${escapeHtml(order.id)}')">🛒 Mua lại</button>
+                    <button type="button" class="action-btn action-btn--primary" onclick="openInvoiceModal('${escapeHtml(order.id)}')">🧾 Xem hóa đơn</button>
+                  </div>
+                </div>
+              </article>
+            `;
+          }).join('');
         }
 
-        tbody.innerHTML = filtered.map((o, idx) => `
-          <tr>
-            <td><strong>${o.id}</strong></td>
-            <td style="font-size: 13px; color: var(--text-secondary, #6E6E73);">${o.date || '01/12/2026'}</td>
-            <td style="font-size: 13px; max-width: 280px;">${o.items}</td>
-            <td><strong>${formatVND(o.total)}</strong></td>
-            <td><span class="badge-pill badge-info">${o.payment}</span></td>
-            <td><span class="badge-pill ${getStatusBadge(o.status)}">${o.status}</span></td>
-            <td>
-              <button type="button" class="action-btn action-btn--primary" onclick="openInvoiceModal('${o.id}')">
-                🧾 Xem hóa đơn
-              </button>
-            </td>
-          </tr>
-        `).join('');
+        // 3. Render TAB 2: HÓA ĐƠN ĐÃ MUA (Tách riêng biệt dạng bảng chứng từ kế toán / hóa đơn)
+        const invKeyword = document.getElementById('invoice-search').value.trim().toLowerCase();
+        const invStatus = document.getElementById('invoice-status-filter').value;
 
-        // Render tab bảo hành điện tử
+        const filteredInvoices = customerOrders.filter(o => {
+          const matchStatus = invStatus === 'all' || o.status === invStatus;
+          const matchKey = !invKeyword || o.id.toLowerCase().includes(invKeyword) || String(o.items || '').toLowerCase().includes(invKeyword);
+          return matchStatus && matchKey;
+        });
+
+        const invTbody = document.getElementById('customer-invoices-table-body');
+        if (filteredInvoices.length === 0) {
+          invTbody.innerHTML = '<tr><td colspan="8" style="text-align:center;padding:28px;color:#6E6E73;">Không tìm thấy hóa đơn nào khớp điều kiện lọc.</td></tr>';
+        } else {
+          invTbody.innerHTML = filteredInvoices.map(order => {
+            const detail = extractOrderDetails(order);
+            const itemsSummaryHtml = detail.products.map(p => `
+              <div style="margin-bottom: 4px;">
+                <a href="${p.url}" class="inv-prod-link">${escapeHtml(p.name)}</a>
+                <span style="font-size: 12px; color: #6E6E73;"> (x${p.qty} · ${formatVND(p.unitPrice)})</span>
+              </div>
+            `).join('');
+
+            return `
+              <tr>
+                <td><strong>${escapeHtml(order.id)}</strong></td>
+                <td style="font-size: 13px; color: #6E6E73; white-space: nowrap;">${escapeHtml(order.date || '04/12/2026')}</td>
+                <td style="font-size: 13px; max-width: 300px;">${itemsSummaryHtml}</td>
+                <td style="font-size: 12.5px; white-space: nowrap;">
+                  <div>Tạm tính: ${formatVND(detail.subtotal)}</div>
+                  ${detail.discount > 0 ? `<div style="color:#E11D48;">Giảm giá: −${formatVND(detail.discount)}</div>` : '<div style="color:#6E6E73;">Giảm giá: 0đ</div>'}
+                </td>
+                <td><strong style="color: var(--accent, #0066CC);">${formatVND(detail.paidTotal)}</strong></td>
+                <td><span class="badge-pill badge-info">${escapeHtml(order.payment || 'COD')}</span></td>
+                <td><span class="badge-pill ${getStatusBadge(order.status)}">${escapeHtml(order.status)}</span></td>
+                <td>
+                  <button type="button" class="action-btn action-btn--primary" onclick="openInvoiceModal('${escapeHtml(order.id)}')">
+                    🧾 Xem &amp; In HĐ
+                  </button>
+                </td>
+              </tr>
+            `;
+          }).join('');
+        }
+
+        // 4. Render TAB 3: BẢO HÀNH ĐIỆN TỬ
         const warrantyBody = document.getElementById('customer-warranty-body');
         const activeItems = validOrders.flatMap(o =>
-          o.items.split(',').map(part => ({
+          extractOrderDetails(o).products.map(p => ({
             orderId: o.id,
-            date: o.date || '01/12/2026',
-            product: part.trim()
+            date: o.date || '04/12/2026',
+            product: `${p.name} (x${p.qty})`,
+            url: p.url
           }))
         );
 
@@ -768,55 +1176,88 @@
         } else {
           warrantyBody.innerHTML = activeItems.map(w => `
             <tr>
-              <td><code>${w.orderId}</code></td>
-              <td><strong>${w.product}</strong></td>
-              <td>${w.date}</td>
+              <td><code>${escapeHtml(w.orderId)}</code></td>
+              <td><a href="${w.url}" class="inv-prod-link">${escapeHtml(w.product)} ↗</a></td>
+              <td>${escapeHtml(w.date)}</td>
               <td>36 tháng chính hãng</td>
-              <td><span class="badge-pill badge-success">✓ Đang bảo hành</span></td>
+              <td><span class="badge-pill badge-success">✓ Còn bảo hành</span></td>
             </tr>
           `).join('');
         }
       }
 
-      // Mở Modal chi tiết hóa đơn
+      // Chức năng Mua lại (kiểu Shopee)
+      window.rebuyOrder = function (orderId) {
+        const order = customerOrders.find(o => o.id === orderId);
+        if (!order) return;
+
+        const detail = extractOrderDetails(order);
+        let cart = [];
+        try {
+          cart = JSON.parse(localStorage.getItem(CART_KEY) || '[]');
+          if (!Array.isArray(cart)) cart = [];
+        } catch (e) {
+          cart = [];
+        }
+
+        detail.products.forEach(p => {
+          const existing = cart.find(c => c.id === p.id || c.name === p.name);
+          if (existing) {
+            existing.qty = (parseInt(existing.qty, 10) || 1) + p.qty;
+          } else {
+            cart.push({
+              id: p.id,
+              name: p.name,
+              price: p.unitPrice,
+              img: p.img,
+              qty: p.qty
+            });
+          }
+        });
+
+        localStorage.setItem(CART_KEY, JSON.stringify(cart));
+        window.location.href = 'cart.html';
+      };
+
+      // Mở Modal Phiếu Hóa đơn Điện tử
       const invoiceModal = document.getElementById('invoice-detail-modal');
       window.openInvoiceModal = function (orderId) {
         const order = customerOrders.find(o => o.id === orderId);
         if (!order) return;
 
+        const detail = extractOrderDetails(order);
+
         document.getElementById('inv-modal-id').textContent = order.id;
-        document.getElementById('inv-modal-date').textContent = `Ngày lập: ${order.date || '01/12/2026'}`;
-        document.getElementById('inv-modal-status').innerHTML = `<span class="badge-pill ${getStatusBadge(order.status)}">${order.status}</span>`;
+        document.getElementById('inv-modal-date').textContent = `Ngày lập: ${order.date || '04/12/2026'}`;
+        document.getElementById('inv-modal-status').innerHTML = `<span class="badge-pill ${getStatusBadge(order.status)}">${escapeHtml(order.status)}</span>`;
 
         document.getElementById('inv-modal-cust').textContent = currentUser.name;
         document.getElementById('inv-modal-phone').textContent = `SĐT: ${currentUser.phone}`;
         document.getElementById('inv-modal-addr').textContent = `Địa chỉ: ${currentUser.address || 'Hà Nội'}`;
-        document.getElementById('inv-modal-pay').textContent = order.payment;
+        document.getElementById('inv-modal-pay').textContent = order.payment || 'COD';
 
-        // Tách chuỗi sản phẩm thành các dòng chi tiết trên hóa đơn
-        const parts = order.items.split(',').map(s => s.trim()).filter(Boolean);
-        const avgPrice = Math.round(order.total / Math.max(1, parts.length));
+        document.getElementById('inv-modal-items').innerHTML = detail.products.map((p, idx) => `
+          <tr>
+            <td>${idx + 1}</td>
+            <td>
+              <a href="${p.url}" class="inv-prod-link">${escapeHtml(p.name)} ↗</a>
+              <div style="font-size:11.5px;color:#6E6E73;">Bảo hành 36 tháng theo tem NTH PC</div>
+            </td>
+            <td style="text-align: right;">${formatVND(p.unitPrice)}</td>
+            <td style="text-align: center;">${p.qty}</td>
+            <td style="text-align: right;"><strong>${formatVND(p.lineTotal)}</strong></td>
+          </tr>
+        `).join('');
 
-        document.getElementById('inv-modal-items').innerHTML = parts.map((itemStr, idx) => {
-          const matchQty = itemStr.match(/\(x(\d+)\)/i);
-          const qty = matchQty ? matchQty[1] : '1';
-          const cleanName = itemStr.replace(/\(x\d+\)/i, '').trim();
-          const lineTotal = idx === parts.length - 1
-            ? order.total - avgPrice * (parts.length - 1)
-            : avgPrice;
-
-          return `
-            <tr>
-              <td>${idx + 1}</td>
-              <td><strong>${cleanName}</strong><div style="font-size:11.5px;color:#6E6E73;">Bảo hành 36 tháng theo tem NTH PC</div></td>
-              <td>${qty}</td>
-              <td style="text-align: right;"><strong>${formatVND(lineTotal)}</strong></td>
-            </tr>
-          `;
-        }).join('');
-
-        document.getElementById('inv-modal-subtotal').textContent = formatVND(order.total);
-        document.getElementById('inv-modal-total').textContent = formatVND(order.total);
+        document.getElementById('inv-modal-subtotal').textContent = formatVND(detail.subtotal);
+        const discountRow = document.getElementById('inv-modal-discount-row');
+        if (detail.discount > 0) {
+          discountRow.style.display = 'flex';
+          document.getElementById('inv-modal-discount').textContent = `−${formatVND(detail.discount)}`;
+        } else {
+          discountRow.style.display = 'none';
+        }
+        document.getElementById('inv-modal-total').textContent = formatVND(detail.paidTotal);
         invoiceModal.classList.add('is-open');
       };
 
@@ -824,19 +1265,43 @@
       document.getElementById('close-invoice-modal').addEventListener('click', closeInvModal);
       document.getElementById('close-invoice-btn').addEventListener('click', closeInvModal);
 
-      // Chuyển tab Sidebar
+      // Lọc trạng thái trong tab Lịch sử mua hàng
+      document.querySelectorAll('#status-tabs-bar .status-tab').forEach(btn => {
+        btn.addEventListener('click', () => {
+          currentStatusFilter = btn.dataset.status || 'all';
+          document.querySelectorAll('#status-tabs-bar .status-tab').forEach(b => b.classList.toggle('is-active', b === btn));
+          renderAllSections();
+        });
+      });
+
+      // Chuyển tab Sidebar (Lịch sử mua hàng / Hóa đơn đã mua / Bảo hành / Thông tin cá nhân)
       document.querySelectorAll('.nav-item').forEach(btn => {
         btn.addEventListener('click', () => {
           const tab = btn.dataset.tab;
           document.querySelectorAll('.nav-item').forEach(b => b.classList.toggle('is-active', b === btn));
           document.querySelectorAll('.tab-panel').forEach(p => p.classList.toggle('is-active', p.id === 'tab-' + tab));
 
-          const titles = {
-            invoices: 'Hóa đơn & Đơn hàng đã mua',
-            warranty: 'Tra cứu Bảo hành điện tử',
-            profile: 'Thông tin tài khoản khách hàng'
+          const headers = {
+            history: {
+              title: 'Lịch sử mua hàng',
+              sub: 'Theo dõi trạng thái đơn hàng và bấm vào sản phẩm để xem lại chi tiết cấu hình'
+            },
+            invoices: {
+              title: 'Hóa đơn đã mua',
+              sub: 'Danh sách hóa đơn điện tử, chiết khấu thanh toán và chứng từ bảo hành'
+            },
+            warranty: {
+              title: 'Tra cứu Bảo hành điện tử',
+              sub: 'Kiểm tra thời hạn bảo hành chính hãng 36 tháng theo từng thiết bị'
+            },
+            profile: {
+              title: 'Thông tin tài khoản khách hàng',
+              sub: 'Quản lý thông tin liên hệ và địa chỉ nhận hàng mặc định'
+            }
           };
-          document.getElementById('page-title').textContent = titles[tab] || 'Tài khoản';
+          const currentHeader = headers[tab] || headers.history;
+          document.getElementById('page-title').textContent = currentHeader.title;
+          document.getElementById('topbar-sub').textContent = currentHeader.sub;
         });
       });
 
@@ -862,19 +1327,20 @@
         } catch (err) {}
 
         syncUserUI();
-        renderInvoices();
+        renderAllSections();
         const msg = document.getElementById('profile-save-msg');
         msg.textContent = '✓ Đã cập nhật thông tin hồ sơ khách hàng thành công.';
         msg.style.display = 'block';
       });
 
-      // Lọc & tìm kiếm hóa đơn
-      document.getElementById('invoice-search').addEventListener('input', renderInvoices);
-      document.getElementById('invoice-status-filter').addEventListener('change', renderInvoices);
+      // Tìm kiếm & lọc ở cả 2 tab
+      document.getElementById('history-search').addEventListener('input', renderAllSections);
+      document.getElementById('invoice-search').addEventListener('input', renderAllSections);
+      document.getElementById('invoice-status-filter').addEventListener('change', renderAllSections);
 
-      // Tự đồng bộ khi Admin cập nhật trạng thái đơn hàng ở tab khác
+      // Đồng bộ tự động khi Admin cập nhật trạng thái đơn hàng
       window.addEventListener('storage', (e) => {
-        if (e.key === ORDERS_KEY) renderInvoices();
+        if (e.key === ORDERS_KEY) renderAllSections();
       });
 
       // Đăng xuất
@@ -884,7 +1350,7 @@
       });
 
       syncUserUI();
-      renderInvoices();
+      renderAllSections();
     })();
   </script>
 </body>
