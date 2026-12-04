@@ -627,12 +627,30 @@
       }
     }
 
-    let staffOrders = [
+    const ORDERS_KEY = 'nthpc_orders';
+    const DEFAULT_ORDERS = [
       { id: '#NTH202689', customer: 'Nguyễn Văn An', phone: '0912 345 678', items: 'PC Gaming NTH-01 (x1), Phím AKKO (x2)', total: 42860000, payment: 'VietQR', status: 'Chờ xác nhận' },
       { id: '#NTH202688', customer: 'Trần Minh Quân', phone: '0987 654 321', items: 'PC Gaming NTH-01 (x1)', total: 14990000, payment: 'COD', status: 'Đang giao' },
-      { id: '#NTH202687', customer: 'Lê Thu Hà', phone: '0904 112 233', items: 'Chuột Logitech G Pro X (x1)', total: 3190000, payment: 'MoMo', status: 'Hoàn thành' },
+      { id: '#NTH202687', customer: 'Lê Thu Hà', phone: '0904 112 233', items: 'Chuột Logitech G Pro X (x1)', total: 3190000, payment: 'VietQR', status: 'Hoàn thành' },
       { id: '#NTH202686', customer: 'Phạm Hoàng Nam', phone: '0936 889 900', items: 'Màn hình LG UltraGear 24" (x1)', total: 3490000, payment: 'COD', status: 'Đã hủy' }
     ];
+
+    function getSharedOrders() {
+      try {
+        const raw = localStorage.getItem(ORDERS_KEY);
+        if (!raw) return DEFAULT_ORDERS.map(o => Object.assign({}, o));
+        const parsed = JSON.parse(raw);
+        return Array.isArray(parsed) && parsed.length ? parsed : DEFAULT_ORDERS.map(o => Object.assign({}, o));
+      } catch (e) {
+        return DEFAULT_ORDERS.map(o => Object.assign({}, o));
+      }
+    }
+
+    function saveSharedOrders(list) {
+      localStorage.setItem(ORDERS_KEY, JSON.stringify(list));
+    }
+
+    let staffOrders = getSharedOrders();
 
     let staffProducts = [
       { name: 'PC Gaming NTH-01 (i5 12400F / RTX 3060)', category: 'PC Build sẵn', specs: 'i5-12400F · 16GB DDR4 · SSD 512GB · RTX 3060', price: 14990000, stock: 15, img: 'image/pcgaming.jpg' },
@@ -759,9 +777,18 @@
     function updateStaffOrderStatus(idx, val) {
       if (!getStaffPerms().orders) return;
       staffOrders[idx].status = val;
+      saveSharedOrders(staffOrders);
       renderOverview();
       renderOrders();
     }
+
+    window.addEventListener('storage', (e) => {
+      if (e.key === ORDERS_KEY) {
+        staffOrders = getSharedOrders();
+        renderOverview();
+        renderOrders();
+      }
+    });
 
     function renderInventory() {
       const perms = getStaffPerms();

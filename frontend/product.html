@@ -87,7 +87,7 @@
         <div class="gallery">
           <div class="gallery-thumbs" id="pdp-thumbs" style="display: flex; flex-direction: column; gap: 12px; justify-content: flex-start;"></div>
           <figure class="gallery-main">
-            <img id="main-img" src="image/vga.jpg" alt="Sản phẩm NTH PC" style="max-height: 460px; object-fit: contain; width: 100%;" />
+            <img id="main-img" src="image/vga.jpg" alt="Sản phẩm NTH PC" />
           </figure>
         </div>
 
@@ -1150,16 +1150,29 @@
         </tr>
       `).join('');
 
-      // 3. Cập nhật giá khi bấm vào từng tùy chọn
+      // 3. Cập nhật giá theo tùy chọn và số lượng
       const priceEl = document.getElementById('product-price');
+      const oldPriceEl = document.querySelector('#pdp-price-row .was');
+      const qtyInput = document.querySelector('.pdp-cta .qty input');
       const basePrice = item.price;
+      const baseOldPrice = item.oldPrice || 0;
 
       const updatePrice = () => {
-        let total = basePrice;
+        let unitPrice = basePrice;
+        let extraSum = 0;
         optionsContainer.querySelectorAll('.option-btn.is-active').forEach(btn => {
-          total += parseInt(btn.getAttribute('data-price') || 0);
+          extraSum += parseInt(btn.getAttribute('data-price') || 0, 10);
         });
-        priceEl.innerText = formatVND(total);
+        unitPrice += extraSum;
+
+        let qty = parseInt(qtyInput?.value, 10);
+        if (isNaN(qty) || qty < 1) qty = 1;
+
+        priceEl.dataset.unitPrice = unitPrice;
+        priceEl.innerText = formatVND(unitPrice * qty);
+        if (oldPriceEl && baseOldPrice > 0) {
+          oldPriceEl.innerText = formatVND((baseOldPrice + extraSum) * qty);
+        }
       };
 
       optionsContainer.querySelectorAll('.option-block').forEach(block => {
@@ -1172,6 +1185,23 @@
           });
         });
       });
+
+      document.querySelectorAll('.pdp-cta .qty button').forEach(btn => {
+        btn.addEventListener('click', () => {
+          updatePrice();
+        });
+      });
+
+      if (qtyInput) {
+        qtyInput.addEventListener('input', updatePrice);
+        qtyInput.addEventListener('change', () => {
+          let val = parseInt(qtyInput.value, 10);
+          if (isNaN(val) || val < 1) qtyInput.value = 1;
+          updatePrice();
+        });
+      }
+
+      updatePrice();
     });
   </script>
 </body>

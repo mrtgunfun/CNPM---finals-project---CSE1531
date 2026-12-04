@@ -226,7 +226,7 @@
                 </div>
               </label>
 
-              <label class="pay-option">
+              <label class="pay-option" style="margin-bottom: 0;">
                 <input type="radio" name="payment" value="VIETQR" />
                 <div>
                   <strong style="display: block; font-size: var(--text-sm);">Chuyển khoản ngân hàng (Quét mã VietQR 24/7)</strong>
@@ -235,21 +235,13 @@
               </label>
 
               <!-- Khung hiển thị thông tin chuyển khoản (ẩn mặc định) -->
-              <div id="vietqr-box" style="display: none; padding: 16px; background: var(--bg-body); border: 1px dashed var(--accent); border-radius: 12px; margin-bottom: 12px; font-size: var(--text-sm);">
+              <div id="vietqr-box" style="display: none; padding: 16px; background: var(--bg-body); border: 1px dashed var(--accent); border-radius: 12px; margin-top: 12px; font-size: var(--text-sm);">
                 <div style="font-weight: 700; color: var(--indigo); margin-bottom: 6px;">Thông tin chuyển khoản NTH PC:</div>
                 <div>• Ngân hàng: <strong>MB Bank (Quân Đội)</strong></div>
                 <div>• Số tài khoản: <strong>8888 9999 2026</strong></div>
                 <div>• Chủ tài khoản: <strong>CONG TY TNHH NTH PC</strong></div>
                 <div>• Nội dung CK: <strong>THANHTOAN NTHPC</strong></div>
               </div>
-
-              <label class="pay-option" style="margin-bottom: 0;">
-                <input type="radio" name="payment" value="CARD" />
-                <div>
-                  <strong style="display: block; font-size: var(--text-sm);">Thẻ quốc tế (Visa / Mastercard)</strong>
-                  <span style="font-size: 12px; color: var(--fg-mute);">Hỗ trợ trả góp 0% lãi suất qua thẻ tín dụng Visa/Mastercard.</span>
-                </div>
-              </label>
             </div>
           </div>
 
@@ -412,8 +404,7 @@
 
         const payTextMap = {
           'COD': 'Thanh toán tiền mặt khi nhận hàng (COD)',
-          'VIETQR': 'Chuyển khoản ngân hàng qua VietQR',
-          'CARD': 'Thẻ quốc tế (Visa / Mastercard)'
+          'VIETQR': 'Chuyển khoản ngân hàng qua VietQR'
         };
 
         document.getElementById('confirm-name').innerText = name;

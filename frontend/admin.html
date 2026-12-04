@@ -173,7 +173,8 @@
       background: var(--surface, #FFFFFF);
       border: 1px solid var(--border-card, rgba(0, 0, 0, 0.06));
       border-radius: 20px;
-      padding: 24px;
+      padding: 22px 20px;
+      min-width: 0;
       box-shadow: var(--shadow-card, 0 4px 20px rgba(0, 0, 0, 0.03));
       transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
     }
@@ -195,11 +196,15 @@
 
     .kpi-value {
       font-family: var(--ff-display, sans-serif);
-      font-size: 26px;
+      font-size: clamp(18px, 1.7vw, 23px);
+      line-height: 1.25;
       font-weight: 700;
       letter-spacing: -0.02em;
       color: var(--text-primary, #1D1D1F);
       margin-bottom: 6px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .kpi-trend {
@@ -470,7 +475,7 @@
             <div class="kpi-card">
               <div class="kpi-label">Đơn hàng mới</div>
               <div class="kpi-value" id="kpi-orders-count">34 đơn</div>
-              <div class="kpi-trend" style="color: #D97706;">• 2 đơn đang chờ xác nhận</div>
+              <div class="kpi-trend" id="kpi-orders-pending" style="color: #D97706;">• 1 đơn đang chờ xác nhận</div>
             </div>
             <div class="kpi-card">
               <div class="kpi-label">Sản phẩm đang bán</div>
@@ -540,26 +545,7 @@
                       <th>Trạng thái</th>
                     </tr>
                   </thead>
-                  <tbody>
-                    <tr>
-                      <td><strong>#NTH202689</strong></td>
-                      <td>Nguyễn Văn An</td>
-                      <td>42.860.000đ</td>
-                      <td><span class="badge-pill badge-warning">Chờ xác nhận</span></td>
-                    </tr>
-                    <tr>
-                      <td><strong>#NTH202688</strong></td>
-                      <td>Trần Minh Quân</td>
-                      <td>14.990.000đ</td>
-                      <td><span class="badge-pill badge-info">Đang giao</span></td>
-                    </tr>
-                    <tr>
-                      <td><strong>#NTH202687</strong></td>
-                      <td>Lê Thu Hà</td>
-                      <td>3.190.000đ</td>
-                      <td><span class="badge-pill badge-success">Hoàn thành</span></td>
-                    </tr>
-                  </tbody>
+                  <tbody id="dashboard-recent-orders"></tbody>
                 </table>
               </div>
             </div>
@@ -650,8 +636,8 @@
                   <tr>
                     <th>ID</th>
                     <th>Tên danh mục</th>
-                    <th>Mô tả</th>
-                    <th>Số lượng SP</th>
+                    <th>Nhóm sản phẩm</th>
+                    <th>Tổng SP</th>
                     <th>Thao tác</th>
                   </tr>
                 </thead>
@@ -659,6 +645,8 @@
                 </tbody>
               </table>
             </div>
+
+            <div id="subcategory-detail-box" style="margin-top: 22px; padding: 18px 20px; border-radius: 16px; border: 1px solid var(--border-card, rgba(0,0,0,0.08)); background: var(--bg-body, #F8FAFC);"></div>
           </div>
         </section>
 
@@ -672,6 +660,7 @@
               <table class="admin-table">
                 <thead>
                   <tr>
+                    <th>ID</th>
                     <th>Họ và tên</th>
                     <th>Email</th>
                     <th>Số điện thoại</th>
@@ -694,11 +683,13 @@
                 <h2 style="font-size: 18px; margin: 0 0 4px;">Phân quyền tài khoản Nhân viên (<code>staff.html</code>)</h2>
                 <p style="font-size: 13px; color: var(--text-secondary, #6E6E73); margin: 0;">Bật hoặc tắt quyền cho nhóm Nhân viên bán hàng. Thay đổi có hiệu lực ngay trên Cổng Nhân viên.</p>
               </div>
-              <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+              <div style="display: flex; gap: 8px; flex-wrap: wrap; align-items: center;">
                 <button type="button" class="action-btn" id="reset-perms-btn">Khôi phục mặc định</button>
-                <a href="staff.html" class="btn btn--indigo">Mở Cổng Nhân viên ↗</a>
+                <button type="button" class="btn btn--indigo" id="confirm-perms-btn">✓ Xác nhận cấp quyền</button>
+                <a href="staff.html" class="action-btn" style="text-decoration: none;">Mở Cổng Nhân viên ↗</a>
               </div>
             </div>
+            <div id="perms-save-msg" style="display: none; margin-bottom: 14px; padding: 10px 14px; border-radius: 12px; background: #DCFCE7; color: #15803D; font-size: 13px; font-weight: 600;"></div>
 
             <div class="table-wrap">
               <table class="admin-table">
@@ -783,24 +774,161 @@
       { name: 'Màn hình Gaming LG UltraGear 24" 144Hz', category: 'Màn hình & Gear', specs: '24 inch FHD · Tấm nền IPS · 1ms GtG', price: 3490000, stock: 18, img: 'image/lg144hz.jpg' }
     ];
 
-    let orders = [
+    const ORDERS_KEY = 'nthpc_orders';
+    const DEFAULT_ORDERS = [
       { id: '#NTH202689', customer: 'Nguyễn Văn An', phone: '0912 345 678', items: 'PC Gaming NTH-01 (x1), Phím AKKO (x2)', total: 42860000, payment: 'VietQR', status: 'Chờ xác nhận' },
       { id: '#NTH202688', customer: 'Trần Minh Quân', phone: '0987 654 321', items: 'PC Gaming NTH-01 (x1)', total: 14990000, payment: 'COD', status: 'Đang giao' },
-      { id: '#NTH202687', customer: 'Lê Thu Hà', phone: '0904 112 233', items: 'Chuột Logitech G Pro X (x1)', total: 3190000, payment: 'MoMo', status: 'Hoàn thành' },
+      { id: '#NTH202687', customer: 'Lê Thu Hà', phone: '0904 112 233', items: 'Chuột Logitech G Pro X (x1)', total: 3190000, payment: 'VietQR', status: 'Hoàn thành' },
       { id: '#NTH202686', customer: 'Phạm Hoàng Nam', phone: '0936 889 900', items: 'Màn hình LG UltraGear 24" (x1)', total: 3490000, payment: 'COD', status: 'Đã hủy' }
     ];
 
+    function getSharedOrders() {
+      try {
+        const raw = localStorage.getItem(ORDERS_KEY);
+        if (!raw) return DEFAULT_ORDERS.map(o => Object.assign({}, o));
+        const parsed = JSON.parse(raw);
+        return Array.isArray(parsed) && parsed.length ? parsed : DEFAULT_ORDERS.map(o => Object.assign({}, o));
+      } catch (e) {
+        return DEFAULT_ORDERS.map(o => Object.assign({}, o));
+      }
+    }
+
+    function saveSharedOrders(list) {
+      localStorage.setItem(ORDERS_KEY, JSON.stringify(list));
+    }
+
+    let orders = getSharedOrders();
+
     let categories = [
-      { id: 'DM01', name: 'PC Build sẵn', desc: 'PC Gaming, PC Văn phòng, Workstation lắp ráp sẵn', count: 18 },
-      { id: 'DM02', name: 'Linh kiện PC', desc: 'CPU, VGA, Mainboard, RAM, SSD, Nguồn, Tản nhiệt', count: 64 },
-      { id: 'DM03', name: 'Màn hình & Gear', desc: 'Màn hình 144Hz-240Hz, Bàn phím cơ, Chuột, Tai nghe', count: 46 }
+      {
+        id: 'DM01',
+        name: 'PC Build sẵn',
+        desc: 'PC Gaming, PC Văn phòng, Workstation lắp ráp sẵn',
+        subcategories: [
+          {
+            id: 'pc-gaming',
+            name: 'PC Gaming',
+            items: [
+              { name: 'PC Gaming NTH-01 (i5 12400F / 16GB / RTX 3060)', price: 14990000, stock: 15 },
+              { name: 'PC Gaming NTH-04 (Ryzen 5 7600 / 16GB / RX 7600)', price: 17500000, stock: 8 },
+              { name: 'PC Gaming Core i9 (i9-14900K / 64GB / RTX 4090)', price: 89990000, stock: 3 }
+            ]
+          },
+          {
+            id: 'pc-office',
+            name: 'PC Văn phòng & Mini PC',
+            items: [
+              { name: 'PC Office NTH-02 (i3 12100 / 8GB / 256GB SSD)', price: 6490000, stock: 20 },
+              { name: 'Mini PC NTH-05 (i5 13400 / 16GB / 512GB)', price: 11200000, stock: 15 }
+            ]
+          },
+          {
+            id: 'pc-workstation',
+            name: 'PC Đồ họa & Workstation',
+            items: [
+              { name: 'PC Creator NTH-03 (i7 13700K / 32GB / RTX 4070)', price: 32990000, stock: 3 },
+              { name: 'PC Workstation NTH-06 (i9 14900K / 64GB / RTX 4090)', price: 89990000, stock: 2 }
+            ]
+          }
+        ]
+      },
+      {
+        id: 'DM02',
+        name: 'Linh kiện PC',
+        desc: 'CPU, VGA, Mainboard, RAM, SSD, Nguồn, Tản nhiệt',
+        subcategories: [
+          {
+            id: 'vga',
+            name: 'VGA - Card đồ họa',
+            items: [
+              { name: 'VGA ASUS ROG Strix GeForce RTX 4070 Ti 12GB GDDR6X', price: 24590000, stock: 8 },
+              { name: 'VGA GIGABYTE GeForce RTX 4060 Windforce OC 8GB', price: 8490000, stock: 14 },
+              { name: 'VGA GIGABYTE RTX 3060 Windforce OC 12GB', price: 7290000, stock: 10 }
+            ]
+          },
+          {
+            id: 'cpu',
+            name: 'CPU - Vi xử lý',
+            items: [
+              { name: 'CPU Intel Core i5-14600K (Up to 5.3GHz, 14 Nhân 20 Luồng)', price: 7890000, stock: 18 },
+              { name: 'CPU Intel Core i5-12400F (6 Nhân 12 Luồng)', price: 3390000, stock: 25 },
+              { name: 'CPU AMD Ryzen 7 7800X3D (8 Nhân 16 Luồng)', price: 10490000, stock: 9 }
+            ]
+          },
+          {
+            id: 'mainboard',
+            name: 'Mainboard - Bo mạch chủ',
+            items: [
+              { name: 'Mainboard MSI PRO B760M-E DDR4 (LGA 1700)', price: 2490000, stock: 22 },
+              { name: 'Mainboard ASUS PRIME H610M-K D4', price: 1990000, stock: 30 }
+            ]
+          },
+          {
+            id: 'ram',
+            name: 'RAM - Bộ nhớ trong',
+            items: [
+              { name: 'RAM Kingston Fury 16GB DDR5 5200MHz', price: 1590000, stock: 12 },
+              { name: 'RAM Corsair Vengeance LPX 16GB DDR4 3200MHz', price: 990000, stock: 120 }
+            ]
+          },
+          {
+            id: 'ssd',
+            name: 'Ổ cứng SSD NVMe',
+            items: [
+              { name: 'Ổ cứng SSD Samsung 980 PRO 1TB NVMe PCIe Gen 4', price: 2590000, stock: 45 },
+              { name: 'Ổ cứng SSD Kingston NV2 500GB M.2 NVMe', price: 1090000, stock: 32 }
+            ]
+          },
+          {
+            id: 'psu-cooler',
+            name: 'Nguồn & Tản nhiệt',
+            items: [
+              { name: 'Nguồn MSI MAG A750GL 750W 80 Plus Gold Full Modular', price: 2390000, stock: 16 },
+              { name: 'Nguồn MSI MAG A650BN 650W 80 Plus Bronze', price: 1250000, stock: 28 },
+              { name: 'Tản nhiệt nước AIO Corsair iCUE H100i RGB ELITE', price: 3290000, stock: 14 }
+            ]
+          }
+        ]
+      },
+      {
+        id: 'DM03',
+        name: 'Màn hình & Gear',
+        desc: 'Màn hình 144Hz-240Hz, Bàn phím cơ, Chuột, Tai nghe',
+        subcategories: [
+          {
+            id: 'monitor',
+            name: 'Màn hình máy tính',
+            items: [
+              { name: 'Màn hình Gaming LG UltraGear 24" 144Hz IPS 1ms', price: 3490000, stock: 18 },
+              { name: 'Màn hình Dell UltraSharp U2723QE 27" 4K IPS Black', price: 12990000, stock: 12 }
+            ]
+          },
+          {
+            id: 'keyboard',
+            name: 'Bàn phím cơ',
+            items: [
+              { name: 'Bàn phím cơ không dây Aula F87 (Gasket Mount / RGB)', price: 990000, stock: 45 },
+              { name: 'Bàn phím cơ AKKO 3098B Multi-modes', price: 1890000, stock: 50 }
+            ]
+          },
+          {
+            id: 'mouse-headset',
+            name: 'Chuột & Tai nghe Gaming',
+            items: [
+              { name: 'Chuột Gaming không dây Logitech G Pro X Superlight', price: 3190000, stock: 24 },
+              { name: 'Chuột Razer DeathAdder V3 Pro', price: 3490000, stock: 19 },
+              { name: 'Tai nghe Gaming HyperX Cloud II 7.1 Surround Red', price: 1990000, stock: 36 }
+            ]
+          }
+        ]
+      }
     ];
 
     let users = [
-      { name: 'Nguyễn Văn An', email: 'nguyenvanan@gmail.com', phone: '0912 345 678', orders: 3, active: true },
-      { name: 'Trần Minh Quân', email: 'minhquan.tran@gmail.com', phone: '0987 654 321', orders: 1, active: true },
-      { name: 'Lê Thu Hà', email: 'thuhale99@gmail.com', phone: '0904 112 233', orders: 5, active: true },
-      { name: 'Tài khoản Spam Demo', email: 'spam.test@gmail.com', phone: '0900 000 000', orders: 0, active: false }
+      { id: 'KH01', name: 'Nguyễn Văn An', email: 'nguyenvanan@gmail.com', phone: '0912 345 678', orders: 3, active: true },
+      { id: 'KH02', name: 'Trần Minh Quân', email: 'minhquan.tran@gmail.com', phone: '0987 654 321', orders: 1, active: true },
+      { id: 'KH03', name: 'Lê Thu Hà', email: 'thuhale99@gmail.com', phone: '0904 112 233', orders: 5, active: true },
+      { id: 'KH04', name: 'Tài khoản Spam Demo', email: 'spam.test@gmail.com', phone: '0900 000 000', orders: 0, active: false }
     ];
 
     const formatVND = (num) => Number(num).toLocaleString('vi-VN') + 'đ';
@@ -919,7 +1047,34 @@
       renderProducts();
     });
 
+    function getOrderBadgeClass(status) {
+      if (status === 'Hoàn thành') return 'badge-success';
+      if (status === 'Đang giao') return 'badge-info';
+      if (status === 'Đã hủy') return 'badge-danger';
+      return 'badge-warning';
+    }
+
+    function renderDashboardOrders() {
+      const dashBody = document.getElementById('dashboard-recent-orders');
+      if (dashBody) {
+        dashBody.innerHTML = orders.slice(0, 4).map(o => `
+          <tr>
+            <td><strong>${o.id}</strong></td>
+            <td>${o.customer}</td>
+            <td>${formatVND(o.total)}</td>
+            <td><span class="badge-pill ${getOrderBadgeClass(o.status)}">${o.status}</span></td>
+          </tr>
+        `).join('');
+      }
+      const pendingCount = orders.filter(o => o.status === 'Chờ xác nhận').length;
+      const pendingEl = document.getElementById('kpi-orders-pending');
+      if (pendingEl) {
+        pendingEl.textContent = `• ${pendingCount} đơn đang chờ xác nhận`;
+      }
+    }
+
     function renderOrders() {
+      orders = getSharedOrders();
       const statusFilter = document.getElementById('order-status-filter').value;
       const tbody = document.getElementById('order-table-body');
       tbody.innerHTML = '';
@@ -948,29 +1103,122 @@
           </tr>
         `;
       });
+
+      renderDashboardOrders();
     }
 
     function updateOrderStatus(idx, newStatus) {
       orders[idx].status = newStatus;
+      saveSharedOrders(orders);
       renderOrders();
     }
 
+    window.addEventListener('storage', (e) => {
+      if (e.key === ORDERS_KEY) {
+        renderOrders();
+      }
+    });
+
     document.getElementById('order-status-filter').addEventListener('change', renderOrders);
+
+    let selectedCatIdx = 1; // Mặc định mở Linh kiện PC
+    let selectedSubId = 'vga'; // Mặc định mở VGA
+
+    function selectCategoryView(catIdx, subId = 'all') {
+      selectedCatIdx = catIdx;
+      const cat = categories[catIdx];
+      if (!cat) return;
+      selectedSubId = subId || 'all';
+      renderCategories();
+      const detailBox = document.getElementById('subcategory-detail-box');
+      if (detailBox) {
+        detailBox.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }
+    }
 
     function renderCategories() {
       const tbody = document.getElementById('category-table-body');
+      const detailBox = document.getElementById('subcategory-detail-box');
       tbody.innerHTML = '';
+
       categories.forEach((c, idx) => {
+        const subs = c.subcategories || [];
+        const totalItems = subs.reduce((sum, s) => sum + (s.items ? s.items.length : 0), 0);
+        const subBadges = subs.map((s) => {
+          const isActiveSub = idx === selectedCatIdx && s.id === selectedSubId;
+          return `<button type="button" class="action-btn" style="padding:4px 10px;font-size:12px;${isActiveSub ? 'background:var(--accent);color:#fff;border-color:var(--accent);' : ''}" onclick="selectCategoryView(${idx}, '${s.id}')">${s.name} (${s.items.length})</button>`;
+        }).join(' ');
+
         tbody.innerHTML += `
-          <tr>
+          <tr style="${idx === selectedCatIdx ? 'background: rgba(0, 102, 255, 0.04);' : ''}">
             <td><code>${c.id}</code></td>
-            <td><strong>${c.name}</strong></td>
-            <td style="font-size: 13px; color: var(--fg-soft, #475569);">${c.desc}</td>
-            <td>${c.count}</td>
-            <td><button type="button" class="action-btn action-btn--del" onclick="deleteCategory(${idx})">Xóa</button></td>
+            <td><strong>${c.name}</strong><div style="font-size:12px;color:#6E6E73;margin-top:2px;">${c.desc}</div></td>
+            <td><div style="display:flex;gap:6px;flex-wrap:wrap;">${subBadges || '<span style="color:#6E6E73;font-size:12px;">Chưa có nhóm sản phẩm</span>'}</div></td>
+            <td><strong>${totalItems}</strong> mẫu</td>
+            <td>
+              <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                <button type="button" class="action-btn" onclick="selectCategoryView(${idx}, 'all')">Xem chi tiết</button>
+                <button type="button" class="action-btn action-btn--del" onclick="deleteCategory(${idx})">Xóa</button>
+              </div>
+            </td>
           </tr>
         `;
       });
+
+      if (!detailBox) return;
+      const activeCat = categories[selectedCatIdx];
+      if (!activeCat || !activeCat.subcategories || activeCat.subcategories.length === 0) {
+        detailBox.innerHTML = '<div style="font-size:13px;color:#6E6E73;">Danh mục này chưa có nhóm sản phẩm hoặc linh kiện nào.</div>';
+        return;
+      }
+
+      const totalCatItems = activeCat.subcategories.reduce((sum, s) => sum + s.items.length, 0);
+      const isAll = selectedSubId === 'all';
+      const activeSub = isAll ? null : (activeCat.subcategories.find((s) => s.id === selectedSubId) || activeCat.subcategories[0]);
+
+      const allTabHtml = `<button type="button" class="action-btn" style="${isAll ? 'background:var(--accent);color:#fff;border-color:var(--accent);font-weight:600;' : ''}" onclick="selectCategoryView(${selectedCatIdx}, 'all')">Tất cả (${totalCatItems})</button>`;
+      const subTabsHtml = allTabHtml + activeCat.subcategories.map((s) => {
+        const active = !isAll && activeSub && s.id === activeSub.id;
+        return `<button type="button" class="action-btn" style="${active ? 'background:var(--accent);color:#fff;border-color:var(--accent);font-weight:600;' : ''}" onclick="selectCategoryView(${selectedCatIdx}, '${s.id}')">${s.name} (${s.items.length})</button>`;
+      }).join('');
+
+      const displayItems = isAll
+        ? activeCat.subcategories.flatMap((s) => s.items.map((item) => Object.assign({ groupName: s.name }, item)))
+        : activeSub.items.map((item) => Object.assign({ groupName: activeSub.name }, item));
+
+      const rowsHtml = displayItems.map((item, i) => `
+        <tr>
+          <td><strong>#${i + 1}</strong></td>
+          <td><strong>${item.name}</strong></td>
+          <td><span class="badge-pill badge-info">${item.groupName}</span></td>
+          <td><strong style="color:var(--accent);">${formatVND(item.price)}</strong></td>
+          <td><span class="badge-pill badge-success">Còn ${item.stock}</span></td>
+        </tr>
+      `).join('');
+
+      detailBox.innerHTML = `
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px;">
+          <div>
+            <div style="font-size:12px;color:#6E6E73;text-transform:uppercase;font-weight:600;letter-spacing:0.04em;">${activeCat.name} · Nhóm sản phẩm</div>
+            <h3 style="margin:2px 0 0;font-size:16px;">${isAll ? `Tất cả sản phẩm (${displayItems.length} sản phẩm)` : `${activeSub.name} (${displayItems.length} sản phẩm)`}</h3>
+          </div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">${subTabsHtml}</div>
+        </div>
+        <div class="table-wrap" style="background:#fff;border-radius:12px;border:1px solid rgba(0,0,0,0.06);">
+          <table class="admin-table">
+            <thead>
+              <tr>
+                <th>STT</th>
+                <th>Tên linh kiện / Sản phẩm</th>
+                <th>Nhóm sản phẩm</th>
+                <th>Giá bán</th>
+                <th>Tồn kho</th>
+              </tr>
+            </thead>
+            <tbody>${rowsHtml}</tbody>
+          </table>
+        </div>
+      `;
     }
 
     document.getElementById('add-cat-form').addEventListener('submit', (e) => {
@@ -978,13 +1226,14 @@
       const name = document.getElementById('new-cat-name').value.trim();
       const desc = document.getElementById('new-cat-desc').value.trim() || 'Danh mục sản phẩm mới';
       if (!name) return;
-      categories.push({ id: 'DM0' + (categories.length + 1), name, desc, count: 0 });
+      categories.push({ id: 'DM0' + (categories.length + 1), name, desc, subcategories: [] });
       e.target.reset();
       renderCategories();
     });
 
     function deleteCategory(idx) {
       categories.splice(idx, 1);
+      if (selectedCatIdx >= categories.length) selectedCatIdx = Math.max(0, categories.length - 1);
       renderCategories();
     }
 
@@ -999,6 +1248,7 @@
 
         tbody.innerHTML += `
           <tr>
+            <td><strong>${u.id}</strong></td>
             <td><strong>${u.name}</strong></td>
             <td>${u.email}</td>
             <td>${u.phone}</td>
@@ -1049,17 +1299,25 @@
       }
     }
 
+    let draftPerms = getStaffPerms();
+    let hasPendingPerms = false;
+
     function renderStaffPerms() {
-      const perms = getStaffPerms();
+      const savedPerms = getStaffPerms();
       const tbody = document.getElementById('admin-perms-body');
+      const confirmBtn = document.getElementById('confirm-perms-btn');
       if (!tbody) return;
       tbody.innerHTML = PERM_DEFS.map((p) => {
-        const enabled = Boolean(perms[p.key]);
+        const enabled = Boolean(draftPerms[p.key]);
+        const changed = Boolean(savedPerms[p.key]) !== enabled;
+        const statusBadge = changed
+          ? `<span class="badge-pill badge-warning">${enabled ? '⏳ Chờ xác nhận bật' : '⏳ Chờ xác nhận khóa'}</span>`
+          : `<span class="badge-pill ${enabled ? 'badge-success' : 'badge-danger'}">${enabled ? '✓ Đang bật' : '🔒 Đang khóa'}</span>`;
         return `
           <tr>
             <td><strong>${p.name}</strong></td>
             <td style="font-size:13px;color:#6E6E73;">${p.desc}</td>
-            <td><span class="badge-pill ${enabled ? 'badge-success' : 'badge-danger'}">${enabled ? '✓ Đang bật' : '🔒 Đang khóa'}</span></td>
+            <td>${statusBadge}</td>
             <td>
               <button type="button" class="action-btn" onclick="toggleStaffPerm('${p.key}')">
                 ${enabled ? 'Khóa quyền' : 'Cấp quyền'}
@@ -1068,18 +1326,41 @@
           </tr>
         `;
       }).join('');
+      if (confirmBtn) {
+        confirmBtn.textContent = hasPendingPerms ? '✓ Xác nhận cấp quyền (Có thay đổi)' : '✓ Xác nhận cấp quyền';
+      }
     }
 
     function toggleStaffPerm(key) {
-      const perms = getStaffPerms();
-      perms[key] = !perms[key];
-      localStorage.setItem('nthpc_staff_perms', JSON.stringify(perms));
+      draftPerms[key] = !draftPerms[key];
+      const savedPerms = getStaffPerms();
+      hasPendingPerms = PERM_DEFS.some((p) => Boolean(draftPerms[p.key]) !== Boolean(savedPerms[p.key]));
+      const msgEl = document.getElementById('perms-save-msg');
+      if (msgEl) msgEl.style.display = 'none';
       renderStaffPerms();
     }
 
-    document.getElementById('reset-perms-btn').addEventListener('click', () => {
-      localStorage.setItem('nthpc_staff_perms', JSON.stringify(DEFAULT_STAFF_PERMS));
+    document.getElementById('confirm-perms-btn').addEventListener('click', () => {
+      localStorage.setItem('nthpc_staff_perms', JSON.stringify(draftPerms));
+      hasPendingPerms = false;
       renderStaffPerms();
+      const msgEl = document.getElementById('perms-save-msg');
+      if (msgEl) {
+        msgEl.textContent = '✓ Đã xác nhận và áp dụng trạng thái cấp quyền cho Nhân viên (staff.html).';
+        msgEl.style.display = 'block';
+      }
+    });
+
+    document.getElementById('reset-perms-btn').addEventListener('click', () => {
+      draftPerms = Object.assign({}, DEFAULT_STAFF_PERMS);
+      localStorage.setItem('nthpc_staff_perms', JSON.stringify(draftPerms));
+      hasPendingPerms = false;
+      renderStaffPerms();
+      const msgEl = document.getElementById('perms-save-msg');
+      if (msgEl) {
+        msgEl.textContent = '✓ Đã khôi phục phân quyền mặc định và áp dụng cho Nhân viên.';
+        msgEl.style.display = 'block';
+      }
     });
 
     document.getElementById('logout-btn').addEventListener('click', () => {
