@@ -229,8 +229,14 @@
         return DEFAULT_CUSTOMERS;
       }
 
+      const params = new URLSearchParams(window.location.search);
+      const rawRedirect = params.get('redirect') || '';
+      const safeRedirect = /^[a-zA-Z0-9._-]+(\?[a-zA-Z0-9=&%._-]*)?$/.test(rawRedirect) && !rawRedirect.startsWith('//')
+        ? rawRedirect
+        : 'customer-orders.html';
+
       if (sessionStorage.getItem('nthpc_customer_auth') === 'true' && sessionStorage.getItem('nthpc_customer_user')) {
-        window.location.replace('customer-orders.html');
+        window.location.replace(safeRedirect);
         return;
       }
 
@@ -279,7 +285,7 @@
 
         sessionStorage.setItem('nthpc_customer_auth', 'true');
         sessionStorage.setItem('nthpc_customer_user', JSON.stringify(found));
-        window.location.href = 'customer-orders.html';
+        window.location.href = safeRedirect;
       });
     })();
   </script>

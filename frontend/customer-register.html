@@ -293,9 +293,15 @@
         customers.push(newCustomer);
         localStorage.setItem(CUSTOMERS_KEY, JSON.stringify(customers));
 
+        const params = new URLSearchParams(window.location.search);
+        const rawRedirect = params.get('redirect') || '';
+        const safeRedirect = /^[a-zA-Z0-9._-]+(\?[a-zA-Z0-9=&%._-]*)?$/.test(rawRedirect) && !rawRedirect.startsWith('//')
+          ? rawRedirect
+          : 'customer-orders.html';
+
         sessionStorage.setItem('nthpc_customer_auth', 'true');
         sessionStorage.setItem('nthpc_customer_user', JSON.stringify(newCustomer));
-        window.location.href = 'customer-orders.html';
+        window.location.href = safeRedirect;
       });
     })();
   </script>

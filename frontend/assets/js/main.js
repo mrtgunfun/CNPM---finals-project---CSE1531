@@ -448,6 +448,218 @@
 
   updateBadge();
 
+  // Customer Auth & Purchase Guard (uses nthpc_customer_auth / nthpc_customer_user)
+  const CUSTOMERS_KEY = 'nthpc_customers';
+  const DEFAULT_CUSTOMERS = [
+    { id: 'KH01', name: 'Nguyễn Văn An', email: 'nguyenvanan@gmail.com', phone: '0912345678', address: 'Số 18 Ngõ 120 Trường Chinh, Đống Đa, Hà Nội', pass: '123456', active: true },
+    { id: 'KH02', name: 'Trần Minh Quân', email: 'minhquan.tran@gmail.com', phone: '0987654321', address: 'Tòa A2 Chung cư Imperia Garden, Thanh Xuân, Hà Nội', pass: '123456', active: true },
+    { id: 'KH03', name: 'Lê Thu Hà', email: 'thuhale99@gmail.com', phone: '0904112233', address: 'Số 45 Đường Nghiêm Xuân Yêm, Hoàng Mai, Hà Nội', pass: '123456', active: true }
+  ];
+
+  const getLoggedCustomer = () => {
+    try {
+      if (sessionStorage.getItem('nthpc_customer_auth') !== 'true') return null;
+      const user = JSON.parse(sessionStorage.getItem('nthpc_customer_user') || 'null');
+      return user && user.name ? user : null;
+    } catch {
+      return null;
+    }
+  };
+
+  const getCustomersList = () => {
+    try {
+      const raw = JSON.parse(localStorage.getItem(CUSTOMERS_KEY) || 'null');
+      if (Array.isArray(raw) && raw.length) return raw;
+    } catch {}
+    localStorage.setItem(CUSTOMERS_KEY, JSON.stringify(DEFAULT_CUSTOMERS));
+    return DEFAULT_CUSTOMERS;
+  };
+
+  let pendingAuthCallback = null;
+
+  const closeAuthModal = () => {
+    const backdrop = document.getElementById('auth-modal-backdrop');
+    if (!backdrop) return;
+    backdrop.classList.remove('is-open');
+    backdrop.setAttribute('aria-hidden', 'true');
+    pendingAuthCallback = null;
+  };
+
+  const ensureAuthModal = () => {
+    let backdrop = document.getElementById('auth-modal-backdrop');
+    if (backdrop) return backdrop;
+
+    backdrop = document.createElement('div');
+    backdrop.id = 'auth-modal-backdrop';
+    backdrop.className = 'auth-modal-backdrop';
+    backdrop.setAttribute('aria-hidden', 'true');
+    backdrop.innerHTML = `
+      <div class="auth-modal" role="dialog" aria-modal="true" aria-labelledby="auth-modal-title">
+        <div class="auth-modal-head">
+          <div>
+            <span class="auth-modal-badge">Khách hàng NTH PC</span>
+            <h3 id="auth-modal-title">Đăng nhập để mua hàng</h3>
+            <p class="auth-modal-desc" id="auth-modal-desc">Bạn cần đăng nhập tài khoản trước khi thêm vào giỏ hoặc thanh toán.</p>
+          </div>
+          <button type="button" class="auth-modal-close" id="auth-modal-close" aria-label="Đóng">✕</button>
+        </div>
+        <div class="auth-modal-error" id="auth-modal-error"></div>
+        <form id="auth-modal-form" novalidate>
+          <div class="form-field">
+            <label for="modal-cust-account">Email hoặc Số điện thoại</label>
+            <input type="text" id="modal-cust-account" value="nguyenvanan@gmail.com" placeholder="VD: nguyenvanan@gmail.com" required />
+          </div>
+          <div class="form-field">
+            <label for="modal-cust-pass">Mật khẩu</label>
+            <input type="password" id="modal-cust-pass" value="123456" placeholder="Nhập mật khẩu..." required />
+          </div>
+          <button type="submit" class="btn btn--indigo btn--block" style="justify-content: center;">Đăng nhập &amp; Tiếp tục →</button>
+        </form>
+        <div class="auth-modal-footer">
+          <span>Chưa có tài khoản?</span>
+          <a id="auth-modal-register-link" href="customer-register.html">Đăng ký ngay →</a>
+        </div>
+      </div>
+    `;
+    document.body.appendChild(backdrop);
+
+    backdrop.addEventListener('click', (e) => {
+      if (e.target === backdrop) closeAuthModal();
+    });
+    backdrop.querySelector('#auth-modal-close').addEventListener('click', closeAuthModal);
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && backdrop.classList.contains('is-open')) closeAuthModal();
+    });
+
+    backdrop.querySelector('#auth-modal-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const errEl = backdrop.querySelector('#auth-modal-error');
+      const rawAccount = backdrop.querySelector('#modal-cust-account').value.trim();
+      const normalizedPhone = rawAccount.replace(/\s+/g, '');
+      const pass = backdrop.querySelector('#modal-cust-pass').value.trim();
+
+      errEl.style.display = 'none';
+      if (!rawAccount || pass.length < 6) {
+        errEl.textContent = 'Vui lòng nhập Email/SĐT và mật khẩu tối thiểu 6 ký tự.';
+        errEl.style.display = 'block';
+        return;
+      }
+
+      const customers = getCustomersList();
+      const found = customers.find((c) =>
+        (c.email.toLowerCase() === rawAccount.toLowerCase() || (c.phone || '').replace(/\s+/g, '') === normalizedPhone) &&
+        c.pass === pass
+      );
+
+      if (!found) {
+        errEl.textContent = 'Email/Số điện thoại hoặc mật khẩu không chính xác!';
+        errEl.style.display = 'block';
+        return;
+      }
+      if (found.active === false) {
+        errEl.textContent = 'Tài khoản hiện đang tạm khóa. Vui lòng liên hệ CSKH NTH PC.';
+        errEl.style.display = 'block';
+        return;
+      }
+
+      sessionStorage.setItem('nthpc_customer_auth', 'true');
+      sessionStorage.setItem('nthpc_customer_user', JSON.stringify(found));
+      syncCustomerAuthUI();
+      const cb = pendingAuthCallback;
+      closeAuthModal();
+      if (cb) cb(found);
+    });
+
+    return backdrop;
+  };
+
+  const openAuthModal = (reasonText, onSuccess) => {
+    const backdrop = ensureAuthModal();
+    const descEl = backdrop.querySelector('#auth-modal-desc');
+    const errEl = backdrop.querySelector('#auth-modal-error');
+    const regLink = backdrop.querySelector('#auth-modal-register-link');
+    const currentFile = (window.location.pathname.split('/').pop() || 'index.html') + window.location.search;
+
+    if (descEl) descEl.textContent = reasonText || 'Bạn cần đăng nhập tài khoản trước khi mua hàng.';
+    if (errEl) errEl.style.display = 'none';
+    if (regLink) regLink.href = `customer-register.html?redirect=${encodeURIComponent(currentFile)}`;
+
+    pendingAuthCallback = typeof onSuccess === 'function' ? onSuccess : null;
+    backdrop.classList.add('is-open');
+    backdrop.setAttribute('aria-hidden', 'false');
+  };
+
+  const syncCustomerAuthUI = () => {
+    const user = getLoggedCustomer();
+    const gateBanner = document.getElementById('checkout-auth-gate');
+    if (gateBanner) {
+      gateBanner.style.display = user ? 'none' : 'flex';
+    }
+
+    if (user) {
+      const headerBox = document.getElementById('header-auth-box');
+      const drawerBox = document.getElementById('drawer-auth-box');
+      if (headerBox) {
+        headerBox.innerHTML = `<a href="customer-orders.html" class="auth-link auth-link--login" title="Xem hóa đơn đã mua">👤 ${escapeHtml(user.name)}</a>`;
+      }
+      if (drawerBox) {
+        drawerBox.style.gridTemplateColumns = '1fr';
+        drawerBox.innerHTML = `<a href="customer-orders.html" class="btn" style="justify-content:center; border:1px solid rgba(0,0,0,0.12);">👤 ${escapeHtml(user.name)} · Hóa đơn</a>`;
+      }
+
+      const nameInput = document.getElementById('cus-name');
+      const phoneInput = document.getElementById('cus-phone');
+      const emailInput = document.getElementById('cus-email');
+      const addrInput = document.getElementById('cus-address');
+      if (nameInput && !nameInput.value) nameInput.value = user.name || '';
+      if (phoneInput && !phoneInput.value) phoneInput.value = user.phone || '';
+      if (emailInput && !emailInput.value) emailInput.value = user.email || '';
+      if (addrInput && !addrInput.value) addrInput.value = user.address || '';
+    }
+  };
+
+  // Capture-phase guard: block Add to Cart / Buy Now / Checkout if not logged in
+  document.addEventListener('click', (e) => {
+    const link = e.target.closest('a');
+    if (!link) return;
+    const href = link.getAttribute('href') || '';
+
+    const isBuyClick =
+      (link.closest('.product-card') && href === 'cart.html') ||
+      (link.closest('.compact-card') && href === 'cart.html') ||
+      (link.closest('.cats-product-item') && href === 'cart.html') ||
+      (link.closest('.pdp-cta') && (href === 'cart.html' || href === 'checkout.html')) ||
+      (link.id === 'checkout-btn' && href === 'checkout.html');
+
+    if (!isBuyClick || getLoggedCustomer()) return;
+
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    openAuthModal('Bạn cần đăng nhập tài khoản trước khi thêm sản phẩm vào giỏ hoặc thanh toán.', () => {
+      link.click();
+    });
+  }, true);
+
+  // Protect checkout form submission on checkout.html
+  const checkoutFormEl = document.getElementById('checkout-form');
+  if (checkoutFormEl) {
+    checkoutFormEl.addEventListener('submit', (e) => {
+      if (getLoggedCustomer()) return;
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      openAuthModal('Vui lòng đăng nhập để hoàn tất đặt hàng.');
+    }, true);
+
+    const gateLoginBtn = document.getElementById('gate-login-btn');
+    if (gateLoginBtn) {
+      gateLoginBtn.addEventListener('click', () => {
+        openAuthModal('Vui lòng đăng nhập để hoàn tất đặt hàng.');
+      });
+    }
+  }
+
+  syncCustomerAuthUI();
+
   document.addEventListener('click', (e) => {
     const link = e.target.closest('a');
     if (!link) return;
