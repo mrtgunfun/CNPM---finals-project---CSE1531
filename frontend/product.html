@@ -231,6 +231,14 @@
       background: #16A34A;
     }
 
+    .detail-stock.is-out {
+      color: #DC2626;
+    }
+
+    .detail-stock.is-out .dot {
+      background: #DC2626;
+    }
+
     .detail-price-box {
       background: var(--bg-body, #F5F5F7);
       border-radius: 16px;
@@ -247,6 +255,7 @@
       font-weight: 800;
       color: #E11D48;
       letter-spacing: -0.02em;
+      transition: transform 0.15s ease;
     }
 
     .detail-price-was {
@@ -262,6 +271,14 @@
       background: rgba(225, 29, 72, 0.1);
       padding: 3px 9px;
       border-radius: 999px;
+    }
+
+    .detail-unit-note {
+      width: 100%;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-secondary, #6E6E73);
+      margin-top: -2px;
     }
 
     .detail-desc {
@@ -339,10 +356,16 @@
       font-weight: 600;
       cursor: pointer;
       color: var(--text-primary, #1D1D1F);
+      user-select: none;
     }
 
-    .qty-box button:hover {
+    .qty-box button:hover:not(:disabled) {
       background: var(--bg-body, #F5F5F7);
+    }
+
+    .qty-box button:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
     }
 
     .qty-box input {
@@ -370,7 +393,7 @@
       transition: background 0.2s ease;
     }
 
-    .btn-buy-now:hover {
+    .btn-buy-now:hover:not(:disabled) {
       background: #0052A3;
     }
 
@@ -388,8 +411,14 @@
       transition: all 0.2s ease;
     }
 
-    .btn-add-cart:hover {
+    .btn-add-cart:hover:not(:disabled) {
       background: rgba(0, 102, 204, 0.06);
+    }
+
+    .btn-buy-now:disabled,
+    .btn-add-cart:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
     }
 
     .related-section {
@@ -561,9 +590,11 @@
   <script>
     (function () {
       const CART_KEY = 'nthpc_cart';
+      const OVERRIDES_KEY = 'nthpc_product_overrides';
+      const STAFF_INV_KEY = 'nthpc_staff_inventory';
       const formatVND = (n) => Number(n).toLocaleString('vi-VN') + 'đ';
 
-      // 18 CẤU HÌNH PC BUILD SẴN (Mỗi cấu hình có 3 góc ảnh thùng máy/dàn PC đồng nhất theo phân khúc)
+      // 18 CẤU HÌNH PC BUILD SẴN
       const DEFAULT_PCS = [
         {
           id: 'pc-gaming-nth01', cat: 'pc', name: 'PC Gaming NTH-01 (i5 12400F / 16GB / RTX 3060)', price: 14990000, oldPrice: 16500000, badge: 'Hot', badgeType: '', stock: 15, rating: '★★★★★', reviews: 24,
@@ -783,9 +814,8 @@
         }
       ];
 
-      // 10 LINH KIỆN PC + 6 MÀN HÌNH & GAMING GEAR (Mỗi sản phẩm có 3 ảnh cùng đúng loại phần cứng)
+      // 10 LINH KIỆN PC + MÀN HÌNH & GAMING GEAR
       const EXTRA_PRODUCTS = [
-        // --- LINH KIỆN PC ---
         {
           id: 'vga-rtx4070ti', cat: 'linh-kien', name: 'VGA ASUS ROG Strix GeForce RTX 4070 Ti 12GB GDDR6X', price: 24590000, oldPrice: 26990000, badge: 'Sale', badgeType: 'badge--sale', stock: 8, rating: '★★★★★', reviews: 64,
           img: 'image/rtx4070ti.jpg',
@@ -906,8 +936,6 @@
           desc: 'Tản nhiệt nước 240mm kèm 2 quạt AF ELITE êm ái và LED RGB đồng bộ iCUE.',
           specs: [['Kích thước Rad', '240mm'], ['Socket hỗ trợ', 'Intel LGA 1700/1200, AMD AM5/AM4'], ['LED', 'ARGB đồng bộ Corsair iCUE'], ['Bảo hành', '60 tháng chính hãng']]
         },
-
-        // --- MÀN HÌNH & GAMING GEAR ---
         {
           id: 'kb-aula-f87', cat: 'gear', name: 'Bàn phím cơ không dây Aula F87 (Gasket Mount / RGB)', price: 990000, oldPrice: 1200000, badge: 'Hot', badgeType: '', stock: 45, rating: '★★★★★', reviews: 88,
           img: 'image/aulaf87.jpg',
@@ -931,6 +959,18 @@
           fallback: 'https://images.unsplash.com/photo-1615663245857-ac93bb7c39e7?auto=format&fit=crop&w=900&q=80',
           desc: 'Trọng lượng siêu nhẹ dưới 63g cùng cảm biến HERO 25K chuẩn thi đấu eSports chuyên nghiệp.',
           specs: [['Cảm biến', 'HERO 25K (100 – 25.600 DPI)'], ['Trọng lượng', '< 63 gram'], ['Kết nối', 'LIGHTSPEED Wireless'], ['Pin', 'Lên đến 70 giờ liên tục'], ['Bảo hành', '24 tháng chính hãng']]
+        },
+        {
+          id: 'mouse-razer-dav3', cat: 'gear', name: 'Chuột Razer DeathAdder V3 Pro', price: 3490000, oldPrice: null, badge: '', badgeType: '', stock: 24, rating: '★★★★★', reviews: 74,
+          img: 'image/gprox.jpg',
+          gallery: [
+            'image/gprox.jpg',
+            'https://images.unsplash.com/photo-1615663245857-ac93bb7c39e7?auto=format&fit=crop&w=900&q=80',
+            'https://images.unsplash.com/photo-1527814050087-3793815479db?auto=format&fit=crop&w=900&q=80'
+          ],
+          fallback: 'image/gprox.jpg',
+          desc: 'Chuột công thái học siêu nhẹ 63g với cảm biến quang học Focus Pro 30K chính xác tuyệt đối.',
+          specs: [['Cảm biến', 'Razer Focus Pro 30K Optical'], ['Trọng lượng', '63 gram'], ['Kết nối', 'Razer HyperSpeed Wireless'], ['Pin', 'Lên đến 90 giờ'], ['Bảo hành', '24 tháng chính hãng']]
         },
         {
           id: 'monitor-lg-144hz', cat: 'gear', name: 'Màn hình Gaming LG UltraGear 24" 144Hz IPS 1ms', price: 3490000, oldPrice: null, badge: '', badgeType: '', stock: 18, rating: '★★★★☆', reviews: 42,
@@ -982,7 +1022,27 @@
         }
       ];
 
-      // Giữ nguyên bộ 3 ảnh chuẩn của từng cấu hình PC, đồng bộ giá/tên nếu có
+      // Đồng bộ giá & tồn kho mới nhất từ trang Staff / Admin
+      function getSyncedOverrides() {
+        let overrides = {};
+        try {
+          overrides = JSON.parse(localStorage.getItem(OVERRIDES_KEY) || '{}') || {};
+        } catch (e) {}
+        try {
+          const inv = JSON.parse(localStorage.getItem(STAFF_INV_KEY) || 'null');
+          if (Array.isArray(inv)) {
+            inv.forEach(item => {
+              if (!item.id) return;
+              overrides[item.id] = Object.assign({}, overrides[item.id] || {}, {
+                price: Number(item.price),
+                stock: Number(item.stock)
+              });
+            });
+          }
+        } catch (e) {}
+        return overrides;
+      }
+
       let pcList = [...DEFAULT_PCS];
       try {
         const savedPcs = JSON.parse(localStorage.getItem('nthpc_pc_catalog') || 'null');
@@ -995,7 +1055,16 @@
         }
       } catch (e) {}
 
-      const ALL_PRODUCTS = [...pcList, ...EXTRA_PRODUCTS];
+      const overrides = getSyncedOverrides();
+      const ALL_PRODUCTS = [...pcList, ...EXTRA_PRODUCTS].map(item => {
+        const ov = overrides[item.id];
+        if (!ov) return item;
+        return {
+          ...item,
+          price: typeof ov.price === 'number' && ov.price > 0 ? ov.price : item.price,
+          stock: typeof ov.stock === 'number' && ov.stock >= 0 ? ov.stock : item.stock
+        };
+      });
 
       const ID_ALIASES = {
         'ram-kingston-ddr5': 'ram-kingston-fury-16gb',
@@ -1005,7 +1074,6 @@
       const params = new URLSearchParams(window.location.search);
       let rawId = params.get('id') || '';
 
-      // Nếu URL không có ?id=..., kiểm tra sản phẩm vừa bấm được lưu trong localStorage
       if (!rawId) {
         try {
           const lastSelected = JSON.parse(localStorage.getItem('nthpc_selected_product') || 'null');
@@ -1036,8 +1104,9 @@
 
       const galleryList = product.gallery;
       const fallbackSrc = product.fallback || 'image/pcgaming.jpg';
+      const isOutOfStock = Number(product.stock) === 0;
 
-      const discountPct = product.oldPrice
+      const discountPct = product.oldPrice && product.oldPrice > product.price
         ? Math.round(((product.oldPrice - product.price) / product.oldPrice) * 100)
         : 0;
 
@@ -1072,13 +1141,16 @@
           <div class="detail-meta">
             <span class="detail-stars">${product.rating || '★★★★★'} <span style="color:#6E6E73;font-weight:400;">(${product.reviews || 25} đánh giá)</span></span>
             <span>·</span>
-            <span class="detail-stock"><span class="dot"></span>Còn hàng (${product.stock || 10} sản phẩm)</span>
+            <span class="detail-stock ${isOutOfStock ? 'is-out' : ''}" id="detail-stock-label">
+              <span class="dot"></span>${isOutOfStock ? 'Tạm hết hàng (0 sản phẩm)' : `Còn hàng (${product.stock} sản phẩm)`}
+            </span>
           </div>
 
           <div class="detail-price-box">
-            <span class="detail-price-now">${formatVND(product.price)}</span>
-            ${product.oldPrice ? `<span class="detail-price-was">${formatVND(product.oldPrice)}</span>` : ''}
+            <span class="detail-price-now" id="detail-price-now">${formatVND(product.price)}</span>
+            ${product.oldPrice && product.oldPrice > product.price ? `<span class="detail-price-was" id="detail-price-was">${formatVND(product.oldPrice)}</span>` : ''}
             ${discountPct > 0 ? `<span class="detail-discount-pill">Tiết kiệm ${discountPct}%</span>` : ''}
+            <span class="detail-unit-note" id="detail-unit-note" style="display:none;"></span>
           </div>
 
           <p class="detail-desc">${product.desc || 'Sản phẩm chính hãng nguyên seal, bảo hành 1 đổi 1 theo tiêu chuẩn nhà sản xuất.'}</p>
@@ -1092,15 +1164,38 @@
 
           <div class="buy-controls">
             <div class="qty-box">
-              <button type="button" id="qty-minus" aria-label="Giảm số lượng">−</button>
-              <input type="text" id="qty-input" value="1" readonly aria-label="Số lượng" />
-              <button type="button" id="qty-plus" aria-label="Tăng số lượng">+</button>
+              <button type="button" id="qty-minus" aria-label="Giảm số lượng" ${isOutOfStock ? 'disabled' : ''}>−</button>
+              <input type="text" id="qty-input" value="${isOutOfStock ? 0 : 1}" readonly aria-label="Số lượng" />
+              <button type="button" id="qty-plus" aria-label="Tăng số lượng" ${isOutOfStock ? 'disabled' : ''}>+</button>
             </div>
-            <button type="button" class="btn-buy-now" id="btn-buy-now">Mua ngay →</button>
-            <button type="button" class="btn-add-cart" id="btn-add-cart">Thêm vào giỏ hàng</button>
+            <button type="button" class="btn-buy-now" id="btn-buy-now" ${isOutOfStock ? 'disabled' : ''}>${isOutOfStock ? 'Tạm hết hàng' : 'Mua ngay →'}</button>
+            <button type="button" class="btn-add-cart" id="btn-add-cart" ${isOutOfStock ? 'disabled' : ''}>Thêm vào giỏ hàng</button>
           </div>
         </div>
       `;
+
+      // Cập nhật giá tổng động theo số lượng chọn
+      function updateDisplayedPrice(qty) {
+        const safeQty = Math.max(1, Number(qty) || 1);
+        const priceNowEl = document.getElementById('detail-price-now');
+        const priceWasEl = document.getElementById('detail-price-was');
+        const unitNoteEl = document.getElementById('detail-unit-note');
+
+        if (priceNowEl) {
+          priceNowEl.textContent = formatVND(product.price * safeQty);
+        }
+        if (priceWasEl && product.oldPrice && product.oldPrice > product.price) {
+          priceWasEl.textContent = formatVND(product.oldPrice * safeQty);
+        }
+        if (unitNoteEl) {
+          if (safeQty > 1) {
+            unitNoteEl.style.display = 'block';
+            unitNoteEl.textContent = `Đơn giá: ${formatVND(product.price)} × ${safeQty} sản phẩm`;
+          } else {
+            unitNoteEl.style.display = 'none';
+          }
+        }
+      }
 
       let currentImgIdx = 0;
       const mainImgEl = document.getElementById('main-product-img');
@@ -1133,18 +1228,18 @@
 
       const related = ALL_PRODUCTS.filter(p => p.cat === product.cat && p.id !== product.id).slice(0, 4);
       document.getElementById('related-products-grid').innerHTML = related.map(r => `
-        <article class="product-card">
+        <article class="product-card" data-id="${r.id}">
           <div class="img-wrap">
             ${r.badge ? `<span class="badge ${r.badgeType || ''}">${r.badge}</span>` : ''}
             <a href="product.html?id=${encodeURIComponent(r.id)}">
               <img src="${r.img}" alt="${r.name}" loading="lazy" onerror="this.onerror=null;this.src='${r.fallback || 'image/pcgaming.jpg'}';" />
             </a>
           </div>
-          <div class="stock"><span class="dot"></span>Còn hàng · ${r.stock || 10}</div>
+          <div class="stock"><span class="dot"></span>Còn hàng · ${r.stock}</div>
           <a href="product.html?id=${encodeURIComponent(r.id)}" class="name">${r.name}</a>
           <div class="price">
             <span class="now">${formatVND(r.price)}</span>
-            ${r.oldPrice ? `<span class="was">${formatVND(r.oldPrice)}</span>` : ''}
+            ${r.oldPrice && r.oldPrice > r.price ? `<span class="was">${formatVND(r.oldPrice)}</span>` : ''}
           </div>
           <a href="product.html?id=${encodeURIComponent(r.id)}" class="btn">Xem chi tiết →</a>
         </article>
@@ -1160,6 +1255,7 @@
       }
 
       function addToCart(goToCart) {
+        if (Number(product.stock) === 0) return;
         const qty = Math.max(1, parseInt(document.getElementById('qty-input').value, 10) || 1);
         let cart = [];
         try {
@@ -1170,6 +1266,7 @@
         }
         const existing = cart.find(c => c.id === product.id || c.name === product.name);
         if (existing) {
+          existing.price = product.price;
           existing.qty = (parseInt(existing.qty, 10) || 1) + qty;
         } else {
           cart.push({
@@ -1185,24 +1282,48 @@
         if (goToCart) {
           window.location.href = 'cart.html';
         } else {
-          alert(`Đã thêm ${qty} × "${product.name}" vào giỏ hàng!`);
+          alert(`Đã thêm ${qty} × "${product.name}" (${formatVND(product.price * qty)}) vào giỏ hàng!`);
         }
       }
 
       document.getElementById('qty-minus').addEventListener('click', () => {
         const inp = document.getElementById('qty-input');
         const val = parseInt(inp.value, 10) || 1;
-        if (val > 1) inp.value = val - 1;
+        if (val > 1) {
+          const next = val - 1;
+          inp.value = next;
+          updateDisplayedPrice(next);
+        }
       });
 
       document.getElementById('qty-plus').addEventListener('click', () => {
         const inp = document.getElementById('qty-input');
         const val = parseInt(inp.value, 10) || 1;
-        inp.value = val + 1;
+        const maxStock = typeof product.stock === 'number' ? product.stock : 99;
+        if (maxStock > 0 && val >= maxStock) {
+          alert(`Sản phẩm này hiện chỉ còn tối đa ${maxStock} sản phẩm trong kho!`);
+          return;
+        }
+        const next = val + 1;
+        inp.value = next;
+        updateDisplayedPrice(next);
       });
 
       document.getElementById('btn-buy-now').addEventListener('click', () => addToCart(true));
       document.getElementById('btn-add-cart').addEventListener('click', () => addToCart(false));
+
+      // Tự động cập nhật lại giá nếu Staff vừa sửa giá ở tab khác
+      window.addEventListener('storage', (e) => {
+        if (e.key === OVERRIDES_KEY || e.key === STAFF_INV_KEY) {
+          const latest = getSyncedOverrides()[product.id];
+          if (latest) {
+            if (typeof latest.price === 'number' && latest.price > 0) product.price = latest.price;
+            if (typeof latest.stock === 'number' && latest.stock >= 0) product.stock = latest.stock;
+            const currentQty = parseInt(document.getElementById('qty-input').value, 10) || 1;
+            updateDisplayedPrice(currentQty);
+          }
+        }
+      });
 
       updateCartBadge();
     })();

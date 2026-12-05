@@ -258,12 +258,13 @@
     .admin-table tr:hover td { background: #FAFAFC; }
 
     .prod-thumb {
-      width: 44px;
-      height: 44px;
+      width: 52px;
+      height: 52px;
       border-radius: 10px;
       object-fit: cover;
-      border: 1px solid var(--border-card, rgba(0, 0, 0, 0.06));
+      border: 1px solid var(--border-card, rgba(0, 0, 0, 0.08));
       background: var(--bg-body, #F5F5F7);
+      display: block;
     }
 
     .badge-pill {
@@ -280,19 +281,43 @@
     .badge-danger  { background: #FEE2E2; color: #B91C1C; }
 
     .action-btn {
-      padding: 7px 12px;
+      padding: 8px 13px;
       border-radius: 10px;
-      font-size: 12px;
+      font-size: 12.5px;
       font-weight: 600;
       border: 1px solid var(--border-card, rgba(0, 0, 0, 0.08));
       background: var(--bg-body, #F5F5F7);
+      color: var(--text-primary, #1D1D1F);
       cursor: pointer;
-      transition: background 0.25s ease, border-color 0.25s ease;
+      white-space: nowrap;
+      transition: all 0.2s ease;
     }
 
     .action-btn:hover:not(:disabled) {
       background: #FFFFFF;
-      border-color: rgba(0, 0, 0, 0.16);
+      border-color: rgba(0, 0, 0, 0.2);
+    }
+
+    .action-btn--primary {
+      background: #047857;
+      border-color: #047857;
+      color: #FFFFFF;
+    }
+
+    .action-btn--primary:hover:not(:disabled) {
+      background: #065F46;
+      border-color: #065F46;
+    }
+
+    .action-btn--blue {
+      background: #0066CC;
+      border-color: #0066CC;
+      color: #FFFFFF;
+    }
+
+    .action-btn--blue:hover:not(:disabled) {
+      background: #0052A3;
+      border-color: #0052A3;
     }
 
     .action-btn:disabled {
@@ -301,19 +326,19 @@
     }
 
     .input-sm {
-      padding: 9px 12px;
-      border: 1px solid var(--border-strong, rgba(0, 0, 0, 0.12));
+      padding: 8px 11px;
+      border: 1px solid var(--border-strong, rgba(0, 0, 0, 0.14));
       border-radius: 10px;
-      background: var(--bg-body, #F5F5F7);
+      background: #FFFFFF;
       font-family: inherit;
-      font-size: 14px;
+      font-size: 13.5px;
       color: var(--text-primary, #1D1D1F);
     }
 
     .input-sm:focus {
       outline: none;
-      background: #FFFFFF;
       border-color: #047857;
+      box-shadow: 0 0 0 3px rgba(4, 120, 87, 0.12);
     }
 
     .perm-notice {
@@ -361,10 +386,36 @@
       gap: 6px;
     }
 
-    .stock-inline input {
-      width: 66px;
+    .stock-inline input[type="number"] {
+      width: 72px;
       text-align: center;
-      padding: 6px 8px;
+      padding: 7px 8px;
+    }
+
+    .staff-toast {
+      position: fixed;
+      right: 24px;
+      bottom: 24px;
+      z-index: 9999;
+      background: #111827;
+      color: #FFFFFF;
+      padding: 13px 18px;
+      border-radius: 14px;
+      font-size: 13.5px;
+      font-weight: 600;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.22);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      opacity: 0;
+      transform: translateY(12px);
+      pointer-events: none;
+      transition: opacity 0.22s ease, transform 0.22s ease;
+    }
+
+    .staff-toast.is-show {
+      opacity: 1;
+      transform: translateY(0);
     }
 
     @media (max-width: 1024px) {
@@ -410,11 +461,11 @@
       <header class="admin-topbar">
         <div>
           <h1 id="page-title" style="font-size: 20px; margin: 0;">Tổng quan công việc nhân viên</h1>
-          <span style="font-size: 12px; color: var(--fg-mute, #64748B);">Showroom NTH PC · Phiên làm việc áp dụng theo phân quyền từ Quản trị viên</span>
+          <span style="font-size: 12px; color: var(--fg-mute, #64748B);">Showroom NTH PC · Cập nhật giá &amp; tồn kho tự động đồng bộ lên Trang chủ và Thanh tìm kiếm</span>
         </div>
         <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
           <span class="badge-pill badge-success" id="staff-name-badge">Nhân viên: Nhân viên bán hàng</span>
-          <span class="badge-pill badge-info" id="staff-perm-summary">3/4 quyền nghiệp vụ đang bật</span>
+          <span class="badge-pill badge-info" id="staff-perm-summary">4/4 quyền nghiệp vụ đang bật</span>
         </div>
       </header>
 
@@ -525,7 +576,7 @@
                   <option value="Màn hình & Gear">Màn hình &amp; Gear</option>
                 </select>
               </div>
-              <span class="badge-pill badge-danger">🔒 Thêm / Xóa sản phẩm chỉ dành cho Admin</span>
+              <a href="index.html" target="_blank" class="action-btn action-btn--blue" style="text-decoration:none;">Xem thay đổi trên Trang chủ ↗</a>
             </div>
 
             <div class="table-wrap">
@@ -535,9 +586,9 @@
                     <th>Ảnh</th>
                     <th>Tên sản phẩm</th>
                     <th>Danh mục</th>
-                    <th>Giá bán</th>
+                    <th>Giá bán (Đồng bộ Trang chủ &amp; Search)</th>
                     <th>Tồn kho hiện tại</th>
-                    <th>Thao tác kho</th>
+                    <th>Cập nhật tồn kho</th>
                   </tr>
                 </thead>
                 <tbody id="staff-inv-body"></tbody>
@@ -610,24 +661,53 @@
     </div>
   </div>
 
+  <div class="staff-toast" id="staff-toast" role="status" aria-live="polite"></div>
+
   <script>
+    const PERMS_KEY = 'nthpc_staff_perms';
+    const ORDERS_KEY = 'nthpc_orders';
+    const STAFF_INV_KEY = 'nthpc_staff_inventory';
+    const OVERRIDES_KEY = 'nthpc_product_overrides';
+    const PC_CATALOG_KEY = 'nthpc_pc_catalog';
+
     const DEFAULT_PERMS = {
       orders: true,
       stock: true,
       support: true,
-      editPrice: false
+      editPrice: true
     };
 
     function getStaffPerms() {
       try {
-        const saved = JSON.parse(localStorage.getItem('nthpc_staff_perms') || 'null');
+        const saved = JSON.parse(localStorage.getItem(PERMS_KEY) || 'null');
         return Object.assign({}, DEFAULT_PERMS, saved || {});
       } catch (e) {
         return Object.assign({}, DEFAULT_PERMS);
       }
     }
 
-    const ORDERS_KEY = 'nthpc_orders';
+    function enableEditPricePerm() {
+      const perms = getStaffPerms();
+      perms.editPrice = true;
+      localStorage.setItem(PERMS_KEY, JSON.stringify(perms));
+      renderOverview();
+      renderInventory();
+      renderPermissionMatrix();
+      showToast('✓ Đã bật quyền chỉnh sửa giá bán cho Nhân viên!');
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById('staff-toast');
+      if (!el) return;
+      el.textContent = msg;
+      el.classList.add('is-show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        el.classList.remove('is-show');
+      }, 3200);
+    }
+
     const DEFAULT_ORDERS = [
       { id: '#NTH202689', customer: 'Nguyễn Văn An', phone: '0912 345 678', items: 'PC Gaming NTH-01 (x1), Phím AKKO (x2)', total: 42860000, payment: 'VietQR', status: 'Chờ xác nhận' },
       { id: '#NTH202688', customer: 'Trần Minh Quân', phone: '0987 654 321', items: 'PC Gaming NTH-01 (x1)', total: 14990000, payment: 'COD', status: 'Đang giao' },
@@ -652,14 +732,236 @@
 
     let staffOrders = getSharedOrders();
 
-    let staffProducts = [
-      { name: 'PC Gaming NTH-01 (i5 12400F / RTX 3060)', category: 'PC Build sẵn', specs: 'i5-12400F · 16GB DDR4 · SSD 512GB · RTX 3060', price: 14990000, stock: 15, img: 'image/pcgaming.jpg' },
-      { name: 'PC Office NTH-02 (i3 12100 / 8GB / 256GB)', category: 'PC Build sẵn', specs: 'i3-12100 · 8GB DDR4 · SSD 256GB NVMe', price: 6490000, stock: 20, img: 'image/pcoffice.jpg' },
-      { name: 'VGA ASUS ROG Strix GeForce RTX 4070 Ti', category: 'Linh kiện PC', specs: '12GB GDDR6X · 3 Fan · PCIe 4.0', price: 24590000, stock: 8, img: 'image/vga.jpg' },
-      { name: 'RAM Kingston Fury 16GB DDR5 5200MHz', category: 'Linh kiện PC', specs: 'DDR5 · Bus 5200MHz · Tản nhiệt nhôm', price: 1590000, stock: 12, img: 'image/ram.jpg' },
-      { name: 'Ổ cứng SSD Samsung 980 PRO 1TB NVMe', category: 'Linh kiện PC', specs: 'PCIe 4.0 · Đọc 7000MB/s', price: 2590000, stock: 45, img: 'image/ssd.jpg' },
-      { name: 'Màn hình Gaming LG UltraGear 24" 144Hz', category: 'Màn hình & Gear', specs: '24 inch FHD · IPS · 1ms GtG', price: 3490000, stock: 18, img: 'image/lg144hz.jpg' }
+    // Toàn bộ sản phẩm đồng bộ 100% ID, ảnh và tên với Trang chủ (index.html)
+    const DEFAULT_STAFF_PRODUCTS = [
+      {
+        id: 'pc-gaming-nth01',
+        name: 'PC Gaming NTH-01 (i5 12400F / 16GB / RTX 3060)',
+        category: 'PC Build sẵn',
+        specs: 'i5-12400F · 16GB DDR4 · SSD 512GB · RTX 3060',
+        price: 14990000,
+        oldPrice: 16500000,
+        stock: 15,
+        img: 'https://images.pexels.com/photos/33693626/pexels-photo-33693626.jpeg?auto=compress&cs=tinysrgb&w=900',
+        fallback: 'image/pcgaming.jpg'
+      },
+      {
+        id: 'vga-rtx4070ti',
+        name: 'VGA ASUS ROG Strix GeForce RTX 4070 Ti',
+        category: 'Linh kiện PC',
+        specs: '12GB GDDR6X · 3 Fan · PCIe 4.0',
+        price: 24590000,
+        oldPrice: 26990000,
+        stock: 8,
+        img: 'image/images (1).jpg',
+        fallback: 'image/rtx4070ti.jpg'
+      },
+      {
+        id: 'pc-office-nth02',
+        name: 'PC Office NTH-02 (i3 12100 / 8GB / 256GB SSD)',
+        category: 'PC Build sẵn',
+        specs: 'i3-12100 · 8GB DDR4 · SSD 256GB NVMe',
+        price: 6490000,
+        oldPrice: 7200000,
+        stock: 20,
+        img: 'image/pcoffice.jpg',
+        fallback: 'image/pcoffice.jpg'
+      },
+      {
+        id: 'kb-akko-3098b',
+        name: 'Bàn phím cơ AKKO 3098B Multi-modes',
+        category: 'Màn hình & Gear',
+        specs: 'Layout 98 phím · Wireless 2.4G / BT / Type-C',
+        price: 1890000,
+        oldPrice: null,
+        stock: 50,
+        img: 'image/akko.jpg',
+        fallback: 'image/akko.jpg'
+      },
+      {
+        id: 'monitor-dell-u2723qe',
+        name: 'Màn hình Dell UltraSharp U2723QE 27" 4K',
+        category: 'Màn hình & Gear',
+        specs: '27 inch 4K UHD · IPS Black · USB-C 90W',
+        price: 12990000,
+        oldPrice: null,
+        stock: 12,
+        img: 'image/dell.jpg',
+        fallback: 'image/dell.jpg'
+      },
+      {
+        id: 'aio-corsair',
+        name: 'Tản nhiệt nước AIO Corsair',
+        category: 'Linh kiện PC',
+        specs: 'Rad 240mm · Quạt ARGB · Hỗ trợ LGA 1700 / AM5',
+        price: 3290000,
+        oldPrice: 3690000,
+        stock: 12,
+        img: 'image/cooler.jpg',
+        fallback: 'image/cooler.jpg'
+      },
+      {
+        id: 'ram-kingston-fury-16gb',
+        name: 'RAM Kingston Fury 16GB DDR5',
+        category: 'Linh kiện PC',
+        specs: '16GB DDR5 · Bus 5200MHz · Tản nhiệt nhôm',
+        price: 1590000,
+        oldPrice: 1850000,
+        stock: 8,
+        img: 'image/ram.jpg',
+        fallback: 'image/ram.jpg'
+      },
+      {
+        id: 'mouse-razer-dav3',
+        name: 'Chuột Razer DeathAdder V3 Pro',
+        category: 'Màn hình & Gear',
+        specs: 'Siêu nhẹ 63g · Cảm biến Focus Pro 30K',
+        price: 3490000,
+        oldPrice: null,
+        stock: 24,
+        img: 'image/gprox.jpg',
+        fallback: 'image/gprox.jpg'
+      },
+      {
+        id: 'headset-71-surround',
+        name: 'Tai nghe HyperX Cloud II',
+        category: 'Màn hình & Gear',
+        specs: 'Âm thanh vòm 7.1 · Đệm tai Memory Foam',
+        price: 1990000,
+        oldPrice: null,
+        stock: 36,
+        img: 'image/tainghe.jpg',
+        fallback: 'image/tainghe.jpg'
+      },
+      {
+        id: 'pc-creator-nth03',
+        name: 'PC Creator NTH-03 (i7 13700K / 32GB / RTX 4070)',
+        category: 'PC Build sẵn',
+        specs: 'i7-13700K · 32GB DDR5 · 1TB NVMe · RTX 4070',
+        price: 32990000,
+        oldPrice: null,
+        stock: 5,
+        img: 'https://images.pexels.com/photos/33644852/pexels-photo-33644852.jpeg?auto=compress&cs=tinysrgb&w=900',
+        fallback: 'image/corei9.jpg'
+      },
+      {
+        id: 'pc-gaming-corei9',
+        name: 'PC Workstation NTH-06 (i9 14900K / 64GB / RTX 4090)',
+        category: 'PC Build sẵn',
+        specs: 'i9-14900K · 64GB DDR5 · RTX 4090 24GB',
+        price: 54990000,
+        oldPrice: 59990000,
+        stock: 3,
+        img: 'https://images.unsplash.com/photo-1587202372583-49330a15584d?auto=format&fit=crop&w=900&q=80',
+        fallback: 'image/corei9.jpg'
+      },
+      {
+        id: 'kb-aula-f87',
+        name: 'Bàn phím cơ không dây Aula F87',
+        category: 'Màn hình & Gear',
+        specs: 'Gasket Mount · 3 Modes · Hotswap 5 pin',
+        price: 990000,
+        oldPrice: 1200000,
+        stock: 45,
+        img: 'https://images.unsplash.com/photo-1538481199705-c710c4e965fc?auto=format&fit=crop&w=900&q=80',
+        fallback: 'image/aulaf87.jpg'
+      },
+      {
+        id: 'mouse-logitech-gprox',
+        name: 'Chuột Gaming Logitech G Pro X Superlight',
+        category: 'Màn hình & Gear',
+        specs: 'HERO 25K · < 63g · LIGHTSPEED Wireless',
+        price: 3190000,
+        oldPrice: 3500000,
+        stock: 24,
+        img: 'https://images.unsplash.com/photo-1615663245857-ac93bb7c39e7?auto=format&fit=crop&w=900&q=80',
+        fallback: 'image/gprox.jpg'
+      },
+      {
+        id: 'monitor-lg-144hz',
+        name: 'Màn hình Gaming LG UltraGear 24" 144Hz',
+        category: 'Màn hình & Gear',
+        specs: '24 inch FHD · IPS · 144Hz · 1ms',
+        price: 3490000,
+        oldPrice: null,
+        stock: 18,
+        img: 'https://images.unsplash.com/photo-1614179924047-e1ab49a0a0cf?auto=format&fit=crop&w=900&q=80',
+        fallback: 'image/lg144hz.jpg'
+      }
     ];
+
+    function loadStaffProducts() {
+      let list = DEFAULT_STAFF_PRODUCTS.map(item => Object.assign({}, item));
+      try {
+        const savedInv = JSON.parse(localStorage.getItem(STAFF_INV_KEY) || 'null');
+        if (Array.isArray(savedInv) && savedInv.length > 0) {
+          list = list.map(base => {
+            const match = savedInv.find(s => (s.id && s.id === base.id) || s.name === base.name);
+            if (!match) return base;
+            return Object.assign({}, base, {
+              price: typeof match.price === 'number' && match.price > 0 ? match.price : base.price,
+              stock: typeof match.stock === 'number' && match.stock >= 0 ? match.stock : base.stock
+            });
+          });
+        }
+
+        const homeImages = JSON.parse(localStorage.getItem('nthpc_home_images') || 'null');
+        if (homeImages && typeof homeImages === 'object') {
+          list.forEach(item => {
+            if (homeImages[item.id]) {
+              item.img = homeImages[item.id];
+            }
+          });
+        }
+      } catch (e) {}
+      return list;
+    }
+
+    function syncProductsToStore(list) {
+      localStorage.setItem(STAFF_INV_KEY, JSON.stringify(list));
+
+      let overrides = {};
+      try {
+        overrides = JSON.parse(localStorage.getItem(OVERRIDES_KEY) || '{}') || {};
+      } catch (e) {
+        overrides = {};
+      }
+
+      list.forEach(p => {
+        overrides[p.id] = {
+          id: p.id,
+          name: p.name,
+          category: p.category,
+          price: Number(p.price),
+          oldPrice: p.oldPrice || null,
+          stock: Number(p.stock),
+          img: p.img,
+          fallback: p.fallback || 'image/pcgaming.jpg'
+        };
+      });
+      localStorage.setItem(OVERRIDES_KEY, JSON.stringify(overrides));
+
+      try {
+        const pcCatalog = JSON.parse(localStorage.getItem(PC_CATALOG_KEY) || 'null');
+        if (Array.isArray(pcCatalog) && pcCatalog.length > 0) {
+          let changed = false;
+          pcCatalog.forEach(pc => {
+            const updated = list.find(item => item.id === pc.id);
+            if (updated) {
+              pc.price = Number(updated.price);
+              pc.stock = Number(updated.stock);
+              changed = true;
+            }
+          });
+          if (changed) {
+            localStorage.setItem(PC_CATALOG_KEY, JSON.stringify(pcCatalog));
+          }
+        }
+      } catch (e) {}
+    }
+
+    let staffProducts = loadStaffProducts();
+    syncProductsToStore(staffProducts);
 
     let staffTickets = [
       { id: '#BH-104', customer: 'Nguyễn Văn An · 0912 345 678', type: 'Bảo hành tận nơi', detail: 'Kiểm tra keo tản nhiệt & vệ sinh bộ PC Gaming NTH-01', status: 'Mới tiếp nhận' },
@@ -680,7 +982,7 @@
       const titles = {
         overview: 'Tổng quan công việc nhân viên',
         orders: 'Xử lý Đơn hàng khách đặt',
-        inventory: 'Kiểm tra & Cập nhật Tồn kho',
+        inventory: 'Kiểm tra & Cập nhật Giá / Tồn kho',
         support: 'Hỗ trợ Bảo hành & CSKH',
         permissions: 'Quyền hạn tài khoản Nhân viên'
       };
@@ -724,7 +1026,7 @@
         { label: 'Xử lý & cập nhật trạng thái đơn hàng', allowed: perms.orders },
         { label: 'Kiểm tra & cập nhật số lượng tồn kho', allowed: perms.stock },
         { label: 'Tiếp nhận bảo hành & hỗ trợ khách hàng', allowed: perms.support },
-        { label: 'Chỉnh sửa giá bán sản phẩm', allowed: perms.editPrice },
+        { label: 'Chỉnh sửa giá bán sản phẩm (đồng bộ Trang chủ & Search)', allowed: perms.editPrice },
         { label: 'Xem doanh thu, xóa SP & khóa tài khoản', allowed: false }
       ];
       overviewPerms.innerHTML = items.map((it) => `
@@ -780,22 +1082,18 @@
       saveSharedOrders(staffOrders);
       renderOverview();
       renderOrders();
+      showToast(`✓ Đã cập nhật đơn ${staffOrders[idx].id} sang "${val}"`);
     }
-
-    window.addEventListener('storage', (e) => {
-      if (e.key === ORDERS_KEY) {
-        staffOrders = getSharedOrders();
-        renderOverview();
-        renderOrders();
-      }
-    });
 
     function renderInventory() {
       const perms = getStaffPerms();
       const banner = document.getElementById('stock-perm-banner');
       if (perms.stock) {
         banner.className = 'perm-notice';
-        banner.innerHTML = `<span>✓ <strong>Quyền kho hàng:</strong> Bạn được phép cập nhật số lượng tồn kho.${perms.editPrice ? ' (Được phép sửa giá bán)' : ' (Giá bán & xóa sản phẩm bị khóa — chỉ Admin)'}</span>`;
+        banner.innerHTML = perms.editPrice
+          ? '<span>✓ <strong>Quyền kho &amp; giá bán:</strong> Mọi thay đổi về <strong>Giá bán</strong> và <strong>Số lượng tồn kho</strong> sẽ tự động cập nhật trực tiếp lên Trang chủ &amp; Thanh tìm kiếm.</span>'
+          : `<span>✓ <strong>Quyền kho hàng:</strong> Bạn được phép cập nhật số lượng tồn kho. (Chỉnh sửa giá đang tạm khóa)</span>
+             <button type="button" class="action-btn action-btn--primary" onclick="enableEditPricePerm()">Mở khóa sửa giá</button>`;
       } else {
         banner.className = 'perm-notice is-locked';
         banner.innerHTML = '<span>🔒 <strong>Quyền bị khóa:</strong> Quản trị viên đã tắt quyền sửa tồn kho. Bạn chỉ có thể tra cứu số lượng hàng.</span>';
@@ -810,22 +1108,33 @@
         const matchKey = !keyword || p.name.toLowerCase().includes(keyword) || p.specs.toLowerCase().includes(keyword);
         if (!matchCat || !matchKey) return '';
 
-        const stockBadge = p.stock < 10 ? 'badge-danger' : 'badge-success';
+        const stockBadge = p.stock === 0 ? 'badge-danger' : (p.stock < 10 ? 'badge-warning' : 'badge-success');
+        const stockText = p.stock === 0 ? 'Hết hàng (0)' : `${p.stock} sản phẩm`;
+
         const priceCell = perms.editPrice
-          ? `<div class="stock-inline"><input type="number" class="input-sm" id="price-in-${idx}" value="${p.price}" style="width:110px;" /><button type="button" class="action-btn" onclick="savePrice(${idx})">Lưu giá</button></div>`
-          : `<strong>${formatVND(p.price)}</strong> <span style="font-size:11px;color:#86868B;">(Khóa)</span>`;
+          ? `<div class="stock-inline">
+               <input type="number" min="1000" step="10000" class="input-sm" id="price-in-${idx}" value="${p.price}" style="width:125px;" onkeydown="if(event.key==='Enter') savePrice(${idx})" />
+               <button type="button" class="action-btn action-btn--blue" onclick="savePrice(${idx})">Lưu giá</button>
+             </div>
+             <div style="font-size:11.5px;color:#6E6E73;margin-top:4px;">Hiển thị: <strong>${formatVND(p.price)}</strong></div>`
+          : `<strong>${formatVND(p.price)}</strong>`;
 
         return `
           <tr>
-            <td><img src="${p.img}" alt="${p.name}" class="prod-thumb" onerror="this.src='image/pcgaming.jpg'" /></td>
-            <td><strong>${p.name}</strong><div style="font-size:12px;color:#6E6E73;">${p.specs}</div></td>
+            <td>
+              <img src="${p.img}" alt="${p.name}" class="prod-thumb" onerror="this.onerror=null;this.src='${p.fallback || 'image/pcgaming.jpg'}';" />
+            </td>
+            <td>
+              <strong>${p.name}</strong>
+              <div style="font-size:12px;color:#6E6E73;">${p.specs}</div>
+            </td>
             <td><span class="badge-pill badge-info">${p.category}</span></td>
             <td>${priceCell}</td>
-            <td><span class="badge-pill ${stockBadge}">${p.stock} sản phẩm</span></td>
+            <td><span class="badge-pill ${stockBadge}">${stockText}</span></td>
             <td>
               <div class="stock-inline">
-                <input type="number" min="0" class="input-sm" id="stock-in-${idx}" value="${p.stock}" ${perms.stock ? '' : 'disabled'} />
-                <button type="button" class="action-btn" ${perms.stock ? '' : 'disabled'} onclick="saveStock(${idx})">Cập nhật</button>
+                <input type="number" min="0" class="input-sm" id="stock-in-${idx}" value="${p.stock}" ${perms.stock ? '' : 'disabled'} onkeydown="if(event.key==='Enter') saveStock(${idx})" />
+                <button type="button" class="action-btn action-btn--primary" ${perms.stock ? '' : 'disabled'} onclick="saveStock(${idx})">Cập nhật</button>
               </div>
             </td>
           </tr>
@@ -834,22 +1143,40 @@
     }
 
     function saveStock(idx) {
-      if (!getStaffPerms().stock) return;
-      const val = parseInt(document.getElementById(`stock-in-${idx}`).value, 10);
-      if (!isNaN(val) && val >= 0) {
-        staffProducts[idx].stock = val;
-        renderOverview();
-        renderInventory();
+      if (!getStaffPerms().stock) {
+        showToast('🔒 Bạn chưa được cấp quyền cập nhật tồn kho!');
+        return;
       }
+      const inputEl = document.getElementById(`stock-in-${idx}`);
+      if (!inputEl) return;
+      const val = parseInt(inputEl.value, 10);
+      if (isNaN(val) || val < 0) {
+        showToast('⚠️ Số lượng tồn kho phải là số nguyên từ 0 trở lên!');
+        return;
+      }
+      staffProducts[idx].stock = val;
+      syncProductsToStore(staffProducts);
+      renderOverview();
+      renderInventory();
+      showToast(`✓ Đã cập nhật tồn kho "${staffProducts[idx].name}" thành ${val} sản phẩm!`);
     }
 
     function savePrice(idx) {
-      if (!getStaffPerms().editPrice) return;
-      const val = parseInt(document.getElementById(`price-in-${idx}`).value, 10);
-      if (!isNaN(val) && val > 0) {
-        staffProducts[idx].price = val;
-        renderInventory();
+      if (!getStaffPerms().editPrice) {
+        showToast('🔒 Quyền chỉnh sửa giá đang bị khóa!');
+        return;
       }
+      const inputEl = document.getElementById(`price-in-${idx}`);
+      if (!inputEl) return;
+      const val = parseInt(inputEl.value, 10);
+      if (isNaN(val) || val <= 0) {
+        showToast('⚠️ Giá bán phải lớn hơn 0đ!');
+        return;
+      }
+      staffProducts[idx].price = val;
+      syncProductsToStore(staffProducts);
+      renderInventory();
+      showToast(`✓ Đã cập nhật giá "${staffProducts[idx].name}" thành ${formatVND(val)}!`);
     }
 
     function renderTickets() {
@@ -891,15 +1218,16 @@
       staffTickets[idx].status = val;
       renderOverview();
       renderTickets();
+      showToast(`✓ Đã chuyển phiếu ${staffTickets[idx].id} sang "${val}"`);
     }
 
     function renderPermissionMatrix() {
       const perms = getStaffPerms();
       const rows = [
         { name: 'Xem & cập nhật trạng thái đơn hàng', admin: true, staff: perms.orders, note: 'Admin cấu hình bật/tắt được' },
-        { name: 'Kiểm tra & cập nhật số lượng tồn kho', admin: true, staff: perms.stock, note: 'Admin cấu hình bật/tắt được' },
+        { name: 'Kiểm tra & cập nhật số lượng tồn kho', admin: true, staff: perms.stock, note: 'Tự động đồng bộ lên Trang chủ & Search' },
         { name: 'Tiếp nhận & xử lý phiếu bảo hành / CSKH', admin: true, staff: perms.support, note: 'Admin cấu hình bật/tắt được' },
-        { name: 'Chỉnh sửa giá bán sản phẩm', admin: true, staff: perms.editPrice, note: 'Mặc định khóa, Admin có thể mở khi cần' },
+        { name: 'Chỉnh sửa giá bán sản phẩm', admin: true, staff: perms.editPrice, note: 'Tự động cập nhật giá trên Trang chủ & Search' },
         { name: 'Thêm mới / Xóa sản phẩm & Danh mục', admin: true, staff: false, note: 'Giới hạn vĩnh viễn cho Quản trị viên' },
         { name: 'Xem báo cáo doanh thu 6 tháng & Lợi nhuận', admin: true, staff: false, note: 'Thông tin tài chính nội bộ chỉ Admin xem' },
         { name: 'Khóa / Mở khóa khách hàng & Phân quyền', admin: true, staff: false, note: 'Chỉ Quản trị viên toàn quyền' }
@@ -922,12 +1250,22 @@
     document.getElementById('ticket-filter').addEventListener('change', renderTickets);
 
     window.addEventListener('storage', (e) => {
-      if (e.key === 'nthpc_staff_perms') {
+      if (e.key === ORDERS_KEY) {
+        staffOrders = getSharedOrders();
+        renderOverview();
+        renderOrders();
+      }
+      if (e.key === PERMS_KEY) {
         renderOverview();
         renderOrders();
         renderInventory();
         renderTickets();
         renderPermissionMatrix();
+      }
+      if (e.key === STAFF_INV_KEY || e.key === 'nthpc_home_images') {
+        staffProducts = loadStaffProducts();
+        renderOverview();
+        renderInventory();
       }
     });
 
