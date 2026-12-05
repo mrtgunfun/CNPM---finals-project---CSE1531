@@ -3,227 +3,577 @@
 
 <head>
   <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Chi tiết sản phẩm - NTH PC</title>
-  <meta name="description" content="Chi tiết thông số kỹ thuật và giá bán sản phẩm chính hãng tại NTH PC." />
-  <meta name="theme-color" content="#4F46E5" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>PC Build Sẵn - NTH PC</title>
+  <meta name="description" content="Danh sách 18 cấu hình PC Build sẵn tối ưu cho Gaming, Đồ họa - Render và Văn phòng tại NTH PC." />
+  <meta name="theme-color" content="#F5F5F7" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet"
     href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Roboto+Mono:wght@400;500&display=swap" />
   <link rel="stylesheet" href="assets/css/styles.css" />
+  <style>
+    .icon-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .header-auth {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin-right: 2px;
+    }
+
+    .auth-link {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      height: 38px;
+      padding: 0 14px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      text-decoration: none;
+      white-space: nowrap;
+      transition: all 0.2s ease;
+    }
+
+    .auth-link--login {
+      background: var(--surface, #FFFFFF);
+      color: var(--text-primary, #1D1D1F);
+      border: 1px solid var(--border-strong, rgba(0, 0, 0, 0.12));
+    }
+
+    .auth-link--login:hover {
+      background: var(--bg-body, #F5F5F7);
+      border-color: rgba(0, 0, 0, 0.22);
+    }
+
+    .auth-link--register {
+      background: var(--accent, #0066CC);
+      color: #FFFFFF;
+      border: 1px solid transparent;
+    }
+
+    .auth-link--register:hover {
+      background: #0052A3;
+      box-shadow: 0 4px 12px rgba(0, 102, 204, 0.22);
+    }
+
+    @media (max-width: 960px) {
+      .header-auth {
+        display: none;
+      }
+    }
+
+    /* Header trang danh mục */
+    .catalog-hero {
+      padding: clamp(22px, 3vw, 36px) 0 clamp(16px, 2vw, 24px);
+    }
+
+    .breadcrumb {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      color: var(--text-secondary, #6E6E73);
+      margin-bottom: 10px;
+    }
+
+    .breadcrumb a {
+      color: var(--text-secondary, #6E6E73);
+      text-decoration: none;
+    }
+
+    .breadcrumb a:hover {
+      color: var(--accent, #0066CC);
+    }
+
+    .catalog-hero h1 {
+      font-size: clamp(24px, 2.6vw, 34px);
+      margin: 0 0 8px;
+      letter-spacing: -0.02em;
+    }
+
+    .catalog-hero p {
+      margin: 0;
+      max-width: 680px;
+      font-size: 14.5px;
+      line-height: 1.55;
+      color: var(--text-secondary, #6E6E73);
+    }
+
+    /* Layout 2 cột: Bộ lọc trái + Lưới sản phẩm phải */
+    .catalog-grid {
+      display: grid;
+      grid-template-columns: minmax(240px, 275px) minmax(0, 1fr);
+      gap: clamp(16px, 2vw, 26px);
+      align-items: start;
+      padding-bottom: clamp(36px, 5vw, 64px);
+    }
+
+    .filter-card {
+      background: var(--surface, #FFFFFF);
+      border: 1px solid var(--border-card, rgba(0, 0, 0, 0.06));
+      border-radius: 20px;
+      padding: 20px;
+      box-shadow: var(--shadow-card, 0 4px 20px rgba(0, 0, 0, 0.03));
+      position: sticky;
+      top: 18px;
+    }
+
+    .filter-group {
+      padding-bottom: 16px;
+      margin-bottom: 16px;
+      border-bottom: 1px solid var(--border-card, rgba(0, 0, 0, 0.06));
+    }
+
+    .filter-group:last-of-type {
+      border-bottom: none;
+      margin-bottom: 14px;
+      padding-bottom: 0;
+    }
+
+    .filter-title {
+      font-size: 11.5px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: var(--text-primary, #1D1D1F);
+      margin: 0 0 10px;
+    }
+
+    .filter-option {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 5px 0;
+      font-size: 13.5px;
+      color: var(--text-secondary, #6E6E73);
+      cursor: pointer;
+      user-select: none;
+      transition: color 0.2s ease;
+    }
+
+    .filter-option:hover {
+      color: var(--text-primary, #1D1D1F);
+    }
+
+    .filter-option-left {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+    }
+
+    .filter-option input[type="checkbox"] {
+      width: 15px;
+      height: 15px;
+      accent-color: var(--accent, #0066CC);
+      cursor: pointer;
+    }
+
+    .filter-count {
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--bg-body, #F5F5F7);
+      color: var(--text-secondary, #6E6E73);
+    }
+
+    .filter-actions {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .btn-reset-filter {
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border-strong, rgba(0, 0, 0, 0.12));
+      background: var(--bg-body, #F5F5F7);
+      color: var(--text-primary, #1D1D1F);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s ease;
+    }
+
+    .btn-reset-filter:hover {
+      background: #EAEAEF;
+    }
+
+    /* Thanh trạng thái & sắp xếp phía trên lưới */
+    .catalog-toolbar {
+      background: var(--surface, #FFFFFF);
+      border: 1px solid var(--border-card, rgba(0, 0, 0, 0.06));
+      border-radius: 16px;
+      padding: 12px 18px;
+      margin-bottom: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      box-shadow: var(--shadow-card, 0 4px 20px rgba(0, 0, 0, 0.03));
+    }
+
+    .catalog-summary {
+      font-size: 13.5px;
+      color: var(--text-secondary, #6E6E73);
+    }
+
+    .catalog-summary strong {
+      color: var(--text-primary, #1D1D1F);
+    }
+
+    .sort-box {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      color: var(--text-secondary, #6E6E73);
+    }
+
+    .sort-select {
+      padding: 8px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border-strong, rgba(0, 0, 0, 0.12));
+      background: var(--bg-body, #F5F5F7);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-primary, #1D1D1F);
+      cursor: pointer;
+    }
+
+    .sort-select:focus {
+      outline: none;
+      border-color: var(--accent, #0066CC);
+      background: #FFFFFF;
+    }
+
+    /* Lưới 3 cột chuẩn cho 6 sản phẩm / trang */
+    .pc-products-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: clamp(14px, 1.6vw, 22px);
+    }
+
+    /* Thanh phân trang động (hiện đúng số trang thực tế) */
+    .pagination-bar {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 28px;
+    }
+
+    .page-btn {
+      min-width: 40px;
+      height: 40px;
+      padding: 0 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border-strong, rgba(0, 0, 0, 0.1));
+      background: var(--surface, #FFFFFF);
+      color: var(--text-primary, #1D1D1F);
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .page-btn:hover:not(:disabled):not(.is-active) {
+      background: var(--bg-body, #F5F5F7);
+      border-color: rgba(0, 0, 0, 0.22);
+      transform: translateY(-1px);
+    }
+
+    .page-btn.is-active {
+      background: var(--accent, #0066CC);
+      color: #FFFFFF;
+      border-color: var(--accent, #0066CC);
+      box-shadow: 0 6px 16px rgba(0, 102, 204, 0.24);
+      cursor: default;
+    }
+
+    .page-btn:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    .page-info-tag {
+      margin-left: 8px;
+      font-size: 13px;
+      color: var(--text-secondary, #6E6E73);
+    }
+
+    @media (max-width: 1024px) {
+      .catalog-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .filter-card {
+        position: static;
+      }
+
+      .pc-products-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 600px) {
+      .pc-products-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
 </head>
 
 <body>
   <a class="skip-link" href="#main">Chuyển đến nội dung chính</a>
 
+  <!-- Top utility strip -->
   <div class="utility">
     <div class="container">
-      <span class="promo"><span class="tag">ƯU ĐÃI</span>Miễn phí ship trong nội thành Hà Nội!</span>
-      <span class="links"><a href="contact.html">Tra cứu đơn hàng</a><a href="contact.html">Hỗ trợ</a><a href="#">VN · VND</a></span>
+      <span class="promo">
+        <span class="tag">ƯU ĐÃI</span>
+        Miễn phí ship trong nội thành Hà Nội!
+      </span>
+      <span class="links">
+        <a href="customer-orders.html">Tra cứu đơn hàng</a>
+        <a href="contact.html#bao-hanh">Hỗ trợ</a>
+        <a href="#">VN · VND</a>
+      </span>
     </div>
   </div>
 
+  <!-- Header -->
   <header class="site-header">
     <div class="container">
-      <a href="index.html" class="brand"><span class="brand-mark">N</span> NTHPC</a>
-      <form class="search" role="search" onsubmit="event.preventDefault();">
-        <input type="text" placeholder="Tìm kiếm PC, linh kiện, gear..." />
-        <button type="submit" aria-label="Tìm kiếm"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"
-            stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+      <a href="index.html" class="brand">
+        <span class="brand-mark">N</span>
+        NTH PC
+      </a>
+
+      <form class="search" id="pc-search-form" role="search">
+        <input type="text" id="pc-search-input" placeholder="Tìm kiếm PC, CPU, VGA..." aria-label="Tìm kiếm cấu hình PC" autocomplete="off" />
+        <button type="submit" aria-label="Tìm kiếm">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
             <circle cx="11" cy="11" r="7" />
             <path d="M21 21l-4.3-4.3" />
-          </svg></button>
+          </svg>
+        </button>
       </form>
+
       <div class="icon-row">
-        <a href="cart.html" class="icon-btn icon-btn--cart" aria-label="Giỏ hàng"><svg width="20" height="20"
-            viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
-            stroke-linejoin="round">
+        <div class="header-auth" id="header-auth-box">
+          <a href="customer-login.html" class="auth-link auth-link--login">Đăng nhập</a>
+          <a href="customer-register.html" class="auth-link auth-link--register">Đăng ký</a>
+        </div>
+
+        <a href="cart.html" class="icon-btn icon-btn--cart" aria-label="Giỏ hàng">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <path d="M6 2l-2 5v13a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7l-2-5z" />
             <path d="M4 7h16" />
             <path d="M16 11a4 4 0 0 1-8 0" />
-          </svg><span class="count">2</span></a>
-        <button class="nav-toggle" aria-label="Mở menu">≡</button>
+          </svg>
+          <span class="count" id="header-cart-count">0</span>
+        </a>
+        <button class="nav-toggle" aria-label="Mở menu" aria-expanded="false">≡</button>
       </div>
     </div>
   </header>
 
+  <!-- Category nav -->
   <nav class="nav-bar" aria-label="Primary">
     <div class="container">
-      <a href="linh-kien.html" class="all-cats"><svg width="16" height="16" viewBox="0 0 24 24" fill="none"
-          stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
+      <button type="button" class="all-cats" id="all-cats-toggle" aria-expanded="false" aria-controls="cats-mega">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
           <line x1="3" y1="6" x2="21" y2="6" />
           <line x1="3" y1="12" x2="21" y2="12" />
           <line x1="3" y1="18" x2="21" y2="18" />
-        </svg>Danh mục linh kiện</a>
+        </svg>
+        <span>Danh mục sản phẩm</span>
+        <svg class="cats-chevron" width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true">
+          <path d="M2.5 4.5L6 8l3.5-3.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+      </button>
       <div class="main-nav">
         <a href="index.html">Trang chủ</a>
-        <a href="pc-build.html">PC build sẵn ▾</a>
+        <a href="pc-build.html" aria-current="page">PC build sẵn ▾</a>
         <a href="linh-kien.html">Linh kiện PC</a>
-        <a href="gear.html">Màn hình & Gear</a>
+        <a href="gear.html">Màn hình &amp; Gear</a>
         <a href="contact.html">Liên hệ</a>
       </div>
-      <span class="nav-cta">GIẢM ĐẾN <strong>20%</strong> MÙA TỰU TRƯỜNG</span>
+      <span class="nav-cta">GIẢM ĐẾN <strong>60%</strong> TOÀN BỘ SẢN PHẨM</span>
     </div>
   </nav>
 
+  <!-- Mobile drawer -->
   <div class="drawer" id="drawer" aria-hidden="true">
-    <div class="drawer-head"><a href="index.html" class="brand"><span class="brand-mark">N</span> NTH PC</a><button
-        class="drawer-close">Đóng ✕</button></div>
-    <a href="index.html">Trang chủ</a><a href="pc-build.html">PC build sẵn</a><a href="linh-kien.html">Linh kiện PC</a><a
-      href="gear.html">Màn hình & Gear</a><a href="contact.html">Liên hệ</a>
+    <div class="drawer-head">
+      <a href="index.html" class="brand"><span class="brand-mark">N</span> NTH PC</a>
+      <button class="drawer-close" aria-label="Close menu">Đóng ✕</button>
+    </div>
+    <a href="index.html">Trang chủ</a>
+    <a href="pc-build.html">PC build sẵn</a>
+    <a href="linh-kien.html">Linh kiện PC</a>
+    <a href="gear.html">Màn hình &amp; gear</a>
+    <a href="contact.html">Liên hệ</a>
+    <div id="drawer-auth-box" style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:var(--s4);">
+      <a href="customer-login.html" class="btn" style="justify-content:center; border:1px solid rgba(0,0,0,0.12);">Đăng nhập</a>
+      <a href="customer-register.html" class="btn btn--indigo" style="justify-content:center;">Đăng ký</a>
+    </div>
+    <a href="cart.html" class="btn btn--indigo" style="margin-top:var(--s3); justify-content:center">Xem giỏ hàng →</a>
   </div>
 
   <main id="main">
-    <div class="container">
-      <div class="crumbs" id="pdp-crumbs" style="padding-top: var(--s5)">
-        <a href="index.html">Trang chủ</a> <span class="sep">›</span>
-        <a href="linh-kien.html">Linh kiện PC</a> <span class="sep">›</span>
-        <span>Chi tiết sản phẩm</span>
+    <section class="catalog-hero">
+      <div class="container">
+        <nav class="breadcrumb" aria-label="Breadcrumb">
+          <a href="index.html">Trang chủ</a>
+          <span>/</span>
+          <span>PC Build sẵn</span>
+        </nav>
+        <h1>PC Build Sẵn</h1>
+        <p>18 cấu hình PC được tối ưu hóa phần cứng cho nhu cầu Chơi Game, Đồ Họa - Render và Văn Phòng. Sử dụng bộ lọc bên trái để chọn cấu hình phù hợp với ngân sách của bạn.</p>
       </div>
+    </section>
 
-      <section class="product-detail">
-        <!-- ẢNH SẢN PHẨM -->
-        <div class="gallery">
-          <div class="gallery-thumbs" id="pdp-thumbs" style="display: flex; flex-direction: column; gap: 12px; justify-content: flex-start;"></div>
-          <figure class="gallery-main">
-            <img id="main-img" src="image/vga.jpg" alt="Sản phẩm NTH PC" />
-          </figure>
-        </div>
-
-        <!-- THÔNG TIN & GIÁ BÁN -->
-        <div class="pdp-info">
-          <span class="pdp-cat" id="pdp-category">⚡ Linh kiện PC</span>
-          <h1 id="pdp-title">Đang tải thông tin sản phẩm...</h1>
-          <div class="rating-row">
-            <span style="color: var(--amber); font-size: 16px">★★★★★</span>
-            <span id="pdp-rating">4.9 / 5 · 64 đánh giá</span>
-            <span style="color: var(--rule-strong)">|</span>
-            <span id="pdp-stock" style="color: var(--emerald); display:inline-flex; align-items:center; gap:6px">
-              <span style="width:6px;height:6px;background:var(--emerald);border-radius:999px;display:inline-block"></span>
-              Sẵn hàng
-            </span>
-          </div>
-          <p class="desc" id="pdp-desc"></p>
-
-          <div class="price-row" id="pdp-price-row">
-            <span class="now" id="product-price" data-base-price="0">0đ</span>
-          </div>
-
-          <div id="pdp-options-container"></div>
-
-          <div class="pdp-cta">
-            <div class="qty">
-              <button type="button" data-act="-" aria-label="Giảm">−</button>
-              <input type="text" value="1" inputmode="numeric" aria-label="Số lượng" />
-              <button type="button" data-act="+" aria-label="Tăng">+</button>
+    <section>
+      <div class="container">
+        <div class="catalog-grid">
+          <!-- BỘ LỌC BÊN TRÁI -->
+          <aside class="filter-card" aria-label="Bộ lọc cấu hình PC">
+            <div class="filter-group">
+              <h2 class="filter-title">Nhu cầu sử dụng</h2>
+              <label class="filter-option">
+                <span class="filter-option-left"><input type="checkbox" name="usage" value="gaming" /> PC Gaming</span>
+                <span class="filter-count" data-count="usage:gaming">0</span>
+              </label>
+              <label class="filter-option">
+                <span class="filter-option-left"><input type="checkbox" name="usage" value="office" /> PC Văn phòng</span>
+                <span class="filter-count" data-count="usage:office">0</span>
+              </label>
+              <label class="filter-option">
+                <span class="filter-option-left"><input type="checkbox" name="usage" value="creator" /> PC Đồ họa - Render</span>
+                <span class="filter-count" data-count="usage:creator">0</span>
+              </label>
             </div>
-            <a href="cart.html" class="btn btn--indigo" style="flex:1; min-width:160px">Thêm vào giỏ →</a>
-            <a href="checkout.html" class="btn btn--ink">Mua ngay</a>
-            <button class="icon-btn" aria-label="Yêu thích" style="background: var(--bg)">♡</button>
-          </div>
 
-          <div class="pdp-features">
-            <div class="pf"><span class="ic">⚡</span><span>Giao hàng hỏa tốc nội thành</span></div>
-            <div class="pf"><span class="ic">↺</span><span>Lỗi 1 đổi 1 trong 30 ngày</span></div>
-            <div class="pf"><span class="ic">★</span><span>Bảo hành chính hãng 36 tháng</span></div>
-            <div class="pf"><span class="ic">✓</span><span>Linh kiện mới 100% nguyên seal</span></div>
-          </div>
-        </div>
-      </section>
+            <div class="filter-group">
+              <h2 class="filter-title">Mức giá</h2>
+              <label class="filter-option">
+                <span class="filter-option-left"><input type="checkbox" name="price" value="under10" /> Dưới 10 Triệu</span>
+                <span class="filter-count" data-count="price:under10">0</span>
+              </label>
+              <label class="filter-option">
+                <span class="filter-option-left"><input type="checkbox" name="price" value="10to20" /> 10 - 20 Triệu</span>
+                <span class="filter-count" data-count="price:10to20">0</span>
+              </label>
+              <label class="filter-option">
+                <span class="filter-option-left"><input type="checkbox" name="price" value="20to30" /> 20 - 30 Triệu</span>
+                <span class="filter-count" data-count="price:20to30">0</span>
+              </label>
+              <label class="filter-option">
+                <span class="filter-option-left"><input type="checkbox" name="price" value="over30" /> Trên 30 Triệu</span>
+                <span class="filter-count" data-count="price:over30">0</span>
+              </label>
+            </div>
 
-      <!-- BẢNG THÔNG SỐ KỸ THUẬT & ĐÁNH GIÁ -->
-      <section class="section" style="padding-top: 0;">
-        <div style="display:grid; grid-template-columns: 1fr 1fr; gap: var(--s8)">
+            <div class="filter-group">
+              <h2 class="filter-title">Vi xử lý (CPU)</h2>
+              <label class="filter-option">
+                <span class="filter-option-left"><input type="checkbox" name="cpu" value="i3" /> Intel Core i3</span>
+                <span class="filter-count" data-count="cpu:i3">0</span>
+              </label>
+              <label class="filter-option">
+                <span class="filter-option-left"><input type="checkbox" name="cpu" value="i5" /> Intel Core i5</span>
+                <span class="filter-count" data-count="cpu:i5">0</span>
+              </label>
+              <label class="filter-option">
+                <span class="filter-option-left"><input type="checkbox" name="cpu" value="i7" /> Intel Core i7</span>
+                <span class="filter-count" data-count="cpu:i7">0</span>
+              </label>
+              <label class="filter-option">
+                <span class="filter-option-left"><input type="checkbox" name="cpu" value="i9" /> Intel Core i9</span>
+                <span class="filter-count" data-count="cpu:i9">0</span>
+              </label>
+              <label class="filter-option">
+                <span class="filter-option-left"><input type="checkbox" name="cpu" value="r5" /> AMD Ryzen 5</span>
+                <span class="filter-count" data-count="cpu:r5">0</span>
+              </label>
+              <label class="filter-option">
+                <span class="filter-option-left"><input type="checkbox" name="cpu" value="r7" /> AMD Ryzen 7</span>
+                <span class="filter-count" data-count="cpu:r7">0</span>
+              </label>
+            </div>
 
-          <div>
-            <h2 style="font-size: var(--text-2xl); margin-bottom: var(--s5)">Thông số kỹ thuật</h2>
-            <table style="width:100%; border-collapse: collapse; font-size: var(--text-sm)">
-              <tbody id="specs-tbody"></tbody>
-            </table>
-          </div>
+            <div class="filter-group">
+              <h2 class="filter-title">Card đồ họa (VGA)</h2>
+              <label class="filter-option">
+                <span class="filter-option-left"><input type="checkbox" name="vga" value="onboard" /> Không VGA (Onboard)</span>
+                <span class="filter-count" data-count="vga:onboard">0</span>
+              </label>
+              <label class="filter-option">
+                <span class="filter-option-left"><input type="checkbox" name="vga" value="rtx3060" /> RTX 3060 / 3060 Ti</span>
+                <span class="filter-count" data-count="vga:rtx3060">0</span>
+              </label>
+              <label class="filter-option">
+                <span class="filter-option-left"><input type="checkbox" name="vga" value="rtx4060" /> RTX 4060 / 4060 Ti</span>
+                <span class="filter-count" data-count="vga:rtx4060">0</span>
+              </label>
+              <label class="filter-option">
+                <span class="filter-option-left"><input type="checkbox" name="vga" value="rtx4070" /> RTX 4070 / 4070 Ti</span>
+                <span class="filter-count" data-count="vga:rtx4070">0</span>
+              </label>
+              <label class="filter-option">
+                <span class="filter-option-left"><input type="checkbox" name="vga" value="high" /> RTX 4080 / 4090 / RX</span>
+                <span class="filter-count" data-count="vga:high">0</span>
+              </label>
+            </div>
 
-          <div>
-            <h2 style="font-size: var(--text-2xl); margin-bottom: var(--s5)">Đánh giá của khách hàng</h2>
-            <div style="display:grid; grid-template-columns: auto 1fr; gap: var(--s5); align-items:center; padding: var(--s5); background: var(--bg); border-radius: var(--r); margin-bottom: var(--s5)">
-              <div style="text-align:center">
-                <div style="font-family: var(--ff-display); font-size: 48px; font-weight: 800; color: var(--ink); line-height: 1">4.9</div>
-                <div style="color: var(--amber); font-size: 18px">★★★★★</div>
-                <div style="font-family: var(--ff-mono); font-size: 11px; color: var(--fg-mute); margin-top: 4px">Khách đã mua</div>
+            <div class="filter-actions">
+              <button type="button" id="apply-filter-btn" class="btn btn--indigo" style="justify-content:center;">Lọc cấu hình</button>
+              <button type="button" id="reset-filter-btn" class="btn-reset-filter">Đặt lại</button>
+            </div>
+          </aside>
+
+          <!-- DANH SÁCH SẢN PHẨM & PHÂN TRANG -->
+          <div id="catalog-main-area">
+            <div class="catalog-toolbar">
+              <div class="catalog-summary" id="catalog-summary">
+                Hiển thị <strong>1–6</strong> trong <strong>18</strong> cấu hình PC
               </div>
-              <div style="display:grid; gap:6px; font-family: var(--ff-mono); font-size: var(--text-xs); color: var(--fg-soft)">
-                <div style="display:flex; align-items:center; gap:8px"><span style="width: 16px">5</span><span style="flex:1; height:6px; background:var(--rule); border-radius:999px; overflow:hidden"><span style="display:block; width:90%; height:100%; background: var(--amber)"></span></span><span style="width: 28px; text-align:right">90%</span></div>
-                <div style="display:flex; align-items:center; gap:8px"><span style="width: 16px">4</span><span style="flex:1; height:6px; background:var(--rule); border-radius:999px; overflow:hidden"><span style="display:block; width:8%; height:100%; background: var(--amber)"></span></span><span style="width: 28px; text-align:right">8%</span></div>
-                <div style="display:flex; align-items:center; gap:8px"><span style="width: 16px">3</span><span style="flex:1; height:6px; background:var(--rule); border-radius:999px; overflow:hidden"><span style="display:block; width:2%; height:100%; background: var(--amber)"></span></span><span style="width: 28px; text-align:right">2%</span></div>
+              <div class="sort-box">
+                <label for="pc-sort-select">Sắp xếp:</label>
+                <select id="pc-sort-select" class="sort-select">
+                  <option value="popular">Bán chạy nhất</option>
+                  <option value="price-asc">Giá: Thấp đến cao</option>
+                  <option value="price-desc">Giá: Cao đến thấp</option>
+                  <option value="newest">Mới nhất</option>
+                </select>
               </div>
             </div>
 
-            <article style="border-bottom: 1px solid var(--rule); padding-bottom: var(--s5); margin-bottom: var(--s5)">
-              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom: 8px">
-                <strong style="font-family: var(--ff-display); font-weight: 700">Trần Minh Q.</strong>
-                <span style="font-family: var(--ff-mono); font-size: 11px; color: var(--fg-mute)">3 ngày trước</span>
-              </div>
-              <div style="color: var(--amber); font-size: 14px; margin-bottom: 6px">★★★★★</div>
-              <p style="font-size: var(--text-sm); color: var(--fg-soft); line-height: 1.6">Hàng nguyên seal chính hãng, đóng gói cẩn thận, giao nhanh trong 2 tiếng. Lắp vào chạy ổn định, nhiệt độ mát.</p>
-            </article>
+            <div class="pc-products-grid" id="pc-products-grid"></div>
+
+            <nav class="pagination-bar" id="pc-pagination" aria-label="Phân trang cấu hình PC"></nav>
           </div>
-
         </div>
-      </section>
-
-      <!-- LINH KIỆN KHÁC -->
-      <section class="section">
-        <div class="section-head">
-          <h2>Linh kiện khác</h2>
-          <a href="linh-kien.html" class="view-all">Xem tất cả →</a>
-        </div>
-        <div class="products">
-          <article class="product-card">
-            <div class="img-wrap"><button class="wishlist">♡</button>
-              <a href="product.html?id=cpu-i5-14600k"><img src="https://images.unsplash.com/photo-1591799264318-7e6ef8ddb7ea?auto=format&fit=crop&w=500&q=80" alt="CPU Intel Core i5-14600K" onerror="this.onerror=null;this.src='image/cpu.jpg';" /></a>
-            </div>
-            <div class="stock"><span class="dot"></span>Sẵn hàng · 22 chiếc</div>
-            <a href="product.html?id=cpu-i5-14600k" class="name">CPU Intel Core i5-14600K (Up to 5.3GHz, 14 Nhân 20 Luồng)</a>
-            <div class="price"><span class="now">8.290.000đ</span></div>
-            <div class="stars">★★★★★ <span class="count">(91)</span></div>
-            <a href="cart.html" class="btn">Thêm vào giỏ →</a>
-          </article>
-
-          <article class="product-card">
-            <div class="img-wrap"><button class="wishlist">♡</button>
-              <a href="product.html?id=main-b760m"><img src="https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&fit=crop&w=500&q=80" alt="Mainboard ASUS B760M" onerror="this.onerror=null;this.src='image/mainboard.jpg';" /></a>
-            </div>
-            <div class="stock"><span class="dot"></span>Sẵn hàng · 19 chiếc</div>
-            <a href="product.html?id=main-b760m" class="name">Mainboard ASUS TUF GAMING B760M-PLUS WIFI D4</a>
-            <div class="price"><span class="now">3.890.000đ</span></div>
-            <div class="stars">★★★★★ <span class="count">(53)</span></div>
-            <a href="cart.html" class="btn">Thêm vào giỏ →</a>
-          </article>
-
-          <article class="product-card">
-            <div class="img-wrap"><button class="wishlist">♡</button>
-              <a href="product.html?id=ram-kingston-ddr5"><img src="https://images.unsplash.com/photo-1562976540-1502c2145186?auto=format&fit=crop&w=500&q=80" alt="RAM Kingston DDR5" onerror="this.onerror=null;this.src='image/ram.jpg';" /></a>
-            </div>
-            <div class="stock"><span class="dot"></span>Sẵn hàng · 34 bộ</div>
-            <a href="product.html?id=ram-kingston-ddr5" class="name">RAM Kingston Fury Beast 16GB (2x8GB) DDR5 5200MHz</a>
-            <div class="price"><span class="now">1.590.000đ</span></div>
-            <div class="stars">★★★★★ <span class="count">(77)</span></div>
-            <a href="cart.html" class="btn">Thêm vào giỏ →</a>
-          </article>
-
-          <article class="product-card">
-            <div class="img-wrap"><button class="wishlist">♡</button>
-              <a href="product.html?id=ssd-samsung-980pro"><img src="https://images.unsplash.com/photo-1597872200969-2b65d56bd16b?auto=format&fit=crop&w=500&q=80" alt="SSD Samsung 980 PRO 1TB" onerror="this.onerror=null;this.src='image/ssd.jpg';" /></a>
-            </div>
-            <div class="stock"><span class="dot"></span>Sẵn hàng · 45 chiếc</div>
-            <a href="product.html?id=ssd-samsung-980pro" class="name">Ổ cứng SSD Samsung 980 PRO 1TB PCIe NVMe 4.0</a>
-            <div class="price"><span class="now">2.590.000đ</span></div>
-            <div class="stars">★★★★★ <span class="count">(189)</span></div>
-            <a href="cart.html" class="btn">Thêm vào giỏ →</a>
-          </article>
-        </div>
-      </section>
-    </div>
+      </div>
+    </section>
   </main>
 
   <footer class="site-footer">
@@ -244,16 +594,17 @@
         <div class="footer-col">
           <h4>Hỗ trợ khách hàng</h4>
           <ul>
-            <li><a href="contact.html">Liên hệ bảo hành</a></li>
-            <li><a href="contact.html">Hướng dẫn mua hàng</a></li>
-            <li><a href="contact.html">Chính sách đổi trả</a></li>
+            <li><a href="contact.html#bao-hanh">Liên hệ bảo hành</a></li>
+            <li><a href="contact.html#huong-dan-mua-hang">Hướng dẫn mua hàng</a></li>
+            <li><a href="contact.html#chinh-sach-doi-tra">Chính sách đổi trả</a></li>
+            <li><a href="contact.html#gui-yeu-cau">Tra cứu &amp; tư vấn cấu hình</a></li>
           </ul>
         </div>
         <div class="footer-col">
           <h4>Liên hệ</h4>
           <ul>
-            <li><a href="contact.html">Địa chỉ: Đường Nghiêm Xuân Yêm, Đại Kim, Hoàng Mai, Hà Nội (Trường Đại học Thăng Long)</a></li>
-            <li><a href="contact.html">Hotline: 0123 456 789</a></li>
+            <li><a href="contact.html">Địa chỉ: 123 Đường Nghiêm Xuân Yêm, Đại Kim, Hoàng Mai, Hà Nội</a></li>
+            <li><a href="tel:0123456789">Hotline: 0123 456 789 (08:00 – 21:30)</a></li>
           </ul>
         </div>
       </div>
@@ -265,944 +616,299 @@
 
   <script src="assets/js/main.js" defer></script>
   <script>
-    const PRODUCTS_DB = {
-      "pc-gaming-nth01": {
-        parentName: "PC Build sẵn",
-        parentUrl: "pc-build.html",
-        category: "⚡ PC Gaming · Trải nghiệm mượt mà",
-        name: "PC Gaming NTH-01 (Core i5 12400F / 16GB / RTX 3060)",
-        rating: "4.9 / 5 · 128 đánh giá",
-        stock: "Sẵn hàng · 5 bộ",
-        price: 14990000,
-        oldPrice: 16500000,
-        save: "Tiết kiệm 9%",
-        fallbackImg: "image/pcgaming.jpg",
-        images: [
-          "https://images.pexels.com/photos/33693626/pexels-photo-33693626.jpeg?auto=compress&cs=tinysrgb&w=1000",
-          "https://images.unsplash.com/photo-1587202372583-49330a15584d?auto=format&fit=crop&w=900&q=80"
-        ],
-        desc: "Cấu hình PC Gaming quốc dân tối ưu cho phân khúc tầm trung. Sức mạnh từ Intel Core i5-12400F kết hợp RTX 3060 12GB chiến mượt các tựa game eSports ở mức 200+ FPS và game AAA Full HD.",
-        options: [
-          {
-            label: "Tùy chọn RAM",
-            items: [
-              { text: "16GB (2x8GB) DDR4 3200MHz", extra: 0, active: true },
-              { text: "32GB (2x16GB) DDR4 3200MHz", extra: 1100000 }
-            ]
-          },
-          {
-            label: "Tùy chọn Ổ cứng (SSD)",
-            items: [
-              { text: "512GB NVMe M.2 Gen 3", extra: 0, active: true },
-              { text: "1TB NVMe M.2 Gen 4", extra: 950000 }
-            ]
-          }
-        ],
-        specs: [
-          ["Bo mạch chủ (Mainboard)", "ASUS PRIME H610M-K D4"],
-          ["Vi xử lý (CPU)", "Intel Core i5-12400F (6 nhân 12 luồng, up to 4.4GHz)"],
-          ["RAM", "Kingston Fury Beast 16GB (2x8GB) DDR4 3200MHz"],
-          ["Card đồ họa (VGA)", "GIGABYTE GeForce RTX 3060 Windforce OC 12GB"],
-          ["Ổ cứng (SSD)", "Kingston NV2 512GB PCIe Gen 4x4 NVMe"],
-          ["Nguồn máy tính (PSU)", "MSI MAG A650BN 650W 80 Plus Bronze"],
-          ["Vỏ case", "Xigmatek DUKE 3F (kèm 3 fan RGB)"]
-        ]
-      },
+    (function () {
+      const ITEMS_PER_PAGE = 6;
+      const CART_KEY = 'nthpc_cart';
 
-      "vga-rtx4070ti": {
-        parentName: "Linh kiện PC",
-        parentUrl: "linh-kien.html",
-        category: "⚡ Linh kiện PC · Card đồ họa (VGA)",
-        name: "VGA ASUS ROG Strix GeForce RTX 4070 Ti 12GB GDDR6X",
-        rating: "4.9 / 5 · 64 đánh giá",
-        stock: "Sẵn hàng · 8 chiếc",
-        price: 24590000,
-        oldPrice: 26990000,
-        save: "Tiết kiệm 9%",
-        fallbackImg: "image/vga.jpg",
-        images: [
-          "https://images.unsplash.com/photo-1591488320449-011701bb6704?auto=format&fit=crop&w=900&q=80",
-          "https://images.unsplash.com/photo-1587202372775-e229f172b9d7?auto=format&fit=crop&w=900&q=80"
-        ],
-        desc: "Card đồ họa cao cấp kiến trúc NVIDIA Ada Lovelace với hệ thống tản nhiệt 3 quạt Axial-tech hầm hố, hỗ trợ Ray Tracing thế hệ 3 và DLSS 3 chiến mượt mọi tựa game 2K/4K.",
-        options: [
-          {
-            label: "Phiên bản",
-            items: [
-              { text: "Bản Tiêu chuẩn (OC Edition)", extra: 0, active: true },
-              { text: "Bản White Edition (Màu trắng)", extra: 900000 }
-            ]
-          },
-          {
-            label: "Gói bảo hành",
-            items: [
-              { text: "Bảo hành chính hãng 36 tháng", extra: 0, active: true },
-              { text: "Bảo hành 1 đổi 1 VIP 36 tháng", extra: 650000 }
-            ]
-          }
-        ],
-        specs: [
-          ["Nhân đồ họa (GPU)", "NVIDIA GeForce RTX 4070 Ti"],
-          ["Dung lượng VRAM", "12GB GDDR6X"],
-          ["Giao tiếp bộ nhớ", "192-bit"],
-          ["Xung nhịp Boost", "2790 MHz (OC Mode)"],
-          ["Cổng xuất hình", "2 x HDMI 2.1a, 3 x DisplayPort 1.4a"],
-          ["Nguồn đề xuất", "750W trở lên (Chuẩn PCIe 5.0)"]
-        ]
-      },
+      const PC_CATALOG = [
+        { id: 'pc-gaming-nth01', name: 'PC Gaming NTH-01 (i5 12400F / 16GB / RTX 3060)', price: 14990000, oldPrice: 16500000, badge: 'Hot', badgeType: '', stock: 15, usage: 'gaming', cpu: 'i5', vga: 'rtx3060', rating: '★★★★★', reviews: 24, sold: 142, img: 'image/pcgaming.jpg' },
+        { id: 'pc-office-nth02', name: 'PC Office NTH-02 (i3 12100 / 8GB / 256GB SSD)', price: 6490000, oldPrice: 7200000, badge: 'Sale', badgeType: 'badge--sale', stock: 25, usage: 'office', cpu: 'i3', vga: 'onboard', rating: '★★★★☆', reviews: 45, sold: 210, img: 'image/pcoffice.jpg' },
+        { id: 'pc-creator-nth03', name: 'PC Creator NTH-03 (i7 13700K / 32GB / RTX 4070)', price: 32990000, oldPrice: null, badge: '', badgeType: '', stock: 5, usage: 'creator', cpu: 'i7', vga: 'rtx4070', rating: '★★★★★', reviews: 18, sold: 64, img: 'image/corei9.jpg' },
+        { id: 'pc-gaming-nth04', name: 'PC Gaming NTH-04 (Ryzen 5 7600 / 16GB / RX 7600)', price: 17490000, oldPrice: 18990000, badge: '', badgeType: '', stock: 8, usage: 'gaming', cpu: 'r5', vga: 'high', rating: '★★★★★', reviews: 31, sold: 88, img: 'image/pcgaming.jpg' },
+        { id: 'pc-mini-nth05', name: 'Mini PC NTH-05 (i5 13400 / 16GB / 512GB SSD)', price: 11290000, oldPrice: null, badge: 'New', badgeType: '', stock: 18, usage: 'office', cpu: 'i5', vga: 'onboard', rating: '★★★★★', reviews: 19, sold: 95, img: 'image/pcoffice.jpg' },
+        { id: 'pc-gaming-corei9', name: 'PC Workstation NTH-06 (i9 14900K / 64GB / RTX 4090)', price: 54990000, oldPrice: 59990000, badge: 'VIP', badgeType: '', stock: 3, usage: 'creator', cpu: 'i9', vga: 'high', rating: '★★★★★', reviews: 14, sold: 29, img: 'image/corei9.jpg' },
 
-      "vga-rtx4060": {
-        parentName: "Linh kiện PC",
-        parentUrl: "linh-kien.html",
-        category: "⚡ Linh kiện PC · Card đồ họa (VGA)",
-        name: "VGA GIGABYTE GeForce RTX 4060 EAGLE OC 8GB GDDR6",
-        rating: "4.9 / 5 · 105 đánh giá",
-        stock: "Sẵn hàng · 16 chiếc",
-        price: 8490000,
-        oldPrice: 9290000,
-        save: "Tiết kiệm 9%",
-        fallbackImg: "image/vga.jpg",
-        images: [
-          "https://images.unsplash.com/photo-1587202372775-e229f172b9d7?auto=format&fit=crop&w=900&q=80",
-          "https://images.unsplash.com/photo-1591488320449-011701bb6704?auto=format&fit=crop&w=900&q=80"
-        ],
-        desc: "Card đồ họa tầm trung thế hệ mới trang bị hệ thống làm mát WINDFORCE 3 quạt quay luân phiên, tiết kiệm điện năng và hỗ trợ công nghệ tạo khung hình DLSS 3.",
-        options: [
-          {
-            label: "Phiên bản",
-            items: [
-              { text: "EAGLE OC 3 Fan (Đen)", extra: 0, active: true },
-              { text: "AERO OC 3 Fan (Trắng)", extra: 400000 }
-            ]
-          }
-        ],
-        specs: [
-          ["Nhân đồ họa (GPU)", "NVIDIA GeForce RTX 4060"],
-          ["Dung lượng VRAM", "8GB GDDR6"],
-          ["Giao tiếp bộ nhớ", "128-bit"],
-          ["Xung nhịp Core", "2505 MHz"],
-          ["Cổng xuất hình", "2 x DisplayPort 1.4a, 2 x HDMI 2.1a"],
-          ["Nguồn đề xuất", "450W (1 đầu cấp nguồn 8-pin)"]
-        ]
-      },
+        { id: 'pc-gaming-nth07', name: 'PC Gaming NTH-07 (i5 13400F / 16GB / RTX 4060)', price: 18490000, oldPrice: 19990000, badge: 'Hot', badgeType: '', stock: 12, usage: 'gaming', cpu: 'i5', vga: 'rtx4060', rating: '★★★★★', reviews: 39, sold: 130, img: 'image/pcgaming.jpg' },
+        { id: 'pc-gaming-nth08', name: 'PC Gaming NTH-08 (i5 14400F / 32GB / RTX 4060 Ti)', price: 22490000, oldPrice: 24200000, badge: 'Sale', badgeType: 'badge--sale', stock: 9, usage: 'gaming', cpu: 'i5', vga: 'rtx4060', rating: '★★★★★', reviews: 27, sold: 76, img: 'image/pcgaming.jpg' },
+        { id: 'pc-office-nth09', name: 'PC Office NTH-09 (i3 13100 / 16GB / 512GB NVMe)', price: 7890000, oldPrice: null, badge: '', badgeType: '', stock: 30, usage: 'office', cpu: 'i3', vga: 'onboard', rating: '★★★★☆', reviews: 52, sold: 185, img: 'image/pcoffice.jpg' },
+        { id: 'pc-gaming-nth10', name: 'PC Gaming NTH-10 (Ryzen 7 7700X / 32GB / RTX 4070)', price: 28990000, oldPrice: 31500000, badge: 'Hot', badgeType: '', stock: 7, usage: 'gaming', cpu: 'r7', vga: 'rtx4070', rating: '★★★★★', reviews: 21, sold: 61, img: 'image/corei9.jpg' },
+        { id: 'pc-creator-nth11', name: 'PC Creator NTH-11 (i7 14700K / 32GB / RTX 4070 Ti)', price: 38990000, oldPrice: 41990000, badge: 'New', badgeType: '', stock: 4, usage: 'creator', cpu: 'i7', vga: 'rtx4070', rating: '★★★★★', reviews: 11, sold: 33, img: 'image/corei9.jpg' },
+        { id: 'pc-gaming-nth12', name: 'PC Gaming NTH-12 (Ryzen 5 5600 / 16GB / RTX 3060)', price: 13490000, oldPrice: 14900000, badge: 'Sale', badgeType: 'badge--sale', stock: 16, usage: 'gaming', cpu: 'r5', vga: 'rtx3060', rating: '★★★★★', reviews: 63, sold: 174, img: 'image/pcgaming.jpg' },
 
-      "cpu-i5-14600k": {
-        parentName: "Linh kiện PC",
-        parentUrl: "linh-kien.html",
-        category: "⚡ Linh kiện PC · Vi xử lý (CPU)",
-        name: "CPU Intel Core i5-14600K (Up to 5.3GHz, 14 Nhân 20 Luồng)",
-        rating: "5.0 / 5 · 91 đánh giá",
-        stock: "Sẵn hàng · 22 chiếc",
-        price: 8290000,
-        oldPrice: 8990000,
-        save: "Tiết kiệm 8%",
-        fallbackImg: "image/cpu.jpg",
-        images: [
-          "https://images.unsplash.com/photo-1591799264318-7e6ef8ddb7ea?auto=format&fit=crop&w=900&q=80"
-        ],
-        desc: "Vi xử lý Intel Core thế hệ 14 Raptor Lake Refresh với 6 nhân P-Core hiệu năng cao và 8 nhân E-Core tiết kiệm điện, cân bằng hoàn hảo giữa Gaming và Render đồ họa.",
-        options: [
-          {
-            label: "Quy cách đóng gói",
-            items: [
-              { text: "Hàng Box Chính Hãng", extra: 0, active: true },
-              { text: "Hàng Tray (Bảo hành 36T)", extra: -550000 }
-            ]
-          }
-        ],
-        specs: [
-          ["Socket", "FCLGA1700"],
-          ["Số nhân / Số luồng", "14 nhân (6P + 8E) / 20 luồng"],
-          ["Xung nhịp tối đa", "5.3 GHz"],
-          ["Bộ nhớ đệm (Cache)", "24MB Intel Smart Cache"],
-          ["Hỗ trợ RAM", "DDR4 3200MHz / DDR5 5600MHz"],
-          ["Đồ họa tích hợp", "Intel UHD Graphics 770"]
-        ]
-      },
+        { id: 'pc-office-nth13', name: 'PC Office NTH-13 (i5 12400 / 16GB / 512GB SSD)', price: 9490000, oldPrice: 10490000, badge: '', badgeType: '', stock: 22, usage: 'office', cpu: 'i5', vga: 'onboard', rating: '★★★★★', reviews: 34, sold: 118, img: 'image/pcoffice.jpg' },
+        { id: 'pc-gaming-nth14', name: 'PC Gaming NTH-14 (i7 13700F / 32GB / RTX 4060 Ti)', price: 26790000, oldPrice: null, badge: '', badgeType: '', stock: 10, usage: 'gaming', cpu: 'i7', vga: 'rtx4060', rating: '★★★★★', reviews: 16, sold: 54, img: 'image/pcgaming.jpg' },
+        { id: 'pc-creator-nth15', name: 'PC Creator NTH-15 (Ryzen 7 7800X3D / 32GB / RTX 4070 Ti)', price: 37490000, oldPrice: 39900000, badge: 'Hot', badgeType: '', stock: 6, usage: 'creator', cpu: 'r7', vga: 'rtx4070', rating: '★★★★★', reviews: 29, sold: 67, img: 'image/corei9.jpg' },
+        { id: 'pc-gaming-nth16', name: 'PC Gaming NTH-16 (i5 12400F / 16GB / RTX 3060 Ti)', price: 16490000, oldPrice: 17990000, badge: 'Sale', badgeType: 'badge--sale', stock: 11, usage: 'gaming', cpu: 'i5', vga: 'rtx3060', rating: '★★★★★', reviews: 41, sold: 122, img: 'image/pcgaming.jpg' },
+        { id: 'pc-office-nth17', name: 'PC Office NTH-17 (Ryzen 5 5600G / 16GB / 512GB SSD)', price: 8290000, oldPrice: 9100000, badge: '', badgeType: '', stock: 19, usage: 'office', cpu: 'r5', vga: 'onboard', rating: '★★★★☆', reviews: 28, sold: 103, img: 'image/pcoffice.jpg' },
+        { id: 'pc-workstation-nth18', name: 'PC Workstation NTH-18 (i9 13900K / 64GB / RTX 4080)', price: 47990000, oldPrice: null, badge: 'New', badgeType: '', stock: 3, usage: 'creator', cpu: 'i9', vga: 'high', rating: '★★★★★', reviews: 9, sold: 24, img: 'image/corei9.jpg' }
+      ];
 
-      "cpu-r7-7800x3d": {
-        parentName: "Linh kiện PC",
-        parentUrl: "linh-kien.html",
-        category: "⚡ Linh kiện PC · Vi xử lý (CPU)",
-        name: "CPU AMD Ryzen 7 7800X3D (Up to 5.0GHz, 8 Nhân 16 Luồng)",
-        rating: "5.0 / 5 · 142 đánh giá",
-        stock: "Sẵn hàng · 11 chiếc",
-        price: 10490000,
-        oldPrice: 11500000,
-        save: "Tiết kiệm 9%",
-        fallbackImg: "image/cpu.jpg",
-        images: [
-          "https://images.unsplash.com/photo-1555617981-dac3880eac6e?auto=format&fit=crop&w=900&q=80"
-        ],
-        desc: "Vi xử lý chuyên game đỉnh cao trang bị công nghệ 3D V-Cache dung lượng lớn 96MB L3, tối ưu FPS vượt trội cho các tựa game eSports và thế giới mở.",
-        options: [
-          {
-            label: "Quy cách đóng gói",
-            items: [
-              { text: "Hàng Box Chính Hãng", extra: 0, active: true },
-              { text: "Combo kèm Mainboard B650", extra: -300000 }
-            ]
-          }
-        ],
-        specs: [
-          ["Socket", "AM5"],
-          ["Số nhân / Số luồng", "8 nhân / 16 luồng"],
-          ["Xung nhịp Boost", "Lên đến 5.0 GHz"],
-          ["Bộ nhớ đệm L3", "96MB (Công nghệ AMD 3D V-Cache)"],
-          ["Hỗ trợ RAM", "DDR5 (Dual Channel)"],
-          ["TDP mặc định", "120W"]
-        ]
-      },
+      try {
+        localStorage.setItem('nthpc_pc_catalog', JSON.stringify(PC_CATALOG));
+      } catch (e) {}
 
-      "main-b760m": {
-        parentName: "Linh kiện PC",
-        parentUrl: "linh-kien.html",
-        category: "⚡ Linh kiện PC · Bo mạch chủ (Mainboard)",
-        name: "Mainboard ASUS TUF GAMING B760M-PLUS WIFI D4",
-        rating: "4.8 / 5 · 53 đánh giá",
-        stock: "Sẵn hàng · 19 chiếc",
-        price: 3890000,
-        oldPrice: 4390000,
-        save: "Tiết kiệm 11%",
-        fallbackImg: "image/mainboard.jpg",
-        images: [
-          "https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&fit=crop&w=900&q=80"
-        ],
-        desc: "Bo mạch chủ chuẩn quân đội bền bỉ với dàn VRM 12+1 DrMOS, tích hợp sẵn Wi-Fi 6, LAN 2.5Gb và 2 khe M.2 PCIe 4.0 tốc độ cao.",
-        options: [
-          {
-            label: "Chuẩn RAM hỗ trợ",
-            items: [
-              { text: "Phiên bản DDR4", extra: 0, active: true },
-              { text: "Phiên bản DDR5", extra: 300000 }
-            ]
-          }
-        ],
-        specs: [
-          ["Chipset", "Intel B760"],
-          ["Socket hỗ trợ", "LGA 1700 (Intel Gen 12, 13, 14)"],
-          ["Kích thước", "Micro-ATX (m-ATX)"],
-          ["Khe cắm RAM", "4 khe DDR4, tối đa 128GB (5333MHz OC)"],
-          ["Lưu trữ", "2 x M.2 PCIe 4.0 x4, 4 x SATA 6Gb/s"],
-          ["Kết nối không dây", "Wi-Fi 6 + Bluetooth 5.2"]
-        ]
-      },
+      let currentPage = 1;
+      let searchKeyword = '';
+      let sortMode = 'popular';
+      let activeFilters = { usage: [], price: [], cpu: [], vga: [] };
 
-      "ram-kingston-ddr5": {
-        parentName: "Linh kiện PC",
-        parentUrl: "linh-kien.html",
-        category: "⚡ Linh kiện PC · Bộ nhớ trong (RAM)",
-        name: "RAM Kingston Fury Beast 16GB (2x8GB) DDR5 5200MHz",
-        rating: "4.9 / 5 · 77 đánh giá",
-        stock: "Sẵn hàng · 34 bộ",
-        price: 1590000,
-        oldPrice: 1850000,
-        save: "Tiết kiệm 14%",
-        fallbackImg: "image/ram.jpg",
-        images: [
-          "https://images.unsplash.com/photo-1562976540-1502c2145186?auto=format&fit=crop&w=900&q=80"
-        ],
-        desc: "Bộ nhớ DDR5 hiệu năng cao trang bị tản nhiệt nhôm thiết kế góc cạnh cùng công nghệ On-Die ECC tự sửa lỗi ổn định.",
-        options: [
-          {
-            label: "Dung lượng Kit",
-            items: [
-              { text: "16GB (2x8GB) 5200MHz", extra: 0, active: true },
-              { text: "32GB (2x16GB) 5600MHz", extra: 1300000 }
-            ]
-          },
-          {
-            label: "Phiên bản LED",
-            items: [
-              { text: "Không LED (Tản đen)", extra: 0, active: true },
-              { text: "Fury Beast RGB", extra: 250000 }
-            ]
-          }
-        ],
-        specs: [
-          ["Chuẩn RAM", "DDR5"],
-          ["Dung lượng", "16GB (2 thanh 8GB)"],
-          ["Tốc độ Bus", "5200MHz"],
-          ["Độ trễ (CAS Latency)", "CL40"],
-          ["Điện áp", "1.25V"],
-          ["Hỗ trợ ép xung", "Intel XMP 3.0"]
-        ]
-      },
-
-      "ram-corsair-ddr4": {
-        parentName: "Linh kiện PC",
-        parentUrl: "linh-kien.html",
-        category: "⚡ Linh kiện PC · Bộ nhớ trong (RAM)",
-        name: "RAM Corsair Vengeance LPX 16GB (2x8GB) DDR4 3200MHz",
-        rating: "4.9 / 5 · 120 đánh giá",
-        stock: "Sẵn hàng · 50 bộ",
-        price: 990000,
-        oldPrice: 1190000,
-        save: "Tiết kiệm 17%",
-        fallbackImg: "image/ram.jpg",
-        images: [
-          "https://images.unsplash.com/photo-1541029071515-84cc54f84dc5?auto=format&fit=crop&w=900&q=80"
-        ],
-        desc: "Dòng RAM quốc dân với tản nhiệt nhôm nguyên khối thiết kế thấp (Low-profile), tương thích hoàn hảo với mọi loại tản nhiệt khí cỡ lớn.",
-        options: [
-          {
-            label: "Dung lượng Kit",
-            items: [
-              { text: "16GB (2x8GB) 3200MHz", extra: 0, active: true },
-              { text: "32GB (2x16GB) 3200MHz", extra: 850000 }
-            ]
-          }
-        ],
-        specs: [
-          ["Chuẩn RAM", "DDR4"],
-          ["Dung lượng", "16GB (2 thanh 8GB)"],
-          ["Tốc độ Bus", "3200MHz"],
-          ["Độ trễ", "CL16-20-20-38"],
-          ["Điện áp", "1.35V"],
-          ["Tản nhiệt", "Nhôm Anodized màu đen"]
-        ]
-      },
-
-      "ssd-samsung-980pro": {
-        parentName: "Linh kiện PC",
-        parentUrl: "linh-kien.html",
-        category: "⚡ Linh kiện PC · Ổ cứng SSD",
-        name: "Ổ cứng SSD Samsung 980 PRO 1TB PCIe NVMe 4.0",
-        rating: "5.0 / 5 · 189 đánh giá",
-        stock: "Sẵn hàng · 45 chiếc",
-        price: 2590000,
-        oldPrice: 2990000,
-        save: "Tiết kiệm 13%",
-        fallbackImg: "image/ssd.jpg",
-        images: [
-          "https://images.unsplash.com/photo-1597872200969-2b65d56bd16b?auto=format&fit=crop&w=900&q=80"
-        ],
-        desc: "Ổ cứng SSD PCIe 4.0 tốc độ đọc tuần tự lên tới 7.000 MB/s, rút ngắn tối đa thời gian khởi động Windows, load game và truyền tải file 4K.",
-        options: [
-          {
-            label: "Dung lượng lưu trữ",
-            items: [
-              { text: "500GB NVMe", extra: -800000 },
-              { text: "1TB NVMe", extra: 0, active: true },
-              { text: "2TB NVMe", extra: 2100000 }
-            ]
-          }
-        ],
-        specs: [
-          ["Chuẩn giao tiếp", "PCIe Gen 4.0 x4, NVMe 1.3c"],
-          ["Kích thước", "M.2 2280"],
-          ["Tốc độ đọc tuần tự", "Lên đến 7.000 MB/s"],
-          ["Tốc độ ghi tuần tự", "Lên đến 5.000 MB/s"],
-          ["Bộ nhớ đệm", "Samsung 1GB Low Power DDR4 SDRAM"],
-          ["Độ bền (TBW)", "600 TBW · Bảo hành 60 tháng"]
-        ]
-      },
-
-      "psu-msi-750w": {
-        parentName: "Linh kiện PC",
-        parentUrl: "linh-kien.html",
-        category: "⚡ Linh kiện PC · Nguồn máy tính (PSU)",
-        name: "Nguồn máy tính MSI MAG A750GL PCIE5 750W 80 Plus Gold",
-        rating: "4.9 / 5 · 58 đánh giá",
-        stock: "Sẵn hàng · 26 chiếc",
-        price: 2490000,
-        oldPrice: 2790000,
-        save: "Tiết kiệm 11%",
-        fallbackImg: "image/psu.jpg",
-        images: [
-          "https://images.unsplash.com/photo-1587202372583-49330a15584d?auto=format&fit=crop&w=900&q=80"
-        ],
-        desc: "Bộ nguồn chuẩn ATX 3.0 & PCIe 5.0 sẵn sàng cáp 16-pin (12VHPWR) cho dòng card RTX 40 Series, thiết kế dây rời 100% gọn gàng.",
-        options: [
-          {
-            label: "Công suất",
-            items: [
-              { text: "750W Gold", extra: 0, active: true },
-              { text: "850W Gold", extra: 450000 }
-            ]
-          }
-        ],
-        specs: [
-          ["Công suất thực", "750W"],
-          ["Chứng nhận hiệu suất", "80 PLUS Gold (Hiệu suất lên tới 90%)"],
-          ["Chuẩn kết nối", "ATX 3.0, hỗ trợ PCIe 5.0 (12VHPWR)"],
-          ["Loại dây cáp", "Full Modular (Cáp dẹt rời 100%)"],
-          ["Quạt làm mát", "120mm Fluid Dynamic Bearing (FDB)"]
-        ]
-      },
-
-      "cooler-corsair-aio": {
-        parentName: "Linh kiện PC",
-        parentUrl: "linh-kien.html",
-        category: "⚡ Linh kiện PC · Tản nhiệt PC",
-        name: "Tản nhiệt nước AIO Corsair iCUE H100i RGB ELITE",
-        rating: "4.9 / 5 · 41 đánh giá",
-        stock: "Sẵn hàng · 14 bộ",
-        price: 3290000,
-        oldPrice: 3690000,
-        save: "Tiết kiệm 11%",
-        fallbackImg: "image/cooler.jpg",
-        images: [
-          "https://images.unsplash.com/photo-1587202372634-32705e3bf49c?auto=format&fit=crop&w=900&q=80"
-        ],
-        desc: "Hệ thống tản nhiệt nước All-In-One Radiator 240mm với 16 bóng LED ARGB trên đầu bơm và 2 quạt AF ELITE êm ái, giữ nhiệt độ CPU luôn mát mẻ.",
-        options: [
-          {
-            label: "Kích thước Radiator",
-            items: [
-              { text: "240mm (2 Fan)", extra: 0, active: true },
-              { text: "360mm (3 Fan)", extra: 850000 }
-            ]
-          }
-        ],
-        specs: [
-          ["Kích thước Radiator", "277mm x 120mm x 27mm (Nhôm)"],
-          ["Quạt đi kèm", "2 x CORSAIR AF120 ELITE (400 - 1850 RPM)"],
-          ["Socket Intel hỗ trợ", "LGA 1700, 1200, 115x, 2066"],
-          ["Socket AMD hỗ trợ", "AM5, AM4, sTRX4"],
-          ["Phần mềm điều khiển", "CORSAIR iCUE"]
-        ]
-      },
-
-      "pc-gaming-corei9": {
-        parentName: "PC Build sẵn",
-        parentUrl: "pc-build.html",
-        category: "⚡ PC Gaming · Flagship RTX 4090",
-        name: "PC Gaming Core i9 (i9-14900K / 64GB DDR5 / RTX 4090)",
-        rating: "5.0 / 5 · 48 đánh giá",
-        stock: "Sẵn hàng · 3 bộ",
-        price: 89990000,
-        oldPrice: 95000000,
-        save: "Tiết kiệm 5%",
-        fallbackImg: "image/corei9.jpg",
-        images: [
-          "image/corei9.jpg",
-          "https://images.unsplash.com/photo-1587202372583-49330a15584d?auto=format&fit=crop&w=1200&q=80"
-        ],
-        desc: "Cấu hình Flagship tối thượng với Intel Core i9-14900K và card đồ họa GeForce RTX 4090 24GB. Chiến mượt mọi tựa game AAA ở độ phân giải 4K Max Settings, render 3D và AI chuyên nghiệp.",
-        options: [
-          {
-            label: "Tùy chọn RAM",
-            items: [
-              { text: "64GB (2x32GB) DDR5 6000MHz", extra: 0, active: true },
-              { text: "128GB (4x32GB) DDR5 6000MHz", extra: 6500000 }
-            ]
-          },
-          {
-            label: "Tùy chọn Ổ cứng (SSD)",
-            items: [
-              { text: "2TB NVMe PCIe Gen 4", extra: 0, active: true },
-              { text: "4TB NVMe PCIe Gen 4", extra: 4200000 }
-            ]
-          }
-        ],
-        specs: [
-          ["Vi xử lý (CPU)", "Intel Core i9-14900K (24 nhân 32 luồng, up to 6.0GHz)"],
-          ["Bo mạch chủ (Mainboard)", "ASUS ROG MAXIMUS Z790 HERO"],
-          ["Card đồ họa (VGA)", "ASUS ROG Strix GeForce RTX 4090 OC 24GB GDDR6X"],
-          ["RAM", "Corsair Dominator Titanium 64GB DDR5 6000MHz"],
-          ["Ổ cứng (SSD)", "Samsung 990 PRO 2TB NVMe PCIe 4.0"],
-          ["Tản nhiệt", "Tản nhiệt nước AIO 360mm LCD ARGB"],
-          ["Nguồn máy tính (PSU)", "ASUS ROG Thor 1200W Platinum II"]
-        ]
-      },
-
-      "kb-aula-f87": {
-        parentName: "Màn hình & Gear",
-        parentUrl: "gear.html",
-        category: "⚡ Gaming Gear · Bàn phím cơ",
-        name: "Bàn phím cơ không dây Aula F87 (Gasket Mount / RGB)",
-        rating: "4.9 / 5 · 88 đánh giá",
-        stock: "Sẵn hàng · 45 chiếc",
-        price: 990000,
-        oldPrice: 1200000,
-        save: "Tiết kiệm 18%",
-        fallbackImg: "image/aulaf87.jpg",
-        images: [
-          "image/aulaf87.jpg",
-          "https://images.unsplash.com/photo-1538481199705-c710c4e965fc?auto=format&fit=crop&w=1000&q=80"
-        ],
-        desc: "Bàn phím cơ layout TKL 87 phím với cấu trúc Gasket Mount 5 lớp tiêu âm cho âm gõ thocky cực êm, hỗ trợ 3 chế độ kết nối (USB-C / Bluetooth 5.0 / 2.4GHz) và Hot-swap 5 pin.",
-        options: [
-          {
-            label: "Switch",
-            items: [
-              { text: "Graywood V3 Linear", extra: 0, active: true },
-              { text: "Leobog Reaper Tactile", extra: 100000 }
-            ]
-          }
-        ],
-        specs: [
-          ["Layout", "87 phím (TKL)"],
-          ["Kết nối", "3 chế độ: Dây Type-C / 2.4GHz / Bluetooth 5.0"],
-          ["Cấu trúc", "Gasket Mount, Hot-swap 5 pin"],
-          ["Keycap", "PBT Double-shot bền màu"],
-          ["Pin", "4000mAh · LED RGB 16.8 triệu màu"]
-        ]
-      },
-
-      "mouse-logitech-gprox": {
-        parentName: "Màn hình & Gear",
-        parentUrl: "gear.html",
-        category: "⚡ Gaming Gear · Chuột Gaming",
-        name: "Chuột Gaming không dây Logitech G Pro X Superlight",
-        rating: "4.9 / 5 · 156 đánh giá",
-        stock: "Sẵn hàng · 24 chiếc",
-        price: 3190000,
-        oldPrice: 3500000,
-        save: "Tiết kiệm 9%",
-        fallbackImg: "image/gprox.jpg",
-        images: [
-          "image/gprox.jpg",
-          "https://images.unsplash.com/photo-1615663245857-ac93bb7c39e7?auto=format&fit=crop&w=1000&q=80"
-        ],
-        desc: "Chuột gaming siêu nhẹ dưới 63g được tin dùng bởi các tuyển thủ eSports chuyên nghiệp. Trang bị cảm biến HERO 25K siêu chính xác cùng công nghệ không dây LIGHTSPEED độ trễ 1ms.",
-        options: [
-          {
-            label: "Màu sắc",
-            items: [
-              { text: "Đen (Black)", extra: 0, active: true },
-              { text: "Trắng (White)", extra: 0 }
-            ]
-          }
-        ],
-        specs: [
-          ["Trọng lượng", "< 63 gram"],
-          ["Cảm biến", "HERO 25K (100 - 25.600 DPI)"],
-          ["Kết nối", "LIGHTSPEED Wireless 2.4GHz"],
-          ["Thời lượng pin", "Lên đến 70 giờ liên tục"],
-          ["Feet chuột", "PTFE nguyên chất không pha"]
-        ]
-      },
-
-      "headset-71-surround": {
-        parentName: "Màn hình & Gear",
-        parentUrl: "gear.html",
-        category: "⚡ Gaming Gear · Âm thanh 7.1",
-        name: "Tai nghe Gaming HyperX Cloud II 7.1 Surround Red",
-        rating: "4.9 / 5 · 210 đánh giá",
-        stock: "Sẵn hàng · 36 chiếc",
-        price: 1990000,
-        oldPrice: 2290000,
-        save: "Tiết kiệm 13%",
-        fallbackImg: "image/tainghe.jpg",
-        images: [
-          "image/tainghe.jpg",
-          "https://images.unsplash.com/photo-1648241776507-7e3ae32698e6?auto=format&fit=crop&w=1000&q=80"
-        ],
-        desc: "Tai nghe gaming huyền thoại với card âm thanh USB giả lập 7.1 Surround tái tạo âm trường chi tiết, giúp định vị tiếng bước chân chuẩn xác trong mọi tựa game FPS.",
-        options: [],
-        specs: [
-          ["Driver", "Dynamic 53mm nam châm Neodymium"],
-          ["Âm thanh", "Giả lập 7.1 Surround qua USB Sound Card"],
-          ["Đệm tai", "Memory Foam bọc da êm ái"],
-          ["Microphone", "Tháo rời được, lọc ồn chủ động"],
-          ["Tương thích", "PC, PS5, Xbox, Nintendo Switch"]
-        ]
-      },
-
-      "monitor-lg-144hz": {
-        parentName: "Màn hình & Gear",
-        parentUrl: "gear.html",
-        category: "⚡ Màn hình Gaming · 144Hz IPS",
-        name: "Màn hình Gaming LG UltraGear 24\" 144Hz IPS 1ms",
-        rating: "4.8 / 5 · 42 đánh giá",
-        stock: "Sẵn hàng · 18 chiếc",
-        price: 3490000,
-        oldPrice: 3990000,
-        save: "Tiết kiệm 13%",
-        fallbackImg: "image/lg144hz.jpg",
-        images: [
-          "image/lg144hz.jpg",
-          "https://images.unsplash.com/photo-1614179924047-e1ab49a0a0cf?auto=format&fit=crop&w=1000&q=80"
-        ],
-        desc: "Màn hình gaming 24 inch tấm nền IPS 144Hz, tốc độ phản hồi 1ms MBR cho hình ảnh sắc nét, màu sắc chuẩn xác sRGB 99% và chuyển động mượt mà không bóng mờ.",
-        options: [],
-        specs: [
-          ["Kích thước", "23.8 inch (Full HD 1920x1080)"],
-          ["Tấm nền", "IPS · Góc nhìn 178°"],
-          ["Tần số quét", "144Hz · Phản hồi 1ms MBR"],
-          ["Đồng bộ khung hình", "AMD FreeSync Premium"],
-          ["Cổng kết nối", "2 x HDMI, 1 x DisplayPort, Audio Out"]
-        ]
-      },
-
-      "pc-office-nth02": {
-        parentName: "PC Build sẵn",
-        parentUrl: "pc-build.html",
-        category: "⚡ PC Văn phòng · Nhỏ gọn & Tiết kiệm",
-        name: "PC Office NTH-02 (Core i3 12100 / 8GB / 256GB SSD)",
-        rating: "4.8 / 5 · 45 đánh giá",
-        stock: "Sẵn hàng · 20 bộ",
-        price: 6490000,
-        oldPrice: 7200000,
-        save: "Tiết kiệm 10%",
-        fallbackImg: "image/pcoffice.jpg",
-        images: [
-          "image/pcoffice.jpg"
-        ],
-        desc: "Bộ PC văn phòng tối ưu chi phí với CPU Intel Core i3-12100 thế hệ 12 cho tốc độ phản hồi nhanh mượt các tác vụ Word, Excel, kế toán, học tập và giải trí nhẹ nhàng.",
-        options: [
-          {
-            label: "Tùy chọn RAM",
-            items: [
-              { text: "8GB DDR4 3200MHz", extra: 0, active: true },
-              { text: "16GB DDR4 3200MHz", extra: 550000 }
-            ]
-          },
-          {
-            label: "Tùy chọn SSD",
-            items: [
-              { text: "256GB NVMe", extra: 0, active: true },
-              { text: "512GB NVMe", extra: 450000 }
-            ]
-          }
-        ],
-        specs: [
-          ["Vi xử lý (CPU)", "Intel Core i3-12100 (4 nhân 8 luồng, up to 4.3GHz)"],
-          ["Bo mạch chủ (Mainboard)", "ASUS PRIME H610M-K D4"],
-          ["RAM", "Kingston 8GB DDR4 3200MHz"],
-          ["Ổ cứng (SSD)", "Kingston NV2 256GB M.2 NVMe"],
-          ["Đồ họa tích hợp", "Intel UHD Graphics 730"],
-          ["Nguồn máy tính (PSU)", "Xigmatek X-Power III 450W"],
-          ["Vỏ case", "Văn phòng Mini Tower nhỏ gọn"]
-        ]
-      },
-
-      "kb-akko-3098b": {
-        parentName: "Màn hình & Gear",
-        parentUrl: "gear.html",
-        category: "⚡ Gaming Gear · Bàn phím cơ",
-        name: "Bàn phím cơ AKKO 3098B Multi-modes",
-        rating: "4.9 / 5 · 112 đánh giá",
-        stock: "Sẵn hàng · 50 chiếc",
-        price: 1890000,
-        oldPrice: null,
-        save: "",
-        fallbackImg: "image/akko.jpg",
-        images: [
-          "image/akko.jpg"
-        ],
-        desc: "Bàn phím cơ layout 98 phím gọn gàng nhưng vẫn giữ đầy đủ cụm phím số Numpad. Hỗ trợ 3 chế độ kết nối không dây, keycap PBT Double-shot ASA Profile và Hot-swap 5 pin.",
-        options: [
-          {
-            label: "Switch",
-            items: [
-              { text: "AKKO CS Jelly White", extra: 0, active: true },
-              { text: "AKKO CS Jelly Pink", extra: 0 }
-            ]
-          }
-        ],
-        specs: [
-          ["Layout", "98 phím (Compact Full-size)"],
-          ["Kết nối", "USB Type-C / Bluetooth 5.0 / Wireless 2.4GHz"],
-          ["Keycap", "PBT Double-Shot, ASA Profile"],
-          ["Tính năng", "Hot-swap 5 pin, LED RGB, Foam tiêu âm"],
-          ["Pin", "3000mAh sạc qua cổng Type-C"]
-        ]
-      },
-
-      "monitor-dell-u2723qe": {
-        parentName: "Màn hình & Gear",
-        parentUrl: "gear.html",
-        category: "⚡ Màn hình Đồ họa · 4K IPS Black",
-        name: "Màn hình Dell UltraSharp U2723QE 27\" 4K",
-        rating: "5.0 / 5 · 88 đánh giá",
-        stock: "Sẵn hàng · 12 chiếc",
-        price: 12990000,
-        oldPrice: null,
-        save: "",
-        fallbackImg: "image/dell.jpg",
-        images: [
-          "image/dell.jpg"
-        ],
-        desc: "Màn hình đồ họa cao cấp 27 inch độ phân giải 4K UHD sử dụng công nghệ tấm nền IPS Black cho độ tương phản 2000:1 sâu vượt trội, chuẩn màu 98% DCI-P3 cùng hub USB-C sạc ngược 90W.",
-        options: [],
-        specs: [
-          ["Kích thước", "27 inch · Độ phân giải 4K UHD (3840x2160)"],
-          ["Tấm nền", "IPS Black · Độ tương phản 2000:1"],
-          ["Độ phủ màu", "100% sRGB, 100% Rec.709, 98% DCI-P3"],
-          ["Cổng kết nối", "USB-C (PD 90W), HDMI, DisplayPort, RJ45 LAN, USB Hub"],
-          ["Chân đế", "Xoay dọc 90°, nâng hạ độ cao linh hoạt"]
-        ]
-      },
-
-      "pc-creator-nth03": {
-        parentName: "PC Build sẵn",
-        parentUrl: "pc-build.html",
-        category: "⚡ PC Đồ họa · Render & Edit Video",
-        name: "PC Creator NTH-03 (i7 13700K / 32GB / RTX 4070)",
-        rating: "4.9 / 5 · 8 đánh giá",
-        stock: "Sẵn hàng · 3 bộ",
-        price: 32990000,
-        oldPrice: null,
-        save: "",
-        fallbackImg: "image/pcgaming.jpg",
-        images: [
-          "image/pcgaming.jpg"
-        ],
-        desc: "Cấu hình chuyên dụng cho nhà sáng tạo nội dung, dựng phim 4K Premiere/After Effects và thiết kế 3D với Intel Core i7-13700K 16 nhân kết hợp 32GB RAM và RTX 4070 12GB.",
-        options: [
-          {
-            label: "Tùy chọn RAM",
-            items: [
-              { text: "32GB DDR5 5600MHz", extra: 0, active: true },
-              { text: "64GB DDR5 5600MHz", extra: 2800000 }
-            ]
-          }
-        ],
-        specs: [
-          ["Vi xử lý (CPU)", "Intel Core i7-13700K (16 nhân 24 luồng, up to 5.4GHz)"],
-          ["Bo mạch chủ (Mainboard)", "MSI PRO Z790-P WIFI DDR5"],
-          ["Card đồ họa (VGA)", "ASUS Dual GeForce RTX 4070 12GB GDDR6X"],
-          ["RAM", "Kingston Fury Beast 32GB (2x16GB) DDR5 5600MHz"],
-          ["Ổ cứng (SSD)", "Samsung 980 PRO 1TB NVMe PCIe 4.0"],
-          ["Tản nhiệt", "Tản nhiệt nước AIO 240mm ARGB"],
-          ["Nguồn máy tính (PSU)", "MSI MAG A750GL 750W 80 Plus Gold"]
-        ]
-      },
-
-      "pc-gaming-nth04": {
-        parentName: "PC Build sẵn",
-        parentUrl: "pc-build.html",
-        category: "⚡ PC Gaming · AMD Ryzen 7000 Series",
-        name: "PC Gaming NTH-04 (Ryzen 5 7600 / 16GB / RX 7600)",
-        rating: "4.9 / 5 · 22 đánh giá",
-        stock: "Sẵn hàng · 8 bộ",
-        price: 17500000,
-        oldPrice: null,
-        save: "",
-        fallbackImg: "image/pcgaming.jpg",
-        images: [
-          "image/pcgaming.jpg"
-        ],
-        desc: "Bộ PC Gaming nền tảng AMD AM5 thế hệ mới với Ryzen 5 7600 và RX 7600 8GB, dễ dàng nâng cấp lâu dài và chiến mượt mọi tựa game eSports lẫn AAA Full HD.",
-        options: [
-          {
-            label: "Tùy chọn RAM",
-            items: [
-              { text: "16GB DDR5 5200MHz", extra: 0, active: true },
-              { text: "32GB DDR5 5200MHz", extra: 1400000 }
-            ]
-          }
-        ],
-        specs: [
-          ["Vi xử lý (CPU)", "AMD Ryzen 5 7600 (6 nhân 12 luồng, up to 5.1GHz)"],
-          ["Bo mạch chủ (Mainboard)", "MSI PRO B650M-P DDR5"],
-          ["Card đồ họa (VGA)", "SAPPHIRE PULSE AMD Radeon RX 7600 8GB"],
-          ["RAM", "Kingston Fury Beast 16GB DDR5 5200MHz"],
-          ["Ổ cứng (SSD)", "WD Black SN770 500GB NVMe Gen 4"],
-          ["Nguồn máy tính (PSU)", "MSI MAG A650BN 650W 80 Plus Bronze"]
-        ]
-      },
-
-      "mini-pc-nth05": {
-        parentName: "PC Build sẵn",
-        parentUrl: "pc-build.html",
-        category: "⚡ Mini PC · Văn phòng & Học tập",
-        name: "Mini PC NTH-05 (i5 13400 / 16GB / 512GB)",
-        rating: "4.8 / 5 · 16 đánh giá",
-        stock: "Sẵn hàng · 15 bộ",
-        price: 11200000,
-        oldPrice: null,
-        save: "",
-        fallbackImg: "image/pcoffice.jpg",
-        images: [
-          "image/pcoffice.jpg"
-        ],
-        desc: "PC nhỏ gọn tiết kiệm không gian bàn làm việc nhưng sở hữu sức mạnh từ Intel Core i5-13400 10 nhân 16 luồng và 16GB RAM đa nhiệm mượt mà.",
-        options: [
-          {
-            label: "Tùy chọn SSD",
-            items: [
-              { text: "512GB NVMe M.2", extra: 0, active: true },
-              { text: "1TB NVMe M.2", extra: 900000 }
-            ]
-          }
-        ],
-        specs: [
-          ["Vi xử lý (CPU)", "Intel Core i5-13400 (10 nhân 16 luồng, up to 4.6GHz)"],
-          ["Bo mạch chủ (Mainboard)", "ASUS PRIME B760M-K D4"],
-          ["RAM", "Corsair Vengeance LPX 16GB (2x8GB) DDR4 3200MHz"],
-          ["Ổ cứng (SSD)", "Kingston NV2 512GB M.2 NVMe"],
-          ["Nguồn máy tính (PSU)", "MSI MAG A550BN 550W"],
-          ["Vỏ case", "Case Mini Tower siêu gọn nhẹ"]
-        ]
-      },
-
-      "pc-workstation-nth06": {
-        parentName: "PC Build sẵn",
-        parentUrl: "pc-build.html",
-        category: "⚡ PC Workstation · Siêu máy trạm",
-        name: "PC Workstation NTH-06 (i9 14900K / 64GB / RTX 4090)",
-        rating: "5.0 / 5 · 5 đánh giá",
-        stock: "Sẵn hàng · 2 bộ",
-        price: 89990000,
-        oldPrice: null,
-        save: "",
-        fallbackImg: "image/pcgaming.jpg",
-        images: [
-          "image/pcgaming.jpg"
-        ],
-        desc: "Cỗ máy Workstation cao cấp nhất tại NTH PC dành cho Render 3D, kiến trúc, dựng phim 8K và huấn luyện AI với Core i9-14900K, 64GB DDR5 và RTX 4090 24GB.",
-        options: [
-          {
-            label: "Tùy chọn RAM",
-            items: [
-              { text: "64GB DDR5 6000MHz", extra: 0, active: true },
-              { text: "128GB DDR5 6000MHz", extra: 6500000 }
-            ]
-          }
-        ],
-        specs: [
-          ["Vi xử lý (CPU)", "Intel Core i9-14900K (24 nhân 32 luồng, up to 6.0GHz)"],
-          ["Bo mạch chủ (Mainboard)", "ASUS ROG MAXIMUS Z790 HERO"],
-          ["Card đồ họa (VGA)", "ASUS ROG Strix GeForce RTX 4090 OC 24GB GDDR6X"],
-          ["RAM", "Corsair Dominator Titanium 64GB DDR5 6000MHz"],
-          ["Ổ cứng (SSD)", "Samsung 990 PRO 2TB NVMe PCIe 4.0"],
-          ["Tản nhiệt", "Tản nhiệt nước AIO 360mm LCD"],
-          ["Nguồn máy tính (PSU)", "ASUS ROG Thor 1200W Platinum II"]
-        ]
-      }
-    };
-
-    document.addEventListener('DOMContentLoaded', () => {
       const formatVND = (num) => Number(num).toLocaleString('vi-VN') + 'đ';
 
-      // 1. Lấy ID sản phẩm từ URL (?id=...)
-      const urlParams = new URLSearchParams(window.location.search);
-      const productId = urlParams.get('id') || 'pc-gaming-nth01';
-      const item = PRODUCTS_DB[productId] || PRODUCTS_DB['pc-gaming-nth01'];
+      function getPriceBucket(price) {
+        if (price < 10000000) return 'under10';
+        if (price <= 20000000) return '10to20';
+        if (price <= 30000000) return '20to30';
+        return 'over30';
+      }
 
-      // 2. Đổ dữ liệu lên giao diện
-      document.title = `${item.name} - NTH PC`;
-
-      document.getElementById('pdp-crumbs').innerHTML = `
-        <a href="index.html">Trang chủ</a> <span class="sep">›</span>
-        <a href="${item.parentUrl}">${item.parentName}</a> <span class="sep">›</span>
-        <span>${item.name}</span>
-      `;
-
-      document.getElementById('pdp-category').innerText = item.category;
-      document.getElementById('pdp-title').innerText = item.name;
-      document.getElementById('pdp-rating').innerText = item.rating;
-      document.getElementById('pdp-desc').innerText = item.desc;
-      document.getElementById('pdp-stock').innerHTML = `
-        <span style="width:6px;height:6px;background:var(--emerald);border-radius:999px;display:inline-block"></span>
-        ${item.stock}
-      `;
-
-      // Ảnh chính & Gallery thu nhỏ
-      const mainImg = document.getElementById('main-img');
-      const thumbsWrap = document.getElementById('pdp-thumbs');
-
-      mainImg.src = item.images[0];
-      mainImg.alt = item.name;
-      mainImg.onerror = function () {
-        this.onerror = null;
-        this.src = item.fallbackImg;
-      };
-
-      thumbsWrap.innerHTML = item.images.map((src, idx) => `
-        <button type="button" class="thumb-btn ${idx === 0 ? 'is-active' : ''}">
-          <img src="${src}" alt="${item.name} ${idx + 1}" onerror="this.onerror=null;this.src='${item.fallbackImg}';" />
-        </button>
-      `).join('');
-
-      thumbsWrap.querySelectorAll('.thumb-btn').forEach(btn => {
-        btn.addEventListener('click', function () {
-          thumbsWrap.querySelectorAll('.thumb-btn').forEach(b => b.classList.remove('is-active'));
-          this.classList.add('is-active');
-          mainImg.src = this.querySelector('img').src;
-        });
-      });
-
-      // Giá bán
-      document.getElementById('pdp-price-row').innerHTML = `
-        <span class="now" id="product-price" data-base-price="${item.price}">${formatVND(item.price)}</span>
-        ${item.oldPrice ? `<span class="was">${formatVND(item.oldPrice)}</span>` : ''}
-        ${item.save ? `<span class="save">${item.save}</span>` : ''}
-      `;
-
-      // Các nút tùy chọn (Options)
-      const optionsContainer = document.getElementById('pdp-options-container');
-      optionsContainer.innerHTML = item.options.map(opt => {
-        const btnsHtml = opt.items.map(choice => {
-          const extraLabel = choice.extra > 0
-            ? ` · +${formatVND(choice.extra)}`
-            : (choice.extra < 0 ? ` · -${formatVND(Math.abs(choice.extra))}` : '');
-          return `<button type="button" class="option-btn ${choice.active ? 'is-active' : ''}" data-price="${choice.extra}">${choice.text}${extraLabel}</button>`;
-        }).join('');
-
-        return `
-          <div class="option-block">
-            <div class="label">${opt.label}</div>
-            <div class="option-pills">${btnsHtml}</div>
-          </div>
-        `;
-      }).join('');
-
-      // Bảng thông số kỹ thuật
-      document.getElementById('specs-tbody').innerHTML = item.specs.map((row, idx) => `
-        <tr style="${idx < item.specs.length - 1 ? 'border-bottom: 1px solid var(--rule)' : ''}">
-          <td style="padding: var(--s4) 0; color: var(--fg-mute); font-family: var(--ff-mono); font-size: var(--text-xs); letter-spacing: 0.06em; text-transform: uppercase; width: 40%">${row[0]}</td>
-          <td style="padding: var(--s4) 0; font-weight: 600">${row[1]}</td>
-        </tr>
-      `).join('');
-
-      // 3. Cập nhật giá theo tùy chọn và số lượng
-      const priceEl = document.getElementById('product-price');
-      const oldPriceEl = document.querySelector('#pdp-price-row .was');
-      const qtyInput = document.querySelector('.pdp-cta .qty input');
-      const basePrice = item.price;
-      const baseOldPrice = item.oldPrice || 0;
-
-      const updatePrice = () => {
-        let unitPrice = basePrice;
-        let extraSum = 0;
-        optionsContainer.querySelectorAll('.option-btn.is-active').forEach(btn => {
-          extraSum += parseInt(btn.getAttribute('data-price') || 0, 10);
-        });
-        unitPrice += extraSum;
-
-        let qty = parseInt(qtyInput?.value, 10);
-        if (isNaN(qty) || qty < 1) qty = 1;
-
-        priceEl.dataset.unitPrice = unitPrice;
-        priceEl.innerText = formatVND(unitPrice * qty);
-        if (oldPriceEl && baseOldPrice > 0) {
-          oldPriceEl.innerText = formatVND((baseOldPrice + extraSum) * qty);
-        }
-      };
-
-      optionsContainer.querySelectorAll('.option-block').forEach(block => {
-        const btns = block.querySelectorAll('.option-btn');
-        btns.forEach(btn => {
-          btn.addEventListener('click', function () {
-            btns.forEach(b => b.classList.remove('is-active'));
-            this.classList.add('is-active');
-            updatePrice();
-          });
-        });
-      });
-
-      document.querySelectorAll('.pdp-cta .qty button').forEach(btn => {
-        btn.addEventListener('click', () => {
-          updatePrice();
-        });
-      });
-
-      if (qtyInput) {
-        qtyInput.addEventListener('input', updatePrice);
-        qtyInput.addEventListener('change', () => {
-          let val = parseInt(qtyInput.value, 10);
-          if (isNaN(val) || val < 1) qtyInput.value = 1;
-          updatePrice();
+      function updateFilterCounts() {
+        document.querySelectorAll('[data-count]').forEach(el => {
+          const [key, val] = el.dataset.count.split(':');
+          const count = PC_CATALOG.filter(item => {
+            if (key === 'price') return getPriceBucket(item.price) === val;
+            return item[key] === val;
+          }).length;
+          el.textContent = count;
         });
       }
 
-      updatePrice();
-    });
+      function getFilteredAndSortedProducts() {
+        let list = PC_CATALOG.filter(item => {
+          const matchKeyword = !searchKeyword || item.name.toLowerCase().includes(searchKeyword);
+          const matchUsage = activeFilters.usage.length === 0 || activeFilters.usage.includes(item.usage);
+          const matchPrice = activeFilters.price.length === 0 || activeFilters.price.includes(getPriceBucket(item.price));
+          const matchCpu = activeFilters.cpu.length === 0 || activeFilters.cpu.includes(item.cpu);
+          const matchVga = activeFilters.vga.length === 0 || activeFilters.vga.includes(item.vga);
+          return matchKeyword && matchUsage && matchPrice && matchCpu && matchVga;
+        });
+
+        if (sortMode === 'price-asc') {
+          list = [...list].sort((a, b) => a.price - b.price);
+        } else if (sortMode === 'price-desc') {
+          list = [...list].sort((a, b) => b.price - a.price);
+        } else if (sortMode === 'newest') {
+          list = [...list].reverse();
+        } else {
+          list = [...list].sort((a, b) => b.sold - a.sold);
+        }
+        return list;
+      }
+
+      function renderCatalog(scrollToTop = false) {
+        const filtered = getFilteredAndSortedProducts();
+        const totalItems = filtered.length;
+        const totalPages = Math.max(1, Math.ceil(totalItems / ITEMS_PER_PAGE));
+
+        if (currentPage > totalPages) currentPage = totalPages;
+        if (currentPage < 1) currentPage = 1;
+
+        const startIdx = (currentPage - 1) * ITEMS_PER_PAGE;
+        const endIdx = Math.min(startIdx + ITEMS_PER_PAGE, totalItems);
+        const pageItems = filtered.slice(startIdx, endIdx);
+
+        const summaryEl = document.getElementById('catalog-summary');
+        if (totalItems === 0) {
+          summaryEl.innerHTML = 'Không tìm thấy cấu hình PC nào phù hợp bộ lọc';
+        } else {
+          summaryEl.innerHTML = `Hiển thị <strong>${startIdx + 1}–${endIdx}</strong> trong <strong>${totalItems}</strong> cấu hình PC (Trang <strong>${currentPage}/${totalPages}</strong>)`;
+        }
+
+        const gridEl = document.getElementById('pc-products-grid');
+        if (pageItems.length === 0) {
+          gridEl.innerHTML = `
+            <div style="grid-column: 1 / -1; text-align: center; padding: 48px 20px; background: #FFFFFF; border-radius: 20px; border: 1px solid rgba(0,0,0,0.06);">
+              <div style="font-size: 17px; font-weight: 700; margin-bottom: 8px;">Chưa có cấu hình PC khớp tiêu chí bạn chọn</div>
+              <div style="font-size: 13.5px; color: #6E6E73; margin-bottom: 16px;">Hãy thử bỏ bớt điều kiện lọc hoặc đặt lại bộ lọc mặc định.</div>
+              <button type="button" class="btn btn--indigo" id="empty-reset-btn">Xem tất cả 18 cấu hình PC</button>
+            </div>
+          `;
+          const emptyReset = document.getElementById('empty-reset-btn');
+          if (emptyReset) emptyReset.addEventListener('click', resetAllFilters);
+        } else {
+          gridEl.innerHTML = pageItems.map(p => `
+            <article class="product-card">
+              <div class="img-wrap">
+                ${p.badge ? `<span class="badge ${p.badgeType}">${p.badge}</span>` : ''}
+                <button type="button" class="wishlist" aria-label="Yêu thích">♡</button>
+                <a href="product.html?id=${encodeURIComponent(p.id)}" style="display:block;width:100%;height:100%;">
+                  <img src="${p.img}" alt="${p.name}" loading="lazy" onerror="this.onerror=null;this.src='image/pcgaming.jpg';" />
+                </a>
+              </div>
+              <div class="stock"><span class="dot"></span>Còn hàng · ${p.stock} bộ</div>
+              <a href="product.html?id=${encodeURIComponent(p.id)}" class="name">${p.name}</a>
+              <div class="price">
+                <span class="now">${formatVND(p.price)}</span>
+                ${p.oldPrice ? `<span class="was">${formatVND(p.oldPrice)}</span>` : ''}
+              </div>
+              <div class="stars">${p.rating} <span class="count">(${p.reviews})</span></div>
+              <button type="button" class="btn add-pc-cart-btn" data-id="${p.id}">Thêm vào giỏ →</button>
+            </article>
+          `).join('');
+        }
+
+        const paginationEl = document.getElementById('pc-pagination');
+        if (totalItems === 0) {
+          paginationEl.innerHTML = '';
+        } else {
+          let html = `
+            <button type="button" class="page-btn" data-page="${currentPage - 1}" ${currentPage === 1 ? 'disabled' : ''} aria-label="Trang trước">‹</button>
+          `;
+
+          for (let page = 1; page <= totalPages; page++) {
+            html += `
+              <button type="button" class="page-btn ${page === currentPage ? 'is-active' : ''}" data-page="${page}" ${page === currentPage ? 'aria-current="page"' : ''}>
+                ${page}
+              </button>
+            `;
+          }
+
+          html += `
+            <button type="button" class="page-btn" data-page="${currentPage + 1}" ${currentPage === totalPages ? 'disabled' : ''} aria-label="Trang sau">›</button>
+            <span class="page-info-tag">Trang ${currentPage} / ${totalPages}</span>
+          `;
+          paginationEl.innerHTML = html;
+        }
+
+        if (scrollToTop) {
+          const target = document.getElementById('catalog-main-area');
+          if (target) {
+            target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          }
+        }
+      }
+
+      function readCheckboxesAndFilter() {
+        activeFilters = {
+          usage: Array.from(document.querySelectorAll('input[name="usage"]:checked')).map(i => i.value),
+          price: Array.from(document.querySelectorAll('input[name="price"]:checked')).map(i => i.value),
+          cpu: Array.from(document.querySelectorAll('input[name="cpu"]:checked')).map(i => i.value),
+          vga: Array.from(document.querySelectorAll('input[name="vga"]:checked')).map(i => i.value)
+        };
+        currentPage = 1;
+        renderCatalog(true);
+      }
+
+      function resetAllFilters() {
+        document.querySelectorAll('.filter-card input[type="checkbox"]').forEach(cb => {
+          cb.checked = false;
+        });
+        document.getElementById('pc-search-input').value = '';
+        searchKeyword = '';
+        activeFilters = { usage: [], price: [], cpu: [], vga: [] };
+        currentPage = 1;
+        renderCatalog(true);
+      }
+
+      function updateCartBadge() {
+        try {
+          const cart = JSON.parse(localStorage.getItem(CART_KEY) || '[]');
+          const totalQty = Array.isArray(cart)
+            ? cart.reduce((sum, item) => sum + (parseInt(item.qty, 10) || 1), 0)
+            : 0;
+          const badge = document.getElementById('header-cart-count');
+          if (badge) badge.textContent = totalQty;
+        } catch (e) {}
+      }
+
+      document.getElementById('pc-pagination').addEventListener('click', (e) => {
+        const btn = e.target.closest('.page-btn');
+        if (!btn || btn.disabled) return;
+        const targetPage = parseInt(btn.dataset.page, 10);
+        if (!Number.isNaN(targetPage) && targetPage !== currentPage) {
+          currentPage = targetPage;
+          renderCatalog(true);
+        }
+      });
+
+      document.getElementById('pc-products-grid').addEventListener('click', (e) => {
+        const wishBtn = e.target.closest('.wishlist');
+        if (wishBtn) {
+          const active = wishBtn.classList.toggle('is-active');
+          wishBtn.textContent = active ? '♥' : '♡';
+          return;
+        }
+
+        const addBtn = e.target.closest('.add-pc-cart-btn');
+        if (addBtn) {
+          const prod = PC_CATALOG.find(item => item.id === addBtn.dataset.id);
+          if (!prod) return;
+
+          let cart = [];
+          try {
+            cart = JSON.parse(localStorage.getItem(CART_KEY) || '[]');
+            if (!Array.isArray(cart)) cart = [];
+          } catch (err) {
+            cart = [];
+          }
+
+          const existing = cart.find(c => c.id === prod.id || c.name === prod.name);
+          if (existing) {
+            existing.qty = (parseInt(existing.qty, 10) || 1) + 1;
+          } else {
+            cart.push({
+              id: prod.id,
+              name: prod.name,
+              price: prod.price,
+              img: prod.img,
+              qty: 1
+            });
+          }
+
+          localStorage.setItem(CART_KEY, JSON.stringify(cart));
+          updateCartBadge();
+          window.location.href = 'cart.html';
+        }
+      });
+
+      
+      document.getElementById('apply-filter-btn').addEventListener('click', readCheckboxesAndFilter);
+      document.getElementById('reset-filter-btn').addEventListener('click', resetAllFilters);
+
+      document.querySelectorAll('.filter-card input[type="checkbox"]').forEach(cb => {
+        cb.addEventListener('change', readCheckboxesAndFilter);
+      });
+
+      document.getElementById('pc-sort-select').addEventListener('change', (e) => {
+        sortMode = e.target.value;
+        currentPage = 1;
+        renderCatalog(false);
+      });
+
+      document.getElementById('pc-search-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        searchKeyword = document.getElementById('pc-search-input').value.trim().toLowerCase();
+        currentPage = 1;
+        renderCatalog(true);
+      });
+
+      document.getElementById('pc-search-input').addEventListener('input', (e) => {
+        searchKeyword = e.target.value.trim().toLowerCase();
+        currentPage = 1;
+        renderCatalog(false);
+      });
+
+      
+      try {
+        if (sessionStorage.getItem('nthpc_customer_auth') === 'true') {
+          const user = JSON.parse(sessionStorage.getItem('nthpc_customer_user') || 'null');
+          if (user && user.name) {
+            const headerBox = document.getElementById('header-auth-box');
+            const drawerBox = document.getElementById('drawer-auth-box');
+            if (headerBox) {
+              headerBox.innerHTML = `<a href="customer-orders.html" class="auth-link auth-link--login" title="Xem hóa đơn đã mua">👤 ${user.name}</a>`;
+            }
+            if (drawerBox) {
+              drawerBox.style.gridTemplateColumns = '1fr';
+              drawerBox.innerHTML = `<a href="customer-orders.html" class="btn" style="justify-content:center; border:1px solid rgba(0,0,0,0.12);">👤 ${user.name} · Đơn hàng</a>`;
+            }
+          }
+        }
+      } catch (e) {}
+
+      updateFilterCounts();
+      updateCartBadge();
+      renderCatalog(false);
+    })();
   </script>
 </body>
 
