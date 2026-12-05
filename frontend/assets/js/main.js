@@ -744,3 +744,464 @@ document.addEventListener('click', function (e) {
   }
 });
 })();
+/* ==========================================================================
+   ĐỒNG BỘ GIÁ BÁN, TỒN KHO & THANH TÌM KIẾM MƯỢT MÀ TOÀN TRANG
+   ========================================================================== */
+(function () {
+  const OVERRIDES_KEY = 'nthpc_product_overrides';
+  const STAFF_INV_KEY = 'nthpc_staff_inventory';
+  const HOME_IMAGES_KEY = 'nthpc_home_images';
+
+  const BASE_SEARCH_CATALOG = [
+    { id: 'pc-gaming-nth01', name: 'PC Gaming NTH-01 (i5 12400F / 16GB / RTX 3060)', category: 'PC Build sẵn', price: 14990000, oldPrice: 16500000, stock: 15, img: 'https://images.pexels.com/photos/33693626/pexels-photo-33693626.jpeg?auto=compress&cs=tinysrgb&w=900', fallback: 'image/pcgaming.jpg' },
+    { id: 'vga-rtx4070ti', name: 'VGA ASUS ROG Strix GeForce RTX 4070 Ti', category: 'Linh kiện PC', price: 24590000, oldPrice: 26990000, stock: 8, img: 'image/images (1).jpg', fallback: 'image/rtx4070ti.jpg' },
+    { id: 'pc-office-nth02', name: 'PC Office NTH-02 (i3 12100 / 8GB / 256GB SSD)', category: 'PC Build sẵn', price: 6490000, oldPrice: 7200000, stock: 20, img: 'image/pcoffice.jpg', fallback: 'image/pcoffice.jpg' },
+    { id: 'kb-akko-3098b', name: 'Bàn phím cơ AKKO 3098B Multi-modes', category: 'Màn hình & Gear', price: 1890000, oldPrice: null, stock: 50, img: 'image/akko.jpg', fallback: 'image/akko.jpg' },
+    { id: 'monitor-dell-u2723qe', name: 'Màn hình Dell UltraSharp U2723QE 27" 4K', category: 'Màn hình & Gear', price: 12990000, oldPrice: null, stock: 12, img: 'image/dell.jpg', fallback: 'image/dell.jpg' },
+    { id: 'aio-corsair', name: 'Tản nhiệt nước AIO Corsair', category: 'Linh kiện PC', price: 3290000, oldPrice: 3690000, stock: 12, img: 'image/cooler.jpg', fallback: 'image/cooler.jpg' },
+    { id: 'ram-kingston-fury-16gb', name: 'RAM Kingston Fury 16GB DDR5', category: 'Linh kiện PC', price: 1590000, oldPrice: 1850000, stock: 8, img: 'image/ram.jpg', fallback: 'image/ram.jpg' },
+    { id: 'mouse-razer-dav3', name: 'Chuột Razer DeathAdder V3 Pro', category: 'Màn hình & Gear', price: 3490000, oldPrice: null, stock: 24, img: 'image/gprox.jpg', fallback: 'image/gprox.jpg' },
+    { id: 'headset-71-surround', name: 'Tai nghe HyperX Cloud II', category: 'Màn hình & Gear', price: 1990000, oldPrice: null, stock: 36, img: 'image/tainghe.jpg', fallback: 'image/tainghe.jpg' },
+    { id: 'pc-creator-nth03', name: 'PC Creator NTH-03 (i7 13700K / 32GB / RTX 4070)', category: 'PC Build sẵn', price: 32990000, oldPrice: null, stock: 5, img: 'https://images.pexels.com/photos/33644852/pexels-photo-33644852.jpeg?auto=compress&cs=tinysrgb&w=900', fallback: 'image/corei9.jpg' },
+    { id: 'pc-gaming-corei9', name: 'PC Workstation NTH-06 (i9 14900K / 64GB / RTX 4090)', category: 'PC Build sẵn', price: 54990000, oldPrice: 59990000, stock: 3, img: 'https://images.unsplash.com/photo-1587202372583-49330a15584d?auto=format&fit=crop&w=900&q=80', fallback: 'image/corei9.jpg' },
+    { id: 'kb-aula-f87', name: 'Bàn phím cơ không dây Aula F87', category: 'Màn hình & Gear', price: 990000, oldPrice: 1200000, stock: 45, img: 'https://images.unsplash.com/photo-1538481199705-c710c4e965fc?auto=format&fit=crop&w=900&q=80', fallback: 'image/aulaf87.jpg' },
+    { id: 'mouse-logitech-gprox', name: 'Chuột Gaming Logitech G Pro X Superlight', category: 'Màn hình & Gear', price: 3190000, oldPrice: 3500000, stock: 24, img: 'https://images.unsplash.com/photo-1615663245857-ac93bb7c39e7?auto=format&fit=crop&w=900&q=80', fallback: 'image/gprox.jpg' },
+    { id: 'monitor-lg-144hz', name: 'Màn hình Gaming LG UltraGear 24" 144Hz', category: 'Màn hình & Gear', price: 3490000, oldPrice: null, stock: 18, img: 'https://images.unsplash.com/photo-1614179924047-e1ab49a0a0cf?auto=format&fit=crop&w=900&q=80', fallback: 'image/lg144hz.jpg' }
+  ];
+
+  function normalizeVN(str) {
+    return (str || '')
+      .toLowerCase()
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .replace(/đ/g, 'd')
+      .trim();
+  }
+
+  function formatVND(num) {
+    return Number(num).toLocaleString('vi-VN') + 'đ';
+  }
+
+  function detectProductId(nameText) {
+    const n = (nameText || '').toLowerCase();
+    if (n.includes('nth-01')) return 'pc-gaming-nth01';
+    if (n.includes('nth-02')) return 'pc-office-nth02';
+    if (n.includes('nth-03')) return 'pc-creator-nth03';
+    if (n.includes('nth-04')) return 'pc-gaming-nth04';
+    if (n.includes('nth-05')) return 'pc-mini-nth05';
+    if (n.includes('nth-06') || n.includes('14900k')) return 'pc-gaming-corei9';
+    if (n.includes('nth-07')) return 'pc-gaming-nth07';
+    if (n.includes('nth-08')) return 'pc-gaming-nth08';
+    if (n.includes('nth-09')) return 'pc-office-nth09';
+    if (n.includes('nth-10')) return 'pc-gaming-nth10';
+    if (n.includes('nth-11')) return 'pc-creator-nth11';
+    if (n.includes('nth-12')) return 'pc-gaming-nth12';
+    if (n.includes('nth-13')) return 'pc-office-nth13';
+    if (n.includes('nth-14')) return 'pc-gaming-nth14';
+    if (n.includes('nth-15')) return 'pc-creator-nth15';
+    if (n.includes('nth-16')) return 'pc-gaming-nth16';
+    if (n.includes('nth-17')) return 'pc-office-nth17';
+    if (n.includes('nth-18')) return 'pc-workstation-nth18';
+    if (n.includes('4070 ti')) return 'vga-rtx4070ti';
+    if (n.includes('4060')) return 'vga-rtx4060';
+    if (n.includes('14600k')) return 'cpu-i5-14600k';
+    if (n.includes('7800x3d')) return 'cpu-r7-7800x3d';
+    if (n.includes('b760m')) return 'main-b760m';
+    if (n.includes('kingston') || n.includes('ddr5')) return 'ram-kingston-fury-16gb';
+    if (n.includes('corsair') && n.includes('ram')) return 'ram-corsair-ddr4';
+    if (n.includes('980 pro') || n.includes('ssd')) return 'ssd-samsung-980-pro-1tb';
+    if (n.includes('a750gl') || n.includes('nguồn')) return 'psu-msi-750w';
+    if (n.includes('h100i') || n.includes('tản nhiệt') || n.includes('aio corsair')) return 'aio-corsair';
+    if (n.includes('aula f87')) return 'kb-aula-f87';
+    if (n.includes('g pro x') || n.includes('superlight')) return 'mouse-logitech-gprox';
+    if (n.includes('razer') || n.includes('deathadder')) return 'mouse-razer-dav3';
+    if (n.includes('ultragear') || n.includes('144hz')) return 'monitor-lg-144hz';
+    if (n.includes('hyperx') || n.includes('cloud ii')) return 'headset-71-surround';
+    if (n.includes('akko') || n.includes('3098b')) return 'kb-akko-3098b';
+    if (n.includes('dell') || n.includes('u2723qe')) return 'monitor-dell-u2723qe';
+    return '';
+  }
+
+  function getMergedOverrides() {
+    let overrides = {};
+    try {
+      overrides = JSON.parse(localStorage.getItem(OVERRIDES_KEY) || '{}') || {};
+    } catch (e) {
+      overrides = {};
+    }
+    try {
+      const inv = JSON.parse(localStorage.getItem(STAFF_INV_KEY) || 'null');
+      if (Array.isArray(inv)) {
+        inv.forEach((item) => {
+          const id = item.id || detectProductId(item.name);
+          if (!id) return;
+          overrides[id] = Object.assign({}, overrides[id] || {}, {
+            id,
+            name: item.name,
+            category: item.category,
+            price: Number(item.price),
+            stock: Number(item.stock),
+            img: item.img
+          });
+        });
+      }
+    } catch (e) {}
+    return overrides;
+  }
+
+  function getSyncedSearchCatalog() {
+    const overrides = getMergedOverrides();
+    const map = new Map();
+
+    BASE_SEARCH_CATALOG.forEach((p) => {
+      const ov = overrides[p.id];
+      map.set(p.id, ov ? Object.assign({}, p, {
+        price: typeof ov.price === 'number' && ov.price > 0 ? ov.price : p.price,
+        stock: typeof ov.stock === 'number' && ov.stock >= 0 ? ov.stock : p.stock,
+        img: ov.img || p.img
+      }) : Object.assign({}, p));
+    });
+
+    Object.keys(overrides).forEach((id) => {
+      if (!map.has(id) && overrides[id] && overrides[id].name) {
+        map.set(id, overrides[id]);
+      }
+    });
+
+    return Array.from(map.values());
+  }
+
+  let isApplying = false;
+  function applyStaffOverrides() {
+    if (isApplying) return;
+    isApplying = true;
+    try {
+      const overrides = getMergedOverrides();
+      const capturedImages = {};
+
+      // 1. Đồng bộ các thẻ .product-card (Trang chủ, PC Build, Linh kiện, Gear)
+      document.querySelectorAll('.product-card').forEach((card) => {
+        const nameEl = card.querySelector('.name');
+        const imgEl = card.querySelector('img');
+        if (!nameEl) return;
+
+        const prodId = card.dataset.id || detectProductId(nameEl.textContent);
+        if (!prodId) return;
+        card.dataset.id = prodId;
+
+        if (imgEl && imgEl.getAttribute('src')) {
+          capturedImages[prodId] = imgEl.getAttribute('src');
+        }
+
+        const item = overrides[prodId];
+        if (!item) return;
+
+        if (typeof item.price === 'number' && item.price > 0) {
+          const priceNowEl = card.querySelector('.price .now');
+          if (priceNowEl) {
+            const newPriceText = formatVND(item.price);
+            if (priceNowEl.textContent !== newPriceText) {
+              priceNowEl.textContent = newPriceText;
+            }
+          }
+        }
+
+        if (typeof item.stock === 'number' && item.stock >= 0) {
+          const stockEl = card.querySelector('.stock');
+          if (stockEl) {
+            const unit = prodId.startsWith('pc-') || prodId.startsWith('mini-') ? 'bộ' : 'chiếc';
+            const nextHtml = item.stock === 0
+              ? '<span class="dot" style="background:#DC2626;"></span>Hết hàng · 0'
+              : `<span class="dot"></span>Còn hàng · ${item.stock} ${unit}`;
+            if (stockEl.innerHTML !== nextHtml) {
+              stockEl.innerHTML = nextHtml;
+              stockEl.style.color = item.stock === 0 ? '#DC2626' : '';
+            }
+          }
+        }
+      });
+
+      // 2. Đồng bộ các thẻ .compact-card (Mục "Gợi ý cho bạn" trên Trang chủ)
+      document.querySelectorAll('.compact-card').forEach((card) => {
+        const nameEl = card.querySelector('.name');
+        const imgEl = card.querySelector('img');
+        if (!nameEl) return;
+
+        const prodId = card.dataset.id || detectProductId(nameEl.textContent);
+        if (!prodId) return;
+        card.dataset.id = prodId;
+
+        if (imgEl && imgEl.getAttribute('src')) {
+          capturedImages[prodId] = imgEl.getAttribute('src');
+        }
+
+        const item = overrides[prodId];
+        if (!item) return;
+
+        if (typeof item.price === 'number' && item.price > 0) {
+          const priceEl = card.querySelector('.price');
+          if (priceEl) {
+            const newPriceText = formatVND(item.price);
+            if (priceEl.textContent !== newPriceText) {
+              priceEl.textContent = newPriceText;
+            }
+          }
+        }
+
+        if (typeof item.stock === 'number' && item.stock >= 0) {
+          const stockEl = card.querySelector('.stock');
+          if (stockEl) {
+            const nextText = item.stock === 0 ? 'HẾT HÀNG · 0' : `CÒN HÀNG · ${item.stock}`;
+            if (stockEl.textContent !== nextText) {
+              stockEl.textContent = nextText;
+              stockEl.style.color = item.stock === 0 ? '#DC2626' : '';
+            }
+          }
+        }
+      });
+
+      if (Object.keys(capturedImages).length > 0) {
+        try {
+          const prev = JSON.parse(localStorage.getItem(HOME_IMAGES_KEY) || '{}') || {};
+          localStorage.setItem(HOME_IMAGES_KEY, JSON.stringify(Object.assign({}, prev, capturedImages)));
+        } catch (e) {}
+      }
+    } finally {
+      isApplying = false;
+    }
+  }
+
+  /* ========================================================================
+     THANH TÌM KIẾM MƯỢT MÀ (LIVE AUTOCOMPLETE + ĐỒNG BỘ GIÁ & TỒN KHO)
+     ======================================================================== */
+  function initSmoothSearchbar() {
+    const form = document.querySelector('.site-header .search');
+    if (!form || form.dataset.smoothInit === '1') return;
+    form.dataset.smoothInit = '1';
+
+    const oldInput = form.querySelector('input');
+    if (!oldInput) return;
+
+    // Tạo lại input sạch để tránh xung đột với listener cũ
+    const input = oldInput.cloneNode(true);
+    oldInput.parentNode.replaceChild(input, oldInput);
+
+    // Nút xóa nhanh (✕)
+    const clearBtn = document.createElement('button');
+    clearBtn.type = 'button';
+    clearBtn.className = 'search-clear-btn';
+    clearBtn.setAttribute('aria-label', 'Xóa từ khóa');
+    clearBtn.textContent = '✕';
+    form.appendChild(clearBtn);
+
+    // Khung dropdown kết quả
+    const dropdown = document.createElement('div');
+    dropdown.className = 'search-dropdown';
+    dropdown.setAttribute('role', 'listbox');
+    form.appendChild(dropdown);
+
+    let activeIndex = -1;
+    let currentMatches = [];
+    let debounceTimer = null;
+
+    function highlightMatch(text, rawQuery) {
+      const q = (rawQuery || '').trim();
+      if (!q) return text;
+      const escaped = q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      return text.replace(new RegExp(`(${escaped})`, 'gi'), '<mark>$1</mark>');
+    }
+
+    function openDropdown() {
+      dropdown.classList.add('is-open');
+    }
+
+    function closeDropdown() {
+      dropdown.classList.remove('is-open');
+      activeIndex = -1;
+    }
+
+    function updateFocusedItem() {
+      const items = dropdown.querySelectorAll('.search-result-item');
+      items.forEach((el, i) => {
+        el.classList.toggle('is-focused', i === activeIndex);
+        if (i === activeIndex) {
+          el.scrollIntoView({ block: 'nearest' });
+        }
+      });
+    }
+
+    function renderDropdown() {
+      const rawVal = input.value;
+      const normQuery = normalizeVN(rawVal);
+      clearBtn.classList.toggle('is-visible', rawVal.length > 0);
+      activeIndex = -1;
+
+      const catalog = getSyncedSearchCatalog();
+
+      if (!normQuery) {
+        currentMatches = [];
+        const tags = ['PC Gaming', 'RTX 4070 Ti', 'AKKO 3098B', 'RAM DDR5', 'Màn hình 4K', 'Aula F87'];
+        dropdown.innerHTML = `
+          <div class="search-dd-header">
+            <span>Từ khóa tìm kiếm nhanh</span>
+            <span>Giá &amp; kho cập nhật trực tiếp</span>
+          </div>
+          <div class="search-quick-tags">
+            ${tags.map(t => `<button type="button" class="search-tag-chip" data-tag="${t}">${t}</button>`).join('')}
+          </div>
+        `;
+        openDropdown();
+        return;
+      }
+
+      const tokens = normQuery.split(/\s+/).filter(Boolean);
+      currentMatches = catalog.filter((item) => {
+        const haystack = normalizeVN(`${item.name} ${item.category} ${item.price}`);
+        return tokens.every(tk => haystack.includes(tk));
+      });
+
+      if (currentMatches.length === 0) {
+        dropdown.innerHTML = `
+          <div class="search-empty">
+            Không tìm thấy sản phẩm phù hợp với <strong>"${rawVal.replace(/</g, '&lt;')}"</strong>.
+          </div>
+        `;
+        openDropdown();
+        return;
+      }
+
+      dropdown.innerHTML = `
+        <div class="search-dd-header">
+          <span>Tìm thấy ${currentMatches.length} sản phẩm</span>
+          <span>Nhấn Enter để xem chi tiết</span>
+        </div>
+        <div class="search-results-list">
+          ${currentMatches.map((item) => {
+            const outOfStock = Number(item.stock) === 0;
+            const stockLabel = outOfStock ? 'Hết hàng' : `Còn ${item.stock} SP`;
+            return `
+              <a href="product.html?id=${encodeURIComponent(item.id)}" class="search-result-item" data-id="${item.id}" data-name="${item.name.replace(/"/g, '&quot;')}">
+                <img src="${item.img}" alt="${item.name.replace(/"/g, '&quot;')}" class="search-result-thumb" onerror="this.onerror=null;this.src='${item.fallback || 'image/pcgaming.jpg'}';" />
+                <div class="search-result-info">
+                  <div class="search-result-title">${highlightMatch(item.name, rawVal)}</div>
+                  <div class="search-result-meta">
+                    <span>${item.category || 'Sản phẩm'}</span>
+                    <span>·</span>
+                    <span class="search-stock-pill ${outOfStock ? 'is-out' : ''}">${stockLabel}</span>
+                  </div>
+                </div>
+                <div class="search-result-price">
+                  <span class="search-price-now">${formatVND(item.price)}</span>
+                  ${item.oldPrice && item.oldPrice > item.price ? `<span class="search-price-was">${formatVND(item.oldPrice)}</span>` : ''}
+                </div>
+              </a>
+            `;
+          }).join('')}
+        </div>
+      `;
+      openDropdown();
+    }
+
+    input.addEventListener('focus', renderDropdown);
+
+    input.addEventListener('input', () => {
+      clearTimeout(debounceTimer);
+      debounceTimer = setTimeout(renderDropdown, 100);
+    });
+
+    input.addEventListener('keydown', (e) => {
+      if (!dropdown.classList.contains('is-open')) return;
+      if (e.key === 'ArrowDown') {
+        e.preventDefault();
+        if (currentMatches.length > 0) {
+          activeIndex = (activeIndex + 1) % currentMatches.length;
+          updateFocusedItem();
+        }
+      } else if (e.key === 'ArrowUp') {
+        e.preventDefault();
+        if (currentMatches.length > 0) {
+          activeIndex = (activeIndex - 1 + currentMatches.length) % currentMatches.length;
+          updateFocusedItem();
+        }
+      } else if (e.key === 'Escape') {
+        closeDropdown();
+      } else if (e.key === 'Enter' && activeIndex >= 0 && currentMatches[activeIndex]) {
+        e.preventDefault();
+        const chosen = currentMatches[activeIndex];
+        try {
+          localStorage.setItem('nthpc_selected_product', JSON.stringify({ id: chosen.id, name: chosen.name }));
+        } catch (err) {}
+        window.location.href = 'product.html?id=' + encodeURIComponent(chosen.id);
+      }
+    });
+
+    clearBtn.addEventListener('click', () => {
+      input.value = '';
+      input.focus();
+      renderDropdown();
+    });
+
+    dropdown.addEventListener('click', (e) => {
+      const chip = e.target.closest('.search-tag-chip');
+      if (chip) {
+        input.value = chip.dataset.tag || '';
+        input.focus();
+        renderDropdown();
+        return;
+      }
+      const resItem = e.target.closest('.search-result-item');
+      if (resItem) {
+        try {
+          localStorage.setItem('nthpc_selected_product', JSON.stringify({
+            id: resItem.dataset.id,
+            name: resItem.dataset.name
+          }));
+        } catch (err) {}
+      }
+    });
+
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      renderDropdown();
+      if (currentMatches.length > 0) {
+        const target = activeIndex >= 0 ? currentMatches[activeIndex] : currentMatches[0];
+        try {
+          localStorage.setItem('nthpc_selected_product', JSON.stringify({ id: target.id, name: target.name }));
+        } catch (err) {}
+        window.location.href = 'product.html?id=' + encodeURIComponent(target.id);
+      }
+    }, true);
+
+    document.addEventListener('click', (e) => {
+      if (!form.contains(e.target)) {
+        closeDropdown();
+      }
+    });
+
+    // Tự động cập nhật ngay nếu trang Staff thay đổi giá/kho ở tab khác
+    window.addEventListener('storage', (e) => {
+      if (e.key === OVERRIDES_KEY || e.key === STAFF_INV_KEY) {
+        applyStaffOverrides();
+        if (dropdown.classList.contains('is-open')) {
+          renderDropdown();
+        }
+      }
+    });
+  }
+
+  document.addEventListener('DOMContentLoaded', () => {
+    applyStaffOverrides();
+    initSmoothSearchbar();
+
+    // Theo dõi khi người dùng bấm chuyển Tab sản phẩm trên Trang chủ để luôn giữ giá & tồn kho đã sửa
+    const productsGrid = document.querySelector('.products');
+    if (productsGrid) {
+      const observer = new MutationObserver(() => applyStaffOverrides());
+      observer.observe(productsGrid, { childList: true, subtree: true });
+    }
+  });
+
+  window.addEventListener('pageshow', applyStaffOverrides);
+  window.addEventListener('focus', applyStaffOverrides);
+})();
