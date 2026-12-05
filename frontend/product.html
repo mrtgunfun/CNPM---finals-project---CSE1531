@@ -48,6 +48,12 @@
       align-items: start;
     }
 
+    .detail-gallery-col {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
     .detail-media {
       position: relative;
       width: 100%;
@@ -64,6 +70,7 @@
       object-fit: cover;
       object-position: center;
       display: block;
+      transition: opacity 0.2s ease, transform 0.35s ease;
     }
 
     .detail-badge {
@@ -81,6 +88,96 @@
 
     .detail-badge.is-sale {
       background: #E11D48;
+    }
+
+    .gallery-counter {
+      position: absolute;
+      bottom: 12px;
+      right: 12px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      background: rgba(17, 24, 39, 0.72);
+      color: #FFFFFF;
+      backdrop-filter: blur(4px);
+      z-index: 2;
+    }
+
+    .gallery-nav-btn {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      border: 1px solid rgba(0, 0, 0, 0.08);
+      background: rgba(255, 255, 255, 0.92);
+      color: #1D1D1F;
+      font-size: 18px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+      transition: all 0.2s ease;
+      z-index: 2;
+    }
+
+    .gallery-nav-btn:hover {
+      background: #FFFFFF;
+      transform: translateY(-50%) scale(1.06);
+    }
+
+    .gallery-nav-btn--prev {
+      left: 12px;
+    }
+
+    .gallery-nav-btn--next {
+      right: 12px;
+    }
+
+    .detail-thumbs {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .thumb-btn {
+      position: relative;
+      padding: 0;
+      aspect-ratio: 4 / 3;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 2px solid rgba(0, 0, 0, 0.08);
+      background: #F3F4F6;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .thumb-btn img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center;
+      display: block;
+      opacity: 0.78;
+      transition: opacity 0.2s ease, transform 0.25s ease;
+    }
+
+    .thumb-btn:hover img {
+      opacity: 1;
+      transform: scale(1.04);
+    }
+
+    .thumb-btn.is-active {
+      border-color: var(--accent, #0066CC);
+      box-shadow: 0 4px 12px rgba(0, 102, 204, 0.22);
+    }
+
+    .thumb-btn.is-active img {
+      opacity: 1;
     }
 
     .detail-cat-tag {
@@ -466,73 +563,462 @@
       const CART_KEY = 'nthpc_cart';
       const formatVND = (n) => Number(n).toLocaleString('vi-VN') + 'đ';
 
-      // Danh mục đầy đủ: 18 PC Build + 10 Linh kiện + 6 Gear
+      // 18 CẤU HÌNH PC BUILD SẴN (Mỗi cấu hình có 3 góc ảnh thùng máy/dàn PC đồng nhất theo phân khúc)
       const DEFAULT_PCS = [
-        { id: 'pc-gaming-nth01', cat: 'pc', name: 'PC Gaming NTH-01 (i5 12400F / 16GB / RTX 3060)', price: 14990000, oldPrice: 16500000, badge: 'Hot', badgeType: '', stock: 15, rating: '★★★★★', reviews: 24, img: 'https://images.pexels.com/photos/33693626/pexels-photo-33693626.jpeg?auto=compress&cs=tinysrgb&w=900', fallback: 'image/pcgaming.jpg', desc: 'Cấu hình PC Gaming quốc dân chiến mượt các tựa game eSports và AAA ở độ phân giải Full HD High/Ultra Settings.', specs: [['CPU', 'Intel Core i5-12400F (6 nhân 12 luồng, up to 4.4GHz)'], ['Mainboard', 'B660M DDR4'], ['RAM', '16GB DDR4 3200MHz'], ['Card đồ họa', 'NVIDIA GeForce RTX 3060 12GB'], ['Ổ cứng', '512GB NVMe PCIe Gen 4'], ['Bảo hành', '36 tháng chính hãng từng linh kiện']] },
-        { id: 'pc-office-nth02', cat: 'pc', name: 'PC Office NTH-02 (i3 12100 / 8GB / 256GB SSD)', price: 6490000, oldPrice: 7200000, badge: 'Sale', badgeType: 'badge--sale', stock: 25, rating: '★★★★☆', reviews: 45, img: 'https://images.pexels.com/photos/31854223/pexels-photo-31854223.jpeg?auto=compress&cs=tinysrgb&w=900', fallback: 'image/pcoffice.jpg', desc: 'Bộ máy tính văn phòng bền bỉ, khởi động Windows trong 5 giây, xử lý mượt Word, Excel, kế toán và học tập trực tuyến.', specs: [['CPU', 'Intel Core i3-12100 (4 nhân 8 luồng, up to 4.3GHz)'], ['Mainboard', 'H610M DDR4'], ['RAM', '8GB DDR4 3200MHz'], ['Card đồ họa', 'Intel UHD Graphics 730'], ['Ổ cứng', '256GB SSD NVMe'], ['Bảo hành', '36 tháng chính hãng']] },
-        { id: 'pc-creator-nth03', cat: 'pc', name: 'PC Creator NTH-03 (i7 13700K / 32GB / RTX 4070)', price: 32990000, oldPrice: null, badge: '', badgeType: '', stock: 5, rating: '★★★★★', reviews: 18, img: 'https://images.pexels.com/photos/33644852/pexels-photo-33644852.jpeg?auto=compress&cs=tinysrgb&w=900', fallback: 'image/corei9.jpg', desc: 'Cấu hình chuyên dụng cho dựng phim 4K Premiere, After Effects, Blender và thiết kế 3D chuyên sâu.', specs: [['CPU', 'Intel Core i7-13700K (16 nhân 24 luồng)'], ['RAM', '32GB DDR5 5600MHz'], ['Card đồ họa', 'NVIDIA GeForce RTX 4070 12GB'], ['Ổ cứng', '1TB SSD NVMe Gen 4'], ['Tản nhiệt', 'AIO 360mm ARGB'], ['Bảo hành', '36 tháng chính hãng']] },
-        { id: 'pc-gaming-nth04', cat: 'pc', name: 'PC Gaming NTH-04 (Ryzen 5 7600 / 16GB / RX 7600)', price: 17490000, oldPrice: 18990000, badge: '', badgeType: '', stock: 8, rating: '★★★★★', reviews: 31, img: 'https://images.pexels.com/photos/38388050/pexels-photo-38388050.jpeg?auto=compress&cs=tinysrgb&w=900', fallback: 'image/pcgaming.jpg', desc: 'Nền tảng AMD AM5 DDR5 đời mới, tối ưu FPS cao trong Valorant, CS2, PUBG và dễ dàng nâng cấp về sau.', specs: [['CPU', 'AMD Ryzen 5 7600 (6 nhân 12 luồng, up to 5.1GHz)'], ['Mainboard', 'B650M DDR5'], ['RAM', '16GB DDR5 5200MHz'], ['Card đồ họa', 'AMD Radeon RX 7600 8GB'], ['Ổ cứng', '512GB NVMe Gen 4'], ['Bảo hành', '36 tháng chính hãng']] },
-        { id: 'pc-mini-nth05', cat: 'pc', name: 'Mini PC NTH-05 (i5 13400 / 16GB / 512GB SSD)', price: 11290000, oldPrice: null, badge: 'New', badgeType: '', stock: 18, rating: '★★★★★', reviews: 19, img: 'https://images.pexels.com/photos/32755751/pexels-photo-32755751.jpeg?auto=compress&cs=tinysrgb&w=900', fallback: 'image/pcoffice.jpg', desc: 'Thiết kế siêu nhỏ gọn tiết kiệm diện tích bàn làm việc, tích hợp đầy đủ Wi-Fi 6 và Bluetooth.', specs: [['CPU', 'Intel Core i5-13400 (10 nhân 16 luồng)'], ['RAM', '16GB DDR4'], ['Ổ cứng', '512GB SSD NVMe'], ['Kết nối', 'Wi-Fi 6, Bluetooth 5.2, USB-C'], ['Bảo hành', '36 tháng chính hãng']] },
-        { id: 'pc-gaming-corei9', cat: 'pc', name: 'PC Workstation NTH-06 (i9 14900K / 64GB / RTX 4090)', price: 54990000, oldPrice: 59990000, badge: 'VIP', badgeType: '', stock: 3, rating: '★★★★★', reviews: 14, img: 'https://images.pexels.com/photos/34552793/pexels-photo-34552793.jpeg?auto=compress&cs=tinysrgb&w=900', fallback: 'image/corei9.jpg', desc: 'Siêu máy trạm đỉnh cao cho huấn luyện AI, render 3D nặng và gaming 4K Max Settings không giới hạn.', specs: [['CPU', 'Intel Core i9-14900K (24 nhân 32 luồng, up to 6.0GHz)'], ['RAM', '64GB DDR5 6000MHz'], ['Card đồ họa', 'NVIDIA GeForce RTX 4090 24GB'], ['Ổ cứng', '2TB NVMe Gen 4 tốc độ cao'], ['Nguồn', '1000W 80 Plus Gold ATX 3.0'], ['Bảo hành', '36 tháng chính hãng']] },
-        { id: 'pc-gaming-nth07', cat: 'pc', name: 'PC Gaming NTH-07 (i5 13400F / 16GB / RTX 4060)', price: 18490000, oldPrice: 19990000, badge: 'Hot', badgeType: '', stock: 12, rating: '★★★★★', reviews: 39, img: 'https://images.pexels.com/photos/36619505/pexels-photo-36619505.jpeg?auto=compress&cs=tinysrgb&w=900', fallback: 'image/pcgaming.jpg', desc: 'Hiệu năng gaming thế hệ mới với công nghệ DLSS 3 Frame Generation giúp tăng gấp đôi khung hình.', specs: [['CPU', 'Intel Core i5-13400F (10 nhân 16 luồng)'], ['RAM', '16GB DDR4 3200MHz'], ['Card đồ họa', 'NVIDIA GeForce RTX 4060 8GB'], ['Ổ cứng', '512GB NVMe'], ['Bảo hành', '36 tháng chính hãng']] },
-        { id: 'pc-gaming-nth08', cat: 'pc', name: 'PC Gaming NTH-08 (i5 14400F / 32GB / RTX 4060 Ti)', price: 22490000, oldPrice: 24200000, badge: 'Sale', badgeType: 'badge--sale', stock: 9, rating: '★★★★★', reviews: 27, img: 'https://images.pexels.com/photos/34301928/pexels-photo-34301928.jpeg?auto=compress&cs=tinysrgb&w=900', fallback: 'image/pcgaming.jpg', desc: 'Sẵn sàng 32GB RAM đa nhiệm vừa chơi game nặng vừa livestream, chỉnh sửa video mượt mà.', specs: [['CPU', 'Intel Core i5-14400F'], ['RAM', '32GB DDR5'], ['Card đồ họa', 'NVIDIA GeForce RTX 4060 Ti 8GB'], ['Ổ cứng', '512GB NVMe'], ['Bảo hành', '36 tháng chính hãng']] },
-        { id: 'pc-office-nth09', cat: 'pc', name: 'PC Office NTH-09 (i3 13100 / 16GB / 512GB NVMe)', price: 7890000, oldPrice: null, badge: '', badgeType: '', stock: 30, rating: '★★★★☆', reviews: 52, img: 'https://images.pexels.com/photos/33475244/pexels-photo-33475244.jpeg?auto=compress&cs=tinysrgb&w=900', fallback: 'image/pcoffice.jpg', desc: 'Nâng cấp sẵn 16GB RAM và 512GB NVMe cho phép mở hàng chục tab trình duyệt cùng lúc không giật lag.', specs: [['CPU', 'Intel Core i3-13100'], ['RAM', '16GB DDR4'], ['Ổ cứng', '512GB SSD NVMe'], ['Bảo hành', '36 tháng chính hãng']] },
-        { id: 'pc-gaming-nth10', cat: 'pc', name: 'PC Gaming NTH-10 (Ryzen 7 7700X / 32GB / RTX 4070)', price: 28990000, oldPrice: 31500000, badge: 'Hot', badgeType: '', stock: 7, rating: '★★★★★', reviews: 21, img: 'https://images.pexels.com/photos/39466026/pexels-photo-39466026.jpeg?auto=compress&cs=tinysrgb&w=900', fallback: 'image/corei9.jpg', desc: 'Cỗ máy chiến game 2K 165Hz+ với sức mạnh từ Ryzen 7 7700X và RTX 4070.', specs: [['CPU', 'AMD Ryzen 7 7700X (8 nhân 16 luồng)'], ['RAM', '32GB DDR5'], ['Card đồ họa', 'NVIDIA GeForce RTX 4070 12GB'], ['Ổ cứng', '1TB NVMe'], ['Bảo hành', '36 tháng chính hãng']] },
-        { id: 'pc-creator-nth11', cat: 'pc', name: 'PC Creator NTH-11 (i7 14700K / 32GB / RTX 4070 Ti)', price: 38990000, oldPrice: 41990000, badge: 'New', badgeType: '', stock: 4, rating: '★★★★★', reviews: 11, img: 'https://images.pexels.com/photos/20860011/pexels-photo-20860011.jpeg?auto=compress&cs=tinysrgb&w=900', fallback: 'image/corei9.jpg', desc: '20 nhân 28 luồng kết hợp RTX 4070 Ti giúp rút ngắn tối đa thời gian xuất file video và render 3D.', specs: [['CPU', 'Intel Core i7-14700K (20 nhân 28 luồng)'], ['RAM', '32GB DDR5'], ['Card đồ họa', 'NVIDIA GeForce RTX 4070 Ti 12GB'], ['Ổ cứng', '1TB NVMe Gen 4'], ['Bảo hành', '36 tháng chính hãng']] },
-        { id: 'pc-gaming-nth12', cat: 'pc', name: 'PC Gaming NTH-12 (Ryzen 5 5600 / 16GB / RTX 3060)', price: 13490000, oldPrice: 14900000, badge: 'Sale', badgeType: 'badge--sale', stock: 16, rating: '★★★★★', reviews: 63, img: 'https://images.pexels.com/photos/32239563/pexels-photo-32239563.jpeg?auto=compress&cs=tinysrgb&w=900', fallback: 'image/pcgaming.jpg', desc: 'Tỷ lệ hiệu năng trên giá thành tốt nhất phân khúc dưới 14 triệu cho game thủ.', specs: [['CPU', 'AMD Ryzen 5 5600 (6 nhân 12 luồng)'], ['RAM', '16GB DDR4'], ['Card đồ họa', 'NVIDIA GeForce RTX 3060 12GB'], ['Ổ cứng', '512GB NVMe'], ['Bảo hành', '36 tháng chính hãng']] },
-        { id: 'pc-office-nth13', cat: 'pc', name: 'PC Office NTH-13 (i5 12400 / 16GB / 512GB SSD)', price: 9490000, oldPrice: 10490000, badge: '', badgeType: '', stock: 22, rating: '★★★★★', reviews: 34, img: 'https://images.pexels.com/photos/8297862/pexels-photo-8297862.jpeg?auto=compress&cs=tinysrgb&w=900', fallback: 'image/pcoffice.jpg', desc: 'PC văn phòng cao cấp chạy tốt cả Photoshop 2D, AutoCAD cơ bản và xử lý dữ liệu lớn.', specs: [['CPU', 'Intel Core i5-12400'], ['RAM', '16GB DDR4'], ['Ổ cứng', '512GB NVMe'], ['Bảo hành', '36 tháng chính hãng']] },
-        { id: 'pc-gaming-nth14', cat: 'pc', name: 'PC Gaming NTH-14 (i7 13700F / 32GB / RTX 4060 Ti)', price: 26790000, oldPrice: null, badge: '', badgeType: '', stock: 10, rating: '★★★★★', reviews: 16, img: 'https://images.pexels.com/photos/30469968/pexels-photo-30469968.jpeg?auto=compress&cs=tinysrgb&w=900', fallback: 'image/pcgaming.jpg', desc: 'Cân bằng hoàn hảo giữa chơi game FPS cao và làm việc đa nhiệm nặng.', specs: [['CPU', 'Intel Core i7-13700F'], ['RAM', '32GB DDR5'], ['Card đồ họa', 'NVIDIA GeForce RTX 4060 Ti'], ['Ổ cứng', '1TB NVMe'], ['Bảo hành', '36 tháng chính hãng']] },
-        { id: 'pc-creator-nth15', cat: 'pc', name: 'PC Creator NTH-15 (Ryzen 7 7800X3D / 32GB / RTX 4070 Ti)', price: 37490000, oldPrice: 39900000, badge: 'Hot', badgeType: '', stock: 6, rating: '★★★★★', reviews: 29, img: 'https://images.pexels.com/photos/33693786/pexels-photo-33693786.jpeg?auto=compress&cs=tinysrgb&w=900', fallback: 'image/corei9.jpg', desc: 'Sở hữu CPU gaming 3D V-Cache hàng đầu thế giới kết hợp RTX 4070 Ti mạnh mẽ.', specs: [['CPU', 'AMD Ryzen 7 7800X3D'], ['RAM', '32GB DDR5'], ['Card đồ họa', 'NVIDIA GeForce RTX 4070 Ti'], ['Ổ cứng', '1TB NVMe'], ['Bảo hành', '36 tháng chính hãng']] },
-        { id: 'pc-gaming-nth16', cat: 'pc', name: 'PC Gaming NTH-16 (i5 12400F / 16GB / RTX 3060 Ti)', price: 16490000, oldPrice: 17990000, badge: 'Sale', badgeType: 'badge--sale', stock: 11, rating: '★★★★★', reviews: 41, img: 'https://images.pexels.com/photos/33104416/pexels-photo-33104416.jpeg?auto=compress&cs=tinysrgb&w=900', fallback: 'image/pcgaming.jpg', desc: 'Hiệu năng đồ họa vượt trội trong tầm giá 16 triệu, chiến mượt mọi game phổ biến.', specs: [['CPU', 'Intel Core i5-12400F'], ['RAM', '16GB DDR4'], ['Card đồ họa', 'NVIDIA GeForce RTX 3060 Ti 8GB'], ['Ổ cứng', '512GB NVMe'], ['Bảo hành', '36 tháng chính hãng']] },
-        { id: 'pc-office-nth17', cat: 'pc', name: 'PC Office NTH-17 (Ryzen 5 5600G / 16GB / 512GB SSD)', price: 8290000, oldPrice: 9100000, badge: '', badgeType: '', stock: 19, rating: '★★★★☆', reviews: 28, img: 'https://images.pexels.com/photos/31236096/pexels-photo-31236096.jpeg?auto=compress&cs=tinysrgb&w=900', fallback: 'image/pcoffice.jpg', desc: 'Nhân đồ họa tích hợp Radeon Vega 7 mạnh mẽ, vừa làm việc vừa giải trí nhẹ nhàng.', specs: [['CPU', 'AMD Ryzen 5 5600G'], ['RAM', '16GB DDR4'], ['Ổ cứng', '512GB NVMe'], ['Bảo hành', '36 tháng chính hãng']] },
-        { id: 'pc-workstation-nth18', cat: 'pc', name: 'PC Workstation NTH-18 (i9 13900K / 64GB / RTX 4080)', price: 47990000, oldPrice: null, badge: 'New', badgeType: '', stock: 3, rating: '★★★★★', reviews: 9, img: 'https://images.pexels.com/photos/40987445/pexels-photo-40987445.jpeg?auto=compress&cs=tinysrgb&w=900', fallback: 'image/corei9.jpg', desc: 'Trạm làm việc chuyên nghiệp cho kiến trúc, kỹ thuật mô phỏng và dựng hình 3D.', specs: [['CPU', 'Intel Core i9-13900K'], ['RAM', '64GB DDR5'], ['Card đồ họa', 'NVIDIA GeForce RTX 4080 16GB'], ['Ổ cứng', '2TB NVMe'], ['Bảo hành', '36 tháng chính hãng']] }
+        {
+          id: 'pc-gaming-nth01', cat: 'pc', name: 'PC Gaming NTH-01 (i5 12400F / 16GB / RTX 3060)', price: 14990000, oldPrice: 16500000, badge: 'Hot', badgeType: '', stock: 15, rating: '★★★★★', reviews: 24,
+          img: 'https://images.pexels.com/photos/33693626/pexels-photo-33693626.jpeg?auto=compress&cs=tinysrgb&w=900',
+          gallery: [
+            'https://images.pexels.com/photos/33693626/pexels-photo-33693626.jpeg?auto=compress&cs=tinysrgb&w=900',
+            'https://images.unsplash.com/photo-1624705002806-5d72df19c3ad?auto=format&fit=crop&w=900&q=80',
+            'https://images.unsplash.com/photo-1600861194942-f883de0dfe96?auto=format&fit=crop&w=900&q=80'
+          ],
+          fallback: 'image/pcgaming.jpg',
+          desc: 'Cấu hình PC Gaming quốc dân chiến mượt các tựa game eSports và AAA ở độ phân giải Full HD High/Ultra Settings.',
+          specs: [['CPU', 'Intel Core i5-12400F (6 nhân 12 luồng, up to 4.4GHz)'], ['Mainboard', 'B660M DDR4'], ['RAM', '16GB DDR4 3200MHz'], ['Card đồ họa', 'NVIDIA GeForce RTX 3060 12GB'], ['Ổ cứng', '512GB NVMe PCIe Gen 4'], ['Bảo hành', '36 tháng chính hãng từng linh kiện']]
+        },
+        {
+          id: 'pc-office-nth02', cat: 'pc', name: 'PC Office NTH-02 (i3 12100 / 8GB / 256GB SSD)', price: 6490000, oldPrice: 7200000, badge: 'Sale', badgeType: 'badge--sale', stock: 25, rating: '★★★★☆', reviews: 45,
+          img: 'https://images.pexels.com/photos/31854223/pexels-photo-31854223.jpeg?auto=compress&cs=tinysrgb&w=900',
+          gallery: [
+            'https://images.pexels.com/photos/31854223/pexels-photo-31854223.jpeg?auto=compress&cs=tinysrgb&w=900',
+            'https://images.pexels.com/photos/33475244/pexels-photo-33475244.jpeg?auto=compress&cs=tinysrgb&w=900',
+            'https://images.unsplash.com/photo-1593640408182-31c70c8268f5?auto=format&fit=crop&w=900&q=80'
+          ],
+          fallback: 'image/pcoffice.jpg',
+          desc: 'Bộ máy tính văn phòng bền bỉ, khởi động Windows trong 5 giây, xử lý mượt Word, Excel, kế toán và học tập trực tuyến.',
+          specs: [['CPU', 'Intel Core i3-12100 (4 nhân 8 luồng, up to 4.3GHz)'], ['Mainboard', 'H610M DDR4'], ['RAM', '8GB DDR4 3200MHz'], ['Card đồ họa', 'Intel UHD Graphics 730'], ['Ổ cứng', '256GB SSD NVMe'], ['Bảo hành', '36 tháng chính hãng']]
+        },
+        {
+          id: 'pc-creator-nth03', cat: 'pc', name: 'PC Creator NTH-03 (i7 13700K / 32GB / RTX 4070)', price: 32990000, oldPrice: null, badge: '', badgeType: '', stock: 5, rating: '★★★★★', reviews: 18,
+          img: 'https://images.pexels.com/photos/33644852/pexels-photo-33644852.jpeg?auto=compress&cs=tinysrgb&w=900',
+          gallery: [
+            'https://images.pexels.com/photos/33644852/pexels-photo-33644852.jpeg?auto=compress&cs=tinysrgb&w=900',
+            'https://images.unsplash.com/photo-1587202372775-e229f172b9d7?auto=format&fit=crop&w=900&q=80',
+            'https://images.unsplash.com/photo-1587202372583-49330a15584d?auto=format&fit=crop&w=900&q=80'
+          ],
+          fallback: 'image/corei9.jpg',
+          desc: 'Cấu hình chuyên dụng cho dựng phim 4K Premiere, After Effects, Blender và thiết kế 3D chuyên sâu.',
+          specs: [['CPU', 'Intel Core i7-13700K (16 nhân 24 luồng)'], ['RAM', '32GB DDR5 5600MHz'], ['Card đồ họa', 'NVIDIA GeForce RTX 4070 12GB'], ['Ổ cứng', '1TB SSD NVMe Gen 4'], ['Tản nhiệt', 'AIO 360mm ARGB'], ['Bảo hành', '36 tháng chính hãng']]
+        },
+        {
+          id: 'pc-gaming-nth04', cat: 'pc', name: 'PC Gaming NTH-04 (Ryzen 5 7600 / 16GB / RX 7600)', price: 17490000, oldPrice: 18990000, badge: '', badgeType: '', stock: 8, rating: '★★★★★', reviews: 31,
+          img: 'https://images.pexels.com/photos/38388050/pexels-photo-38388050.jpeg?auto=compress&cs=tinysrgb&w=900',
+          gallery: [
+            'https://images.pexels.com/photos/38388050/pexels-photo-38388050.jpeg?auto=compress&cs=tinysrgb&w=900',
+            'https://images.unsplash.com/photo-1600861194942-f883de0dfe96?auto=format&fit=crop&w=900&q=80',
+            'https://images.unsplash.com/photo-1624705002806-5d72df19c3ad?auto=format&fit=crop&w=900&q=80'
+          ],
+          fallback: 'image/pcgaming.jpg',
+          desc: 'Nền tảng AMD AM5 DDR5 đời mới, tối ưu FPS cao trong Valorant, CS2, PUBG và dễ dàng nâng cấp về sau.',
+          specs: [['CPU', 'AMD Ryzen 5 7600 (6 nhân 12 luồng, up to 5.1GHz)'], ['Mainboard', 'B650M DDR5'], ['RAM', '16GB DDR5 5200MHz'], ['Card đồ họa', 'AMD Radeon RX 7600 8GB'], ['Ổ cứng', '512GB NVMe Gen 4'], ['Bảo hành', '36 tháng chính hãng']]
+        },
+        {
+          id: 'pc-mini-nth05', cat: 'pc', name: 'Mini PC NTH-05 (i5 13400 / 16GB / 512GB SSD)', price: 11290000, oldPrice: null, badge: 'New', badgeType: '', stock: 18, rating: '★★★★★', reviews: 19,
+          img: 'https://images.pexels.com/photos/32755751/pexels-photo-32755751.jpeg?auto=compress&cs=tinysrgb&w=900',
+          gallery: [
+            'https://images.pexels.com/photos/32755751/pexels-photo-32755751.jpeg?auto=compress&cs=tinysrgb&w=900',
+            'https://images.unsplash.com/photo-1547082299-de196ea013d6?auto=format&fit=crop&w=900&q=80',
+            'https://images.unsplash.com/photo-1593640408182-31c70c8268f5?auto=format&fit=crop&w=900&q=80'
+          ],
+          fallback: 'image/pcoffice.jpg',
+          desc: 'Thiết kế siêu nhỏ gọn tiết kiệm diện tích bàn làm việc, tích hợp đầy đủ Wi-Fi 6 và Bluetooth.',
+          specs: [['CPU', 'Intel Core i5-13400 (10 nhân 16 luồng)'], ['RAM', '16GB DDR4'], ['Ổ cứng', '512GB SSD NVMe'], ['Kết nối', 'Wi-Fi 6, Bluetooth 5.2, USB-C'], ['Bảo hành', '36 tháng chính hãng']]
+        },
+        {
+          id: 'pc-gaming-corei9', cat: 'pc', name: 'PC Workstation NTH-06 (i9 14900K / 64GB / RTX 4090)', price: 54990000, oldPrice: 59990000, badge: 'VIP', badgeType: '', stock: 3, rating: '★★★★★', reviews: 14,
+          img: 'https://images.pexels.com/photos/34552793/pexels-photo-34552793.jpeg?auto=compress&cs=tinysrgb&w=900',
+          gallery: [
+            'https://images.pexels.com/photos/34552793/pexels-photo-34552793.jpeg?auto=compress&cs=tinysrgb&w=900',
+            'https://images.unsplash.com/photo-1587202372583-49330a15584d?auto=format&fit=crop&w=900&q=80',
+            'https://images.unsplash.com/photo-1587202372775-e229f172b9d7?auto=format&fit=crop&w=900&q=80'
+          ],
+          fallback: 'image/corei9.jpg',
+          desc: 'Siêu máy trạm đỉnh cao cho huấn luyện AI, render 3D nặng và gaming 4K Max Settings không giới hạn.',
+          specs: [['CPU', 'Intel Core i9-14900K (24 nhân 32 luồng, up to 6.0GHz)'], ['RAM', '64GB DDR5 6000MHz'], ['Card đồ họa', 'NVIDIA GeForce RTX 4090 24GB'], ['Ổ cứng', '2TB NVMe Gen 4 tốc độ cao'], ['Nguồn', '1000W 80 Plus Gold ATX 3.0'], ['Bảo hành', '36 tháng chính hãng']]
+        },
+        {
+          id: 'pc-gaming-nth07', cat: 'pc', name: 'PC Gaming NTH-07 (i5 13400F / 16GB / RTX 4060)', price: 18490000, oldPrice: 19990000, badge: 'Hot', badgeType: '', stock: 12, rating: '★★★★★', reviews: 39,
+          img: 'https://images.pexels.com/photos/36619505/pexels-photo-36619505.jpeg?auto=compress&cs=tinysrgb&w=900',
+          gallery: [
+            'https://images.pexels.com/photos/36619505/pexels-photo-36619505.jpeg?auto=compress&cs=tinysrgb&w=900',
+            'https://images.unsplash.com/photo-1624705002806-5d72df19c3ad?auto=format&fit=crop&w=900&q=80',
+            'https://images.unsplash.com/photo-1600861194942-f883de0dfe96?auto=format&fit=crop&w=900&q=80'
+          ],
+          fallback: 'image/pcgaming.jpg',
+          desc: 'Hiệu năng gaming thế hệ mới với công nghệ DLSS 3 Frame Generation giúp tăng gấp đôi khung hình.',
+          specs: [['CPU', 'Intel Core i5-13400F (10 nhân 16 luồng)'], ['RAM', '16GB DDR4 3200MHz'], ['Card đồ họa', 'NVIDIA GeForce RTX 4060 8GB'], ['Ổ cứng', '512GB NVMe'], ['Bảo hành', '36 tháng chính hãng']]
+        },
+        {
+          id: 'pc-gaming-nth08', cat: 'pc', name: 'PC Gaming NTH-08 (i5 14400F / 32GB / RTX 4060 Ti)', price: 22490000, oldPrice: 24200000, badge: 'Sale', badgeType: 'badge--sale', stock: 9, rating: '★★★★★', reviews: 27,
+          img: 'https://images.pexels.com/photos/34301928/pexels-photo-34301928.jpeg?auto=compress&cs=tinysrgb&w=900',
+          gallery: [
+            'https://images.pexels.com/photos/34301928/pexels-photo-34301928.jpeg?auto=compress&cs=tinysrgb&w=900',
+            'https://images.unsplash.com/photo-1600861194942-f883de0dfe96?auto=format&fit=crop&w=900&q=80',
+            'https://images.unsplash.com/photo-1624705002806-5d72df19c3ad?auto=format&fit=crop&w=900&q=80'
+          ],
+          fallback: 'image/pcgaming.jpg',
+          desc: 'Sẵn sàng 32GB RAM đa nhiệm vừa chơi game nặng vừa livestream, chỉnh sửa video mượt mà.',
+          specs: [['CPU', 'Intel Core i5-14400F'], ['RAM', '32GB DDR5'], ['Card đồ họa', 'NVIDIA GeForce RTX 4060 Ti 8GB'], ['Ổ cứng', '512GB NVMe'], ['Bảo hành', '36 tháng chính hãng']]
+        },
+        {
+          id: 'pc-office-nth09', cat: 'pc', name: 'PC Office NTH-09 (i3 13100 / 16GB / 512GB NVMe)', price: 7890000, oldPrice: null, badge: '', badgeType: '', stock: 30, rating: '★★★★☆', reviews: 52,
+          img: 'https://images.pexels.com/photos/33475244/pexels-photo-33475244.jpeg?auto=compress&cs=tinysrgb&w=900',
+          gallery: [
+            'https://images.pexels.com/photos/33475244/pexels-photo-33475244.jpeg?auto=compress&cs=tinysrgb&w=900',
+            'https://images.pexels.com/photos/31854223/pexels-photo-31854223.jpeg?auto=compress&cs=tinysrgb&w=900',
+            'https://images.unsplash.com/photo-1593640408182-31c70c8268f5?auto=format&fit=crop&w=900&q=80'
+          ],
+          fallback: 'image/pcoffice.jpg',
+          desc: 'Nâng cấp sẵn 16GB RAM và 512GB NVMe cho phép mở hàng chục tab trình duyệt cùng lúc không giật lag.',
+          specs: [['CPU', 'Intel Core i3-13100'], ['RAM', '16GB DDR4'], ['Ổ cứng', '512GB SSD NVMe'], ['Bảo hành', '36 tháng chính hãng']]
+        },
+        {
+          id: 'pc-gaming-nth10', cat: 'pc', name: 'PC Gaming NTH-10 (Ryzen 7 7700X / 32GB / RTX 4070)', price: 28990000, oldPrice: 31500000, badge: 'Hot', badgeType: '', stock: 7, rating: '★★★★★', reviews: 21,
+          img: 'https://images.pexels.com/photos/39466026/pexels-photo-39466026.jpeg?auto=compress&cs=tinysrgb&w=900',
+          gallery: [
+            'https://images.pexels.com/photos/39466026/pexels-photo-39466026.jpeg?auto=compress&cs=tinysrgb&w=900',
+            'https://images.unsplash.com/photo-1587202372775-e229f172b9d7?auto=format&fit=crop&w=900&q=80',
+            'https://images.unsplash.com/photo-1624705002806-5d72df19c3ad?auto=format&fit=crop&w=900&q=80'
+          ],
+          fallback: 'image/corei9.jpg',
+          desc: 'Cỗ máy chiến game 2K 165Hz+ với sức mạnh từ Ryzen 7 7700X và RTX 4070.',
+          specs: [['CPU', 'AMD Ryzen 7 7700X (8 nhân 16 luồng)'], ['RAM', '32GB DDR5'], ['Card đồ họa', 'NVIDIA GeForce RTX 4070 12GB'], ['Ổ cứng', '1TB NVMe'], ['Bảo hành', '36 tháng chính hãng']]
+        },
+        {
+          id: 'pc-creator-nth11', cat: 'pc', name: 'PC Creator NTH-11 (i7 14700K / 32GB / RTX 4070 Ti)', price: 38990000, oldPrice: 41990000, badge: 'New', badgeType: '', stock: 4, rating: '★★★★★', reviews: 11,
+          img: 'https://images.pexels.com/photos/20860011/pexels-photo-20860011.jpeg?auto=compress&cs=tinysrgb&w=900',
+          gallery: [
+            'https://images.pexels.com/photos/20860011/pexels-photo-20860011.jpeg?auto=compress&cs=tinysrgb&w=900',
+            'https://images.unsplash.com/photo-1587202372583-49330a15584d?auto=format&fit=crop&w=900&q=80',
+            'https://images.unsplash.com/photo-1587202372775-e229f172b9d7?auto=format&fit=crop&w=900&q=80'
+          ],
+          fallback: 'image/corei9.jpg',
+          desc: '20 nhân 28 luồng kết hợp RTX 4070 Ti giúp rút ngắn tối đa thời gian xuất file video và render 3D.',
+          specs: [['CPU', 'Intel Core i7-14700K (20 nhân 28 luồng)'], ['RAM', '32GB DDR5'], ['Card đồ họa', 'NVIDIA GeForce RTX 4070 Ti 12GB'], ['Ổ cứng', '1TB NVMe Gen 4'], ['Bảo hành', '36 tháng chính hãng']]
+        },
+        {
+          id: 'pc-gaming-nth12', cat: 'pc', name: 'PC Gaming NTH-12 (Ryzen 5 5600 / 16GB / RTX 3060)', price: 13490000, oldPrice: 14900000, badge: 'Sale', badgeType: 'badge--sale', stock: 16, rating: '★★★★★', reviews: 63,
+          img: 'https://images.pexels.com/photos/32239563/pexels-photo-32239563.jpeg?auto=compress&cs=tinysrgb&w=900',
+          gallery: [
+            'https://images.pexels.com/photos/32239563/pexels-photo-32239563.jpeg?auto=compress&cs=tinysrgb&w=900',
+            'https://images.unsplash.com/photo-1600861194942-f883de0dfe96?auto=format&fit=crop&w=900&q=80',
+            'https://images.unsplash.com/photo-1624705002806-5d72df19c3ad?auto=format&fit=crop&w=900&q=80'
+          ],
+          fallback: 'image/pcgaming.jpg',
+          desc: 'Tỷ lệ hiệu năng trên giá thành tốt nhất phân khúc dưới 14 triệu cho game thủ.',
+          specs: [['CPU', 'AMD Ryzen 5 5600 (6 nhân 12 luồng)'], ['RAM', '16GB DDR4'], ['Card đồ họa', 'NVIDIA GeForce RTX 3060 12GB'], ['Ổ cứng', '512GB NVMe'], ['Bảo hành', '36 tháng chính hãng']]
+        },
+        {
+          id: 'pc-office-nth13', cat: 'pc', name: 'PC Office NTH-13 (i5 12400 / 16GB / 512GB SSD)', price: 9490000, oldPrice: 10490000, badge: '', badgeType: '', stock: 22, rating: '★★★★★', reviews: 34,
+          img: 'https://images.pexels.com/photos/8297862/pexels-photo-8297862.jpeg?auto=compress&cs=tinysrgb&w=900',
+          gallery: [
+            'https://images.pexels.com/photos/8297862/pexels-photo-8297862.jpeg?auto=compress&cs=tinysrgb&w=900',
+            'https://images.pexels.com/photos/31236096/pexels-photo-31236096.jpeg?auto=compress&cs=tinysrgb&w=900',
+            'https://images.unsplash.com/photo-1593640408182-31c70c8268f5?auto=format&fit=crop&w=900&q=80'
+          ],
+          fallback: 'image/pcoffice.jpg',
+          desc: 'PC văn phòng cao cấp chạy tốt cả Photoshop 2D, AutoCAD cơ bản và xử lý dữ liệu lớn.',
+          specs: [['CPU', 'Intel Core i5-12400'], ['RAM', '16GB DDR4'], ['Ổ cứng', '512GB NVMe'], ['Bảo hành', '36 tháng chính hãng']]
+        },
+        {
+          id: 'pc-gaming-nth14', cat: 'pc', name: 'PC Gaming NTH-14 (i7 13700F / 32GB / RTX 4060 Ti)', price: 26790000, oldPrice: null, badge: '', badgeType: '', stock: 10, rating: '★★★★★', reviews: 16,
+          img: 'https://images.pexels.com/photos/30469968/pexels-photo-30469968.jpeg?auto=compress&cs=tinysrgb&w=900',
+          gallery: [
+            'https://images.pexels.com/photos/30469968/pexels-photo-30469968.jpeg?auto=compress&cs=tinysrgb&w=900',
+            'https://images.unsplash.com/photo-1624705002806-5d72df19c3ad?auto=format&fit=crop&w=900&q=80',
+            'https://images.unsplash.com/photo-1600861194942-f883de0dfe96?auto=format&fit=crop&w=900&q=80'
+          ],
+          fallback: 'image/pcgaming.jpg',
+          desc: 'Cân bằng hoàn hảo giữa chơi game FPS cao và làm việc đa nhiệm nặng.',
+          specs: [['CPU', 'Intel Core i7-13700F'], ['RAM', '32GB DDR5'], ['Card đồ họa', 'NVIDIA GeForce RTX 4060 Ti'], ['Ổ cứng', '1TB NVMe'], ['Bảo hành', '36 tháng chính hãng']]
+        },
+        {
+          id: 'pc-creator-nth15', cat: 'pc', name: 'PC Creator NTH-15 (Ryzen 7 7800X3D / 32GB / RTX 4070 Ti)', price: 37490000, oldPrice: 39900000, badge: 'Hot', badgeType: '', stock: 6, rating: '★★★★★', reviews: 29,
+          img: 'https://images.pexels.com/photos/33693786/pexels-photo-33693786.jpeg?auto=compress&cs=tinysrgb&w=900',
+          gallery: [
+            'https://images.pexels.com/photos/33693786/pexels-photo-33693786.jpeg?auto=compress&cs=tinysrgb&w=900',
+            'https://images.unsplash.com/photo-1587202372775-e229f172b9d7?auto=format&fit=crop&w=900&q=80',
+            'https://images.unsplash.com/photo-1587202372583-49330a15584d?auto=format&fit=crop&w=900&q=80'
+          ],
+          fallback: 'image/corei9.jpg',
+          desc: 'Sở hữu CPU gaming 3D V-Cache hàng đầu thế giới kết hợp RTX 4070 Ti mạnh mẽ.',
+          specs: [['CPU', 'AMD Ryzen 7 7800X3D'], ['RAM', '32GB DDR5'], ['Card đồ họa', 'NVIDIA GeForce RTX 4070 Ti'], ['Ổ cứng', '1TB NVMe'], ['Bảo hành', '36 tháng chính hãng']]
+        },
+        {
+          id: 'pc-gaming-nth16', cat: 'pc', name: 'PC Gaming NTH-16 (i5 12400F / 16GB / RTX 3060 Ti)', price: 16490000, oldPrice: 17990000, badge: 'Sale', badgeType: 'badge--sale', stock: 11, rating: '★★★★★', reviews: 41,
+          img: 'https://images.pexels.com/photos/33104416/pexels-photo-33104416.jpeg?auto=compress&cs=tinysrgb&w=900',
+          gallery: [
+            'https://images.pexels.com/photos/33104416/pexels-photo-33104416.jpeg?auto=compress&cs=tinysrgb&w=900',
+            'https://images.unsplash.com/photo-1600861194942-f883de0dfe96?auto=format&fit=crop&w=900&q=80',
+            'https://images.unsplash.com/photo-1624705002806-5d72df19c3ad?auto=format&fit=crop&w=900&q=80'
+          ],
+          fallback: 'image/pcgaming.jpg',
+          desc: 'Hiệu năng đồ họa vượt trội trong tầm giá 16 triệu, chiến mượt mọi game phổ biến.',
+          specs: [['CPU', 'Intel Core i5-12400F'], ['RAM', '16GB DDR4'], ['Card đồ họa', 'NVIDIA GeForce RTX 3060 Ti 8GB'], ['Ổ cứng', '512GB NVMe'], ['Bảo hành', '36 tháng chính hãng']]
+        },
+        {
+          id: 'pc-office-nth17', cat: 'pc', name: 'PC Office NTH-17 (Ryzen 5 5600G / 16GB / 512GB SSD)', price: 8290000, oldPrice: 9100000, badge: '', badgeType: '', stock: 19, rating: '★★★★☆', reviews: 28,
+          img: 'https://images.pexels.com/photos/31236096/pexels-photo-31236096.jpeg?auto=compress&cs=tinysrgb&w=900',
+          gallery: [
+            'https://images.pexels.com/photos/31236096/pexels-photo-31236096.jpeg?auto=compress&cs=tinysrgb&w=900',
+            'https://images.pexels.com/photos/31854223/pexels-photo-31854223.jpeg?auto=compress&cs=tinysrgb&w=900',
+            'https://images.unsplash.com/photo-1593640408182-31c70c8268f5?auto=format&fit=crop&w=900&q=80'
+          ],
+          fallback: 'image/pcoffice.jpg',
+          desc: 'Nhân đồ họa tích hợp Radeon Vega 7 mạnh mẽ, vừa làm việc vừa giải trí nhẹ nhàng.',
+          specs: [['CPU', 'AMD Ryzen 5 5600G'], ['RAM', '16GB DDR4'], ['Ổ cứng', '512GB NVMe'], ['Bảo hành', '36 tháng chính hãng']]
+        },
+        {
+          id: 'pc-workstation-nth18', cat: 'pc', name: 'PC Workstation NTH-18 (i9 13900K / 64GB / RTX 4080)', price: 47990000, oldPrice: null, badge: 'New', badgeType: '', stock: 3, rating: '★★★★★', reviews: 9,
+          img: 'https://images.pexels.com/photos/40987445/pexels-photo-40987445.jpeg?auto=compress&cs=tinysrgb&w=900',
+          gallery: [
+            'https://images.pexels.com/photos/40987445/pexels-photo-40987445.jpeg?auto=compress&cs=tinysrgb&w=900',
+            'https://images.unsplash.com/photo-1587202372583-49330a15584d?auto=format&fit=crop&w=900&q=80',
+            'https://images.unsplash.com/photo-1587202372775-e229f172b9d7?auto=format&fit=crop&w=900&q=80'
+          ],
+          fallback: 'image/corei9.jpg',
+          desc: 'Trạm làm việc chuyên nghiệp cho kiến trúc, kỹ thuật mô phỏng và dựng hình 3D.',
+          specs: [['CPU', 'Intel Core i9-13900K'], ['RAM', '64GB DDR5'], ['Card đồ họa', 'NVIDIA GeForce RTX 4080 16GB'], ['Ổ cứng', '2TB NVMe'], ['Bảo hành', '36 tháng chính hãng']]
+        }
       ];
 
+      // 10 LINH KIỆN PC + 6 MÀN HÌNH & GAMING GEAR (Mỗi sản phẩm có 3 ảnh cùng đúng loại phần cứng)
       const EXTRA_PRODUCTS = [
-        // LINH KIỆN PC
-        { id: 'vga-rtx4070ti', cat: 'linh-kien', name: 'VGA ASUS ROG Strix GeForce RTX 4070 Ti 12GB GDDR6X', price: 24590000, oldPrice: 26990000, badge: 'Sale', badgeType: 'badge--sale', stock: 8, rating: '★★★★★', reviews: 64, img: 'https://images.unsplash.com/photo-1742459059740-cfbc1bfa141a?auto=format&fit=crop&w=900&q=80', fallback: 'image/rtx4070ti.jpg', desc: 'Card đồ họa cao cấp dòng ROG Strix với hệ thống tản nhiệt 3 quạt Axial-tech và kiến trúc Ada Lovelace.', specs: [['GPU', 'NVIDIA GeForce RTX 4070 Ti'], ['Bộ nhớ', '12GB GDDR6X 192-bit'], ['Giao tiếp', 'PCI Express 4.0'], ['Nguồn đề xuất', '750W'], ['Bảo hành', '36 tháng chính hãng']] },
-        { id: 'vga-rtx4060', cat: 'linh-kien', name: 'VGA GIGABYTE GeForce RTX 4060 EAGLE OC 8GB GDDR6', price: 8490000, oldPrice: 9290000, badge: 'Best Seller', badgeType: '', stock: 16, rating: '★★★★★', reviews: 105, img: 'https://images.unsplash.com/photo-1591488320449-011701bb6704?auto=format&fit=crop&w=900&q=80', fallback: 'image/vga.jpg', desc: 'Hệ thống làm mát WINDFORCE 3 quạt mát mẻ, tiết kiệm điện năng và hỗ trợ DLSS 3.', specs: [['GPU', 'NVIDIA GeForce RTX 4060'], ['Bộ nhớ', '8GB GDDR6 128-bit'], ['Nguồn đề xuất', '450W - 550W'], ['Bảo hành', '36 tháng chính hãng']] },
-        { id: 'cpu-i5-14600k', cat: 'linh-kien', name: 'CPU Intel Core i5-14600K (Up to 5.3GHz, 14 Nhân 20 Luồng)', price: 8290000, oldPrice: 8990000, badge: 'Hot', badgeType: '', stock: 22, rating: '★★★★★', reviews: 91, img: 'https://images.unsplash.com/photo-1591799264318-7e6ef8ddb7ea?auto=format&fit=crop&w=900&q=80', fallback: 'image/cpu.jpg', desc: 'Vi xử lý Intel thế hệ 14 hỗ trợ ép xung, cân tốt cả gaming lẫn đồ họa.', specs: [['Socket', 'LGA 1700'], ['Số nhân / luồng', '14 nhân (6P + 8E) / 20 luồng'], ['Xung nhịp tối đa', '5.3 GHz'], ['Bộ nhớ đệm', '24MB Intel Smart Cache'], ['Bảo hành', '36 tháng chính hãng']] },
-        { id: 'cpu-r7-7800x3d', cat: 'linh-kien', name: 'CPU AMD Ryzen 7 7800X3D (Up to 5.0GHz, 8 Nhân 16 Luồng)', price: 10490000, oldPrice: 11500000, badge: 'Gaming King', badgeType: '', stock: 11, rating: '★★★★★', reviews: 142, img: 'https://images.unsplash.com/photo-1555617981-dac3880eac6e?auto=format&fit=crop&w=900&q=80', fallback: 'image/cpu.jpg', desc: 'Công nghệ 3D V-Cache độc quyền 96MB L3 Cache mang lại hiệu năng chơi game hàng đầu.', specs: [['Socket', 'AM5'], ['Số nhân / luồng', '8 nhân / 16 luồng'], ['Bộ nhớ đệm L3', '96MB 3D V-Cache'], ['TDP', '120W'], ['Bảo hành', '36 tháng chính hãng']] },
-        { id: 'main-b760m', cat: 'linh-kien', name: 'Mainboard ASUS TUF GAMING B760M-PLUS WIFI D4', price: 3890000, oldPrice: 4390000, badge: '', badgeType: '', stock: 19, rating: '★★★★★', reviews: 53, img: 'https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&fit=crop&w=900&q=80', fallback: 'image/mainboard.jpg', desc: 'Bo mạch chủ chuẩn quân đội bền bỉ, tích hợp sẵn Wi-Fi 6 và 2 khe M.2 PCIe 4.0.', specs: [['Chipset', 'Intel B760'], ['Socket', 'LGA 1700'], ['RAM hỗ trợ', '4 khe DDR4 tối đa 128GB'], ['Kết nối không dây', 'Wi-Fi 6 + Bluetooth 5.2'], ['Bảo hành', '36 tháng chính hãng']] },
-        { id: 'ram-kingston-fury-16gb', cat: 'linh-kien', name: 'RAM Kingston Fury Beast 16GB (2x8GB) DDR5 5200MHz', price: 1590000, oldPrice: 1850000, badge: 'New', badgeType: '', stock: 34, rating: '★★★★★', reviews: 77, img: 'https://images.unsplash.com/photo-1562976540-1502c2145186?auto=format&fit=crop&w=900&q=80', fallback: 'image/ram.jpg', desc: 'Kit RAM DDR5 tốc độ cao hỗ trợ Intel XMP 3.0 với tản nhiệt nhôm low-profile.', specs: [['Dung lượng', '16GB (2 x 8GB)'], ['Chuẩn RAM', 'DDR5'], ['Bus', '5200MHz'], ['Bảo hành', '36 tháng chính hãng']] },
-        { id: 'ram-corsair-ddr4', cat: 'linh-kien', name: 'RAM Corsair Vengeance LPX 16GB (2x8GB) DDR4 3200MHz', price: 990000, oldPrice: 1190000, badge: '', badgeType: '', stock: 50, rating: '★★★★★', reviews: 120, img: 'https://images.unsplash.com/photo-1541029071515-84cc54f84dc5?auto=format&fit=crop&w=900&q=80', fallback: 'image/ram.jpg', desc: 'Dòng RAM DDR4 ổn định cao, thiết kế thấp dễ lắp đặt với mọi loại tản nhiệt khí.', specs: [['Dung lượng', '16GB (2 x 8GB)'], ['Chuẩn RAM', 'DDR4'], ['Bus', '3200MHz CL16'], ['Bảo hành', '36 tháng chính hãng']] },
-        { id: 'ssd-samsung-980-pro-1tb', cat: 'linh-kien', name: 'Ổ cứng SSD Samsung 980 PRO 1TB PCIe NVMe 4.0', price: 2590000, oldPrice: 2990000, badge: '', badgeType: '', stock: 45, rating: '★★★★★', reviews: 189, img: 'https://images.unsplash.com/photo-1597872200969-2b65d56bd16b?auto=format&fit=crop&w=900&q=80', fallback: 'image/ssd.jpg', desc: 'Tốc độ đọc lên tới 7.000 MB/s, tối ưu cho load game nặng và dựng video 4K.', specs: [['Dung lượng', '1TB'], ['Chuẩn giao tiếp', 'M.2 2280 PCIe Gen 4.0 x4 NVMe'], ['Tốc độ đọc / ghi', '7.000 MB/s / 5.000 MB/s'], ['Bảo hành', '60 tháng chính hãng']] },
-        { id: 'psu-msi-750w', cat: 'linh-kien', name: 'Nguồn máy tính MSI MAG A750GL PCIE5 750W 80 Plus Gold', price: 2490000, oldPrice: 2790000, badge: '', badgeType: '', stock: 26, rating: '★★★★★', reviews: 58, img: 'https://images.unsplash.com/photo-1587202372616-b43abea06c2a?auto=format&fit=crop&w=900&q=80', fallback: 'image/psu.jpg', desc: 'Nguồn Full Modular chuẩn ATX 3.0 sẵn cáp 12VHPWR 16-pin cho VGA RTX 4000 Series.', specs: [['Công suất', '750W'], ['Chứng nhận', '80 Plus Gold'], ['Thiết kế cáp', 'Full Modular'], ['Bảo hành', '84 tháng chính hãng']] },
-        { id: 'aio-corsair', cat: 'linh-kien', name: 'Tản nhiệt nước AIO Corsair iCUE H100i RGB ELITE', price: 3290000, oldPrice: 3690000, badge: '', badgeType: '', stock: 14, rating: '★★★★★', reviews: 41, img: 'https://images.unsplash.com/photo-1587202372775-e229f172b9d7?auto=format&fit=crop&w=900&q=80', fallback: 'image/cooler.jpg', desc: 'Tản nhiệt nước 240mm kèm 2 quạt AF ELITE êm ái và LED RGB đồng bộ iCUE.', specs: [['Kích thước Rad', '240mm'], ['Socket hỗ trợ', 'Intel LGA 1700/1200, AMD AM5/AM4'], ['LED', 'ARGB đồng bộ Corsair iCUE'], ['Bảo hành', '60 tháng chính hãng']] },
+        // --- LINH KIỆN PC ---
+        {
+          id: 'vga-rtx4070ti', cat: 'linh-kien', name: 'VGA ASUS ROG Strix GeForce RTX 4070 Ti 12GB GDDR6X', price: 24590000, oldPrice: 26990000, badge: 'Sale', badgeType: 'badge--sale', stock: 8, rating: '★★★★★', reviews: 64,
+          img: 'image/rtx4070ti.jpg',
+          gallery: [
+            'image/rtx4070ti.jpg',
+            'https://images.unsplash.com/photo-1742459059740-cfbc1bfa141a?auto=format&fit=crop&w=900&q=80',
+            'https://images.unsplash.com/photo-1587202372634-32705e3bf49c?auto=format&fit=crop&w=900&q=80'
+          ],
+          fallback: 'https://images.unsplash.com/photo-1742459059740-cfbc1bfa141a?auto=format&fit=crop&w=900&q=80',
+          desc: 'Card đồ họa cao cấp dòng ROG Strix với hệ thống tản nhiệt 3 quạt Axial-tech và kiến trúc Ada Lovelace.',
+          specs: [['GPU', 'NVIDIA GeForce RTX 4070 Ti'], ['Bộ nhớ', '12GB GDDR6X 192-bit'], ['Giao tiếp', 'PCI Express 4.0'], ['Nguồn đề xuất', '750W'], ['Bảo hành', '36 tháng chính hãng']]
+        },
+        {
+          id: 'vga-rtx4060', cat: 'linh-kien', name: 'VGA GIGABYTE GeForce RTX 4060 EAGLE OC 8GB GDDR6', price: 8490000, oldPrice: 9290000, badge: 'Best Seller', badgeType: '', stock: 16, rating: '★★★★★', reviews: 105,
+          img: 'image/vga.jpg',
+          gallery: [
+            'image/vga.jpg',
+            'https://images.unsplash.com/photo-1591488320449-011701bb6704?auto=format&fit=crop&w=900&q=80',
+            'https://images.unsplash.com/photo-1587202372634-32705e3bf49c?auto=format&fit=crop&w=900&q=80'
+          ],
+          fallback: 'https://images.unsplash.com/photo-1591488320449-011701bb6704?auto=format&fit=crop&w=900&q=80',
+          desc: 'Hệ thống làm mát WINDFORCE 3 quạt mát mẻ, tiết kiệm điện năng và hỗ trợ DLSS 3.',
+          specs: [['GPU', 'NVIDIA GeForce RTX 4060'], ['Bộ nhớ', '8GB GDDR6 128-bit'], ['Nguồn đề xuất', '450W - 550W'], ['Bảo hành', '36 tháng chính hãng']]
+        },
+        {
+          id: 'cpu-i5-14600k', cat: 'linh-kien', name: 'CPU Intel Core i5-14600K (Up to 5.3GHz, 14 Nhân 20 Luồng)', price: 8290000, oldPrice: 8990000, badge: 'Hot', badgeType: '', stock: 22, rating: '★★★★★', reviews: 91,
+          img: 'image/cpu.jpg',
+          gallery: [
+            'image/cpu.jpg',
+            'https://images.unsplash.com/photo-1591799264318-7e6ef8ddb7ea?auto=format&fit=crop&w=900&q=80',
+            'https://images.pexels.com/photos/3665442/pexels-photo-3665442.jpeg?auto=compress&cs=tinysrgb&w=900'
+          ],
+          fallback: 'https://images.unsplash.com/photo-1591799264318-7e6ef8ddb7ea?auto=format&fit=crop&w=900&q=80',
+          desc: 'Vi xử lý Intel thế hệ 14 hỗ trợ ép xung, cân tốt cả gaming lẫn đồ họa.',
+          specs: [['Socket', 'LGA 1700'], ['Số nhân / luồng', '14 nhân (6P + 8E) / 20 luồng'], ['Xung nhịp tối đa', '5.3 GHz'], ['Bộ nhớ đệm', '24MB Intel Smart Cache'], ['Bảo hành', '36 tháng chính hãng']]
+        },
+        {
+          id: 'cpu-r7-7800x3d', cat: 'linh-kien', name: 'CPU AMD Ryzen 7 7800X3D (Up to 5.0GHz, 8 Nhân 16 Luồng)', price: 10490000, oldPrice: 11500000, badge: 'Gaming King', badgeType: '', stock: 11, rating: '★★★★★', reviews: 142,
+          img: 'image/cpu.jpg',
+          gallery: [
+            'image/cpu.jpg',
+            'https://images.unsplash.com/photo-1555617981-dac3880eac6e?auto=format&fit=crop&w=900&q=80',
+            'https://images.pexels.com/photos/3665442/pexels-photo-3665442.jpeg?auto=compress&cs=tinysrgb&w=900'
+          ],
+          fallback: 'https://images.unsplash.com/photo-1555617981-dac3880eac6e?auto=format&fit=crop&w=900&q=80',
+          desc: 'Công nghệ 3D V-Cache độc quyền 96MB L3 Cache mang lại hiệu năng chơi game hàng đầu.',
+          specs: [['Socket', 'AM5'], ['Số nhân / luồng', '8 nhân / 16 luồng'], ['Bộ nhớ đệm L3', '96MB 3D V-Cache'], ['TDP', '120W'], ['Bảo hành', '36 tháng chính hãng']]
+        },
+        {
+          id: 'main-b760m', cat: 'linh-kien', name: 'Mainboard ASUS TUF GAMING B760M-PLUS WIFI D4', price: 3890000, oldPrice: 4390000, badge: '', badgeType: '', stock: 19, rating: '★★★★★', reviews: 53,
+          img: 'image/mainboard.jpg',
+          gallery: [
+            'image/mainboard.jpg',
+            'https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&fit=crop&w=900&q=80',
+            'https://images.unsplash.com/photo-1563770660941-20978e870e26?auto=format&fit=crop&w=900&q=80'
+          ],
+          fallback: 'https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&fit=crop&w=900&q=80',
+          desc: 'Bo mạch chủ chuẩn quân đội bền bỉ, tích hợp sẵn Wi-Fi 6 và 2 khe M.2 PCIe 4.0.',
+          specs: [['Chipset', 'Intel B760'], ['Socket', 'LGA 1700'], ['RAM hỗ trợ', '4 khe DDR4 tối đa 128GB'], ['Kết nối không dây', 'Wi-Fi 6 + Bluetooth 5.2'], ['Bảo hành', '36 tháng chính hãng']]
+        },
+        {
+          id: 'ram-kingston-fury-16gb', cat: 'linh-kien', name: 'RAM Kingston Fury Beast 16GB (2x8GB) DDR5 5200MHz', price: 1590000, oldPrice: 1850000, badge: 'New', badgeType: '', stock: 34, rating: '★★★★★', reviews: 77,
+          img: 'image/ram.jpg',
+          gallery: [
+            'image/ram.jpg',
+            'https://images.unsplash.com/photo-1562976540-1502c2145186?auto=format&fit=crop&w=900&q=80',
+            'https://images.pexels.com/photos/2588757/pexels-photo-2588757.jpeg?auto=compress&cs=tinysrgb&w=900'
+          ],
+          fallback: 'https://images.unsplash.com/photo-1562976540-1502c2145186?auto=format&fit=crop&w=900&q=80',
+          desc: 'Kit RAM DDR5 tốc độ cao hỗ trợ Intel XMP 3.0 với tản nhiệt nhôm low-profile.',
+          specs: [['Dung lượng', '16GB (2 x 8GB)'], ['Chuẩn RAM', 'DDR5'], ['Bus', '5200MHz'], ['Bảo hành', '36 tháng chính hãng']]
+        },
+        {
+          id: 'ram-corsair-ddr4', cat: 'linh-kien', name: 'RAM Corsair Vengeance LPX 16GB (2x8GB) DDR4 3200MHz', price: 990000, oldPrice: 1190000, badge: '', badgeType: '', stock: 50, rating: '★★★★★', reviews: 120,
+          img: 'image/ram.jpg',
+          gallery: [
+            'image/ram.jpg',
+            'https://images.unsplash.com/photo-1541029071515-84cc54f84dc5?auto=format&fit=crop&w=900&q=80',
+            'https://images.pexels.com/photos/2588757/pexels-photo-2588757.jpeg?auto=compress&cs=tinysrgb&w=900'
+          ],
+          fallback: 'https://images.unsplash.com/photo-1541029071515-84cc54f84dc5?auto=format&fit=crop&w=900&q=80',
+          desc: 'Dòng RAM DDR4 ổn định cao, thiết kế thấp dễ lắp đặt với mọi loại tản nhiệt khí.',
+          specs: [['Dung lượng', '16GB (2 x 8GB)'], ['Chuẩn RAM', 'DDR4'], ['Bus', '3200MHz CL16'], ['Bảo hành', '36 tháng chính hãng']]
+        },
+        {
+          id: 'ssd-samsung-980-pro-1tb', cat: 'linh-kien', name: 'Ổ cứng SSD Samsung 980 PRO 1TB PCIe NVMe 4.0', price: 2590000, oldPrice: 2990000, badge: '', badgeType: '', stock: 45, rating: '★★★★★', reviews: 189,
+          img: 'image/ssd.jpg',
+          gallery: [
+            'image/ssd.jpg',
+            'https://images.unsplash.com/photo-1597872200969-2b65d56bd16b?auto=format&fit=crop&w=900&q=80',
+            'https://images.pexels.com/photos/4792728/pexels-photo-4792728.jpeg?auto=compress&cs=tinysrgb&w=900'
+          ],
+          fallback: 'https://images.unsplash.com/photo-1597872200969-2b65d56bd16b?auto=format&fit=crop&w=900&q=80',
+          desc: 'Tốc độ đọc lên tới 7.000 MB/s, tối ưu cho load game nặng và dựng video 4K.',
+          specs: [['Dung lượng', '1TB'], ['Chuẩn giao tiếp', 'M.2 2280 PCIe Gen 4.0 x4 NVMe'], ['Tốc độ đọc / ghi', '7.000 MB/s / 5.000 MB/s'], ['Bảo hành', '60 tháng chính hãng']]
+        },
+        {
+          id: 'psu-msi-750w', cat: 'linh-kien', name: 'Nguồn máy tính MSI MAG A750GL PCIE5 750W 80 Plus Gold', price: 2490000, oldPrice: 2790000, badge: '', badgeType: '', stock: 26, rating: '★★★★★', reviews: 58,
+          img: 'image/psu.jpg',
+          gallery: [
+            'image/psu.jpg',
+            'https://images.unsplash.com/photo-1587202372616-b43abea06c2a?auto=format&fit=crop&w=900&q=80',
+            'https://images.pexels.com/photos/1432675/pexels-photo-1432675.jpeg?auto=compress&cs=tinysrgb&w=900'
+          ],
+          fallback: 'https://images.unsplash.com/photo-1587202372616-b43abea06c2a?auto=format&fit=crop&w=900&q=80',
+          desc: 'Nguồn Full Modular chuẩn ATX 3.0 sẵn cáp 12VHPWR 16-pin cho VGA RTX 4000 Series.',
+          specs: [['Công suất', '750W'], ['Chứng nhận', '80 Plus Gold'], ['Thiết kế cáp', 'Full Modular'], ['Bảo hành', '84 tháng chính hãng']]
+        },
+        {
+          id: 'aio-corsair', cat: 'linh-kien', name: 'Tản nhiệt nước AIO Corsair iCUE H100i RGB ELITE', price: 3290000, oldPrice: 3690000, badge: '', badgeType: '', stock: 14, rating: '★★★★★', reviews: 41,
+          img: 'image/cooler.jpg',
+          gallery: [
+            'image/cooler.jpg',
+            'https://images.unsplash.com/photo-1587202372775-e229f172b9d7?auto=format&fit=crop&w=900&q=80',
+            'https://images.pexels.com/photos/33644852/pexels-photo-33644852.jpeg?auto=compress&cs=tinysrgb&w=900'
+          ],
+          fallback: 'https://images.unsplash.com/photo-1587202372775-e229f172b9d7?auto=format&fit=crop&w=900&q=80',
+          desc: 'Tản nhiệt nước 240mm kèm 2 quạt AF ELITE êm ái và LED RGB đồng bộ iCUE.',
+          specs: [['Kích thước Rad', '240mm'], ['Socket hỗ trợ', 'Intel LGA 1700/1200, AMD AM5/AM4'], ['LED', 'ARGB đồng bộ Corsair iCUE'], ['Bảo hành', '60 tháng chính hãng']]
+        },
 
-        // MÀN HÌNH & GAMING GEAR
-        { id: 'kb-aula-f87', cat: 'gear', name: 'Bàn phím cơ không dây Aula F87 (Gasket Mount / RGB)', price: 990000, oldPrice: 1200000, badge: 'Hot', badgeType: '', stock: 45, rating: '★★★★★', reviews: 88, img: 'https://images.unsplash.com/photo-1538481199705-c710c4e965fc?auto=format&fit=crop&w=900&q=80', fallback: 'image/aulaf87.jpg', desc: 'Cấu trúc Gasket Mount 5 lớp tiêu âm cho âm gõ trầm ấm, hỗ trợ 3 chế độ kết nối và Hotswap 5 pin.', specs: [['Layout', 'TKL 87 phím'], ['Kết nối', 'USB Type-C / Bluetooth / Wireless 2.4GHz'], ['Tính năng', 'Hotswap 5 pin, LED RGB 16.8 triệu màu'], ['Pin', '4000mAh'], ['Bảo hành', '12 tháng chính hãng']] },
-        { id: 'mouse-logitech-gprox', cat: 'gear', name: 'Chuột Gaming không dây Logitech G Pro X Superlight', price: 3190000, oldPrice: 3500000, badge: 'Sale', badgeType: 'badge--sale', stock: 24, rating: '★★★★★', reviews: 156, img: 'https://images.unsplash.com/photo-1615663245857-ac93bb7c39e7?auto=format&fit=crop&w=900&q=80', fallback: 'image/gprox.jpg', desc: 'Trọng lượng siêu nhẹ dưới 63g cùng cảm biến HERO 25K chuẩn thi đấu eSports chuyên nghiệp.', specs: [['Cảm biến', 'HERO 25K (100 – 25.600 DPI)'], ['Trọng lượng', '< 63 gram'], ['Kết nối', 'LIGHTSPEED Wireless'], ['Pin', 'Lên đến 70 giờ liên tục'], ['Bảo hành', '24 tháng chính hãng']] },
-        { id: 'monitor-lg-144hz', cat: 'gear', name: 'Màn hình Gaming LG UltraGear 24" 144Hz IPS 1ms', price: 3490000, oldPrice: null, badge: '', badgeType: '', stock: 18, rating: '★★★★☆', reviews: 42, img: 'https://images.unsplash.com/photo-1614179924047-e1ab49a0a0cf?auto=format&fit=crop&w=900&q=80', fallback: 'image/lg144hz.jpg', desc: 'Tấm nền IPS góc nhìn rộng 178 độ, tần số quét 144Hz và phản hồi 1ms giảm bóng mờ tối đa.', specs: [['Kích thước', '23.8 inch Full HD (1920x1080)'], ['Tấm nền', 'IPS'], ['Tần số quét', '144Hz / 1ms MBR'], ['Công nghệ', 'AMD FreeSync Premium'], ['Bảo hành', '24 tháng chính hãng']] },
-        { id: 'headset-71-surround', cat: 'gear', name: 'Tai nghe Gaming HyperX Cloud II 7.1 Surround Red', price: 1990000, oldPrice: null, badge: '', badgeType: '', stock: 36, rating: '★★★★★', reviews: 210, img: 'https://images.unsplash.com/photo-1648241776507-7e3ae32698e6?auto=format&fit=crop&w=900&q=80', fallback: 'image/tainghe.jpg', desc: 'Đệm tai mút hoạt tính êm ái đeo lâu không đau tai, âm thanh vòm 7.1 định vị bước chân chuẩn xác.', specs: [['Driver', 'Dynamic 53mm nam châm Neodymium'], ['Âm thanh', 'Giả lập vòm 7.1 qua USB Sound Card'], ['Micro', 'Khử ồn có thể tháo rời'], ['Bảo hành', '24 tháng chính hãng']] },
-        { id: 'kb-akko-3098b', cat: 'gear', name: 'Bàn phím cơ AKKO 3098B Multi-modes CS Jelly White', price: 1890000, oldPrice: null, badge: 'New', badgeType: '', stock: 50, rating: '★★★★★', reviews: 112, img: 'https://images.unsplash.com/photo-1595225476474-87563907a212?auto=format&fit=crop&w=900&q=80', fallback: 'image/akko.jpg', desc: 'Layout 98 phím gọn gàng vẫn đủ cụm phím số, keycap PBT Double-Shot siêu bền.', specs: [['Layout', '98 phím'], ['Switch', 'AKKO CS Jelly White'], ['Keycap', 'PBT Double-Shot ASA Profile'], ['Kết nối', 'Bluetooth 5.0 / Wireless 2.4GHz / Type-C'], ['Bảo hành', '12 tháng chính hãng']] },
-        { id: 'monitor-dell-u2723qe', cat: 'gear', name: 'Màn hình đồ họa Dell UltraSharp U2723QE 27" 4K IPS', price: 12990000, oldPrice: null, badge: '', badgeType: '', stock: 12, rating: '★★★★★', reviews: 88, img: 'https://images.unsplash.com/photo-1527443224154-c4a3942d3acf?auto=format&fit=crop&w=900&q=80', fallback: 'image/dell.jpg', desc: 'Công nghệ IPS Black tương phản 2000:1, chuẩn màu 98% DCI-P3, hỗ trợ sạc USB-C 90W.', specs: [['Kích thước', '27 inch 4K UHD (3840x2160)'], ['Tấm nền', 'IPS Black'], ['Độ phủ màu', '100% sRGB, 98% DCI-P3, Delta E < 2'], ['Cổng kết nối', 'USB-C 90W PD, HDMI, DisplayPort, RJ45'], ['Bảo hành', '36 tháng chính hãng Dell']] }
+        // --- MÀN HÌNH & GAMING GEAR ---
+        {
+          id: 'kb-aula-f87', cat: 'gear', name: 'Bàn phím cơ không dây Aula F87 (Gasket Mount / RGB)', price: 990000, oldPrice: 1200000, badge: 'Hot', badgeType: '', stock: 45, rating: '★★★★★', reviews: 88,
+          img: 'image/aulaf87.jpg',
+          gallery: [
+            'image/aulaf87.jpg',
+            'https://images.unsplash.com/photo-1538481199705-c710c4e965fc?auto=format&fit=crop&w=900&q=80',
+            'https://images.unsplash.com/photo-1587829741301-dc798b83add3?auto=format&fit=crop&w=900&q=80'
+          ],
+          fallback: 'https://images.unsplash.com/photo-1538481199705-c710c4e965fc?auto=format&fit=crop&w=900&q=80',
+          desc: 'Cấu trúc Gasket Mount 5 lớp tiêu âm cho âm gõ trầm ấm, hỗ trợ 3 chế độ kết nối và Hotswap 5 pin.',
+          specs: [['Layout', 'TKL 87 phím'], ['Kết nối', 'USB Type-C / Bluetooth / Wireless 2.4GHz'], ['Tính năng', 'Hotswap 5 pin, LED RGB 16.8 triệu màu'], ['Pin', '4000mAh'], ['Bảo hành', '12 tháng chính hãng']]
+        },
+        {
+          id: 'mouse-logitech-gprox', cat: 'gear', name: 'Chuột Gaming không dây Logitech G Pro X Superlight', price: 3190000, oldPrice: 3500000, badge: 'Sale', badgeType: 'badge--sale', stock: 24, rating: '★★★★★', reviews: 156,
+          img: 'image/gprox.jpg',
+          gallery: [
+            'image/gprox.jpg',
+            'https://images.unsplash.com/photo-1615663245857-ac93bb7c39e7?auto=format&fit=crop&w=900&q=80',
+            'https://images.unsplash.com/photo-1527814050087-3793815479db?auto=format&fit=crop&w=900&q=80'
+          ],
+          fallback: 'https://images.unsplash.com/photo-1615663245857-ac93bb7c39e7?auto=format&fit=crop&w=900&q=80',
+          desc: 'Trọng lượng siêu nhẹ dưới 63g cùng cảm biến HERO 25K chuẩn thi đấu eSports chuyên nghiệp.',
+          specs: [['Cảm biến', 'HERO 25K (100 – 25.600 DPI)'], ['Trọng lượng', '< 63 gram'], ['Kết nối', 'LIGHTSPEED Wireless'], ['Pin', 'Lên đến 70 giờ liên tục'], ['Bảo hành', '24 tháng chính hãng']]
+        },
+        {
+          id: 'monitor-lg-144hz', cat: 'gear', name: 'Màn hình Gaming LG UltraGear 24" 144Hz IPS 1ms', price: 3490000, oldPrice: null, badge: '', badgeType: '', stock: 18, rating: '★★★★☆', reviews: 42,
+          img: 'image/lg144hz.jpg',
+          gallery: [
+            'image/lg144hz.jpg',
+            'https://images.unsplash.com/photo-1614179924047-e1ab49a0a0cf?auto=format&fit=crop&w=900&q=80',
+            'https://images.pexels.com/photos/7915357/pexels-photo-7915357.jpeg?auto=compress&cs=tinysrgb&w=900'
+          ],
+          fallback: 'https://images.unsplash.com/photo-1614179924047-e1ab49a0a0cf?auto=format&fit=crop&w=900&q=80',
+          desc: 'Tấm nền IPS góc nhìn rộng 178 độ, tần số quét 144Hz và phản hồi 1ms giảm bóng mờ tối đa.',
+          specs: [['Kích thước', '23.8 inch Full HD (1920x1080)'], ['Tấm nền', 'IPS'], ['Tần số quét', '144Hz / 1ms MBR'], ['Công nghệ', 'AMD FreeSync Premium'], ['Bảo hành', '24 tháng chính hãng']]
+        },
+        {
+          id: 'headset-71-surround', cat: 'gear', name: 'Tai nghe Gaming HyperX Cloud II 7.1 Surround Red', price: 1990000, oldPrice: null, badge: '', badgeType: '', stock: 36, rating: '★★★★★', reviews: 210,
+          img: 'image/tainghe.jpg',
+          gallery: [
+            'image/tainghe.jpg',
+            'https://images.unsplash.com/photo-1648241776507-7e3ae32698e6?auto=format&fit=crop&w=900&q=80',
+            'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=900&q=80'
+          ],
+          fallback: 'https://images.unsplash.com/photo-1648241776507-7e3ae32698e6?auto=format&fit=crop&w=900&q=80',
+          desc: 'Đệm tai mút hoạt tính êm ái đeo lâu không đau tai, âm thanh vòm 7.1 định vị bước chân chuẩn xác.',
+          specs: [['Driver', 'Dynamic 53mm nam châm Neodymium'], ['Âm thanh', 'Giả lập vòm 7.1 qua USB Sound Card'], ['Micro', 'Khử ồn có thể tháo rời'], ['Bảo hành', '24 tháng chính hãng']]
+        },
+        {
+          id: 'kb-akko-3098b', cat: 'gear', name: 'Bàn phím cơ AKKO 3098B Multi-modes CS Jelly White', price: 1890000, oldPrice: null, badge: 'New', badgeType: '', stock: 50, rating: '★★★★★', reviews: 112,
+          img: 'image/akko.jpg',
+          gallery: [
+            'image/akko.jpg',
+            'https://images.unsplash.com/photo-1595225476474-87563907a212?auto=format&fit=crop&w=900&q=80',
+            'https://images.unsplash.com/photo-1618384887929-16ec33fab9ef?auto=format&fit=crop&w=900&q=80'
+          ],
+          fallback: 'https://images.unsplash.com/photo-1595225476474-87563907a212?auto=format&fit=crop&w=900&q=80',
+          desc: 'Layout 98 phím gọn gàng vẫn đủ cụm phím số, keycap PBT Double-Shot siêu bền.',
+          specs: [['Layout', '98 phím'], ['Switch', 'AKKO CS Jelly White'], ['Keycap', 'PBT Double-Shot ASA Profile'], ['Kết nối', 'Bluetooth 5.0 / Wireless 2.4GHz / Type-C'], ['Bảo hành', '12 tháng chính hãng']]
+        },
+        {
+          id: 'monitor-dell-u2723qe', cat: 'gear', name: 'Màn hình đồ họa Dell UltraSharp U2723QE 27" 4K IPS', price: 12990000, oldPrice: null, badge: '', badgeType: '', stock: 12, rating: '★★★★★', reviews: 88,
+          img: 'image/dell.jpg',
+          gallery: [
+            'image/dell.jpg',
+            'https://images.unsplash.com/photo-1527443224154-c4a3942d3acf?auto=format&fit=crop&w=900&q=80',
+            'https://images.pexels.com/photos/572056/pexels-photo-572056.jpeg?auto=compress&cs=tinysrgb&w=900'
+          ],
+          fallback: 'https://images.unsplash.com/photo-1527443224154-c4a3942d3acf?auto=format&fit=crop&w=900&q=80',
+          desc: 'Công nghệ IPS Black tương phản 2000:1, chuẩn màu 98% DCI-P3, hỗ trợ sạc USB-C 90W.',
+          specs: [['Kích thước', '27 inch 4K UHD (3840x2160)'], ['Tấm nền', 'IPS Black'], ['Độ phủ màu', '100% sRGB, 98% DCI-P3, Delta E < 2'], ['Cổng kết nối', 'USB-C 90W PD, HDMI, DisplayPort, RJ45'], ['Bảo hành', '36 tháng chính hãng Dell']]
+        }
       ];
 
-      // Đồng bộ thêm ảnh mới nhất từ localStorage của pc-build.html nếu có
+      // Giữ nguyên bộ 3 ảnh chuẩn của từng cấu hình PC, đồng bộ giá/tên nếu có
       let pcList = [...DEFAULT_PCS];
       try {
         const savedPcs = JSON.parse(localStorage.getItem('nthpc_pc_catalog') || 'null');
         if (Array.isArray(savedPcs) && savedPcs.length > 0) {
           pcList = DEFAULT_PCS.map(base => {
             const found = savedPcs.find(s => s.id === base.id);
-            return found ? { ...base, ...found, cat: 'pc' } : base;
+            if (!found) return base;
+            return { ...base, name: found.name || base.name, price: found.price || base.price, cat: 'pc' };
           });
         }
       } catch (e) {}
 
       const ALL_PRODUCTS = [...pcList, ...EXTRA_PRODUCTS];
 
-      // Alias phòng trường hợp link cũ
       const ID_ALIASES = {
         'ram-kingston-ddr5': 'ram-kingston-fury-16gb',
         'cooler-corsair-aio': 'aio-corsair'
       };
 
       const params = new URLSearchParams(window.location.search);
-      const rawId = params.get('id') || 'pc-gaming-nth01';
-      const resolvedId = ID_ALIASES[rawId] || rawId;
+      let rawId = params.get('id') || '';
+
+      // Nếu URL không có ?id=..., kiểm tra sản phẩm vừa bấm được lưu trong localStorage
+      if (!rawId) {
+        try {
+          const lastSelected = JSON.parse(localStorage.getItem('nthpc_selected_product') || 'null');
+          if (lastSelected && lastSelected.id) {
+            rawId = lastSelected.id;
+          } else if (lastSelected && lastSelected.name) {
+            const byName = ALL_PRODUCTS.find(p => p.name.toLowerCase() === lastSelected.name.toLowerCase());
+            if (byName) rawId = byName.id;
+          }
+        } catch (e) {}
+      }
+
+      const resolvedId = ID_ALIASES[rawId] || rawId || 'pc-gaming-nth01';
       const product = ALL_PRODUCTS.find(p => p.id === resolvedId) || ALL_PRODUCTS[0];
 
       const CAT_META = {
@@ -548,6 +1034,9 @@
       document.getElementById('bc-prod-name').textContent = product.name;
       document.getElementById('related-more-link').href = catInfo.url;
 
+      const galleryList = product.gallery;
+      const fallbackSrc = product.fallback || 'image/pcgaming.jpg';
+
       const discountPct = product.oldPrice
         ? Math.round(((product.oldPrice - product.price) / product.oldPrice) * 100)
         : 0;
@@ -556,10 +1045,24 @@
         .map(([k, v]) => `<tr><td>${k}</td><td>${v}</td></tr>`)
         .join('');
 
+      const thumbsHtml = galleryList.map((src, idx) => `
+        <button type="button" class="thumb-btn ${idx === 0 ? 'is-active' : ''}" data-index="${idx}" aria-label="Xem ảnh ${idx + 1}">
+          <img src="${src}" alt="${product.name} - Góc ${idx + 1}" onerror="this.onerror=null;this.src='${fallbackSrc}';" />
+        </button>
+      `).join('');
+
       document.getElementById('product-detail-box').innerHTML = `
-        <div class="detail-media">
-          ${product.badge ? `<span class="detail-badge ${product.badgeType === 'badge--sale' ? 'is-sale' : ''}">${product.badge}</span>` : ''}
-          <img src="${product.img}" alt="${product.name}" onerror="this.onerror=null;this.src='${product.fallback || 'image/pcgaming.jpg'}';" />
+        <div class="detail-gallery-col">
+          <div class="detail-media">
+            ${product.badge ? `<span class="detail-badge ${product.badgeType === 'badge--sale' ? 'is-sale' : ''}">${product.badge}</span>` : ''}
+            <button type="button" class="gallery-nav-btn gallery-nav-btn--prev" id="gallery-prev" aria-label="Ảnh trước">‹</button>
+            <img id="main-product-img" src="${galleryList[0]}" alt="${product.name}" onerror="this.onerror=null;this.src='${fallbackSrc}';" />
+            <button type="button" class="gallery-nav-btn gallery-nav-btn--next" id="gallery-next" aria-label="Ảnh sau">›</button>
+            <span class="gallery-counter" id="gallery-counter">1 / ${galleryList.length}</span>
+          </div>
+          <div class="detail-thumbs" id="detail-thumbs">
+            ${thumbsHtml}
+          </div>
         </div>
 
         <div>
@@ -599,7 +1102,35 @@
         </div>
       `;
 
-      // Render 4 sản phẩm cùng danh mục
+      let currentImgIdx = 0;
+      const mainImgEl = document.getElementById('main-product-img');
+      const counterEl = document.getElementById('gallery-counter');
+      const thumbBtns = Array.from(document.querySelectorAll('#detail-thumbs .thumb-btn'));
+
+      function setActiveImage(index) {
+        currentImgIdx = (index + galleryList.length) % galleryList.length;
+        mainImgEl.src = galleryList[currentImgIdx];
+        counterEl.textContent = `${currentImgIdx + 1} / ${galleryList.length}`;
+        thumbBtns.forEach((btn, i) => {
+          btn.classList.toggle('is-active', i === currentImgIdx);
+        });
+      }
+
+      document.getElementById('detail-thumbs').addEventListener('click', (e) => {
+        const btn = e.target.closest('.thumb-btn');
+        if (!btn) return;
+        const idx = parseInt(btn.dataset.index, 10);
+        if (!Number.isNaN(idx)) setActiveImage(idx);
+      });
+
+      document.getElementById('gallery-prev').addEventListener('click', () => {
+        setActiveImage(currentImgIdx - 1);
+      });
+
+      document.getElementById('gallery-next').addEventListener('click', () => {
+        setActiveImage(currentImgIdx + 1);
+      });
+
       const related = ALL_PRODUCTS.filter(p => p.cat === product.cat && p.id !== product.id).slice(0, 4);
       document.getElementById('related-products-grid').innerHTML = related.map(r => `
         <article class="product-card">
@@ -645,7 +1176,7 @@
             id: product.id,
             name: product.name,
             price: product.price,
-            img: product.img,
+            img: galleryList[0],
             qty: qty
           });
         }
