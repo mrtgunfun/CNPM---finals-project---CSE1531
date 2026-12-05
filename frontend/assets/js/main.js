@@ -448,218 +448,6 @@
 
   updateBadge();
 
-  // Customer Auth & Purchase Guard (uses nthpc_customer_auth / nthpc_customer_user)
-  const CUSTOMERS_KEY = 'nthpc_customers';
-  const DEFAULT_CUSTOMERS = [
-    { id: 'KH01', name: 'Nguyễn Văn An', email: 'nguyenvanan@gmail.com', phone: '0912345678', address: 'Số 18 Ngõ 120 Trường Chinh, Đống Đa, Hà Nội', pass: '123456', active: true },
-    { id: 'KH02', name: 'Trần Minh Quân', email: 'minhquan.tran@gmail.com', phone: '0987654321', address: 'Tòa A2 Chung cư Imperia Garden, Thanh Xuân, Hà Nội', pass: '123456', active: true },
-    { id: 'KH03', name: 'Lê Thu Hà', email: 'thuhale99@gmail.com', phone: '0904112233', address: 'Số 45 Đường Nghiêm Xuân Yêm, Hoàng Mai, Hà Nội', pass: '123456', active: true }
-  ];
-
-  const getLoggedCustomer = () => {
-    try {
-      if (sessionStorage.getItem('nthpc_customer_auth') !== 'true') return null;
-      const user = JSON.parse(sessionStorage.getItem('nthpc_customer_user') || 'null');
-      return user && user.name ? user : null;
-    } catch {
-      return null;
-    }
-  };
-
-  const getCustomersList = () => {
-    try {
-      const raw = JSON.parse(localStorage.getItem(CUSTOMERS_KEY) || 'null');
-      if (Array.isArray(raw) && raw.length) return raw;
-    } catch {}
-    localStorage.setItem(CUSTOMERS_KEY, JSON.stringify(DEFAULT_CUSTOMERS));
-    return DEFAULT_CUSTOMERS;
-  };
-
-  let pendingAuthCallback = null;
-
-  const closeAuthModal = () => {
-    const backdrop = document.getElementById('auth-modal-backdrop');
-    if (!backdrop) return;
-    backdrop.classList.remove('is-open');
-    backdrop.setAttribute('aria-hidden', 'true');
-    pendingAuthCallback = null;
-  };
-
-  const ensureAuthModal = () => {
-    let backdrop = document.getElementById('auth-modal-backdrop');
-    if (backdrop) return backdrop;
-
-    backdrop = document.createElement('div');
-    backdrop.id = 'auth-modal-backdrop';
-    backdrop.className = 'auth-modal-backdrop';
-    backdrop.setAttribute('aria-hidden', 'true');
-    backdrop.innerHTML = `
-      <div class="auth-modal" role="dialog" aria-modal="true" aria-labelledby="auth-modal-title">
-        <div class="auth-modal-head">
-          <div>
-            <span class="auth-modal-badge">Khách hàng NTH PC</span>
-            <h3 id="auth-modal-title">Đăng nhập để mua hàng</h3>
-            <p class="auth-modal-desc" id="auth-modal-desc">Bạn cần đăng nhập tài khoản trước khi thêm vào giỏ hoặc thanh toán.</p>
-          </div>
-          <button type="button" class="auth-modal-close" id="auth-modal-close" aria-label="Đóng">✕</button>
-        </div>
-        <div class="auth-modal-error" id="auth-modal-error"></div>
-        <form id="auth-modal-form" novalidate>
-          <div class="form-field">
-            <label for="modal-cust-account">Email hoặc Số điện thoại</label>
-            <input type="text" id="modal-cust-account" value="nguyenvanan@gmail.com" placeholder="VD: nguyenvanan@gmail.com" required />
-          </div>
-          <div class="form-field">
-            <label for="modal-cust-pass">Mật khẩu</label>
-            <input type="password" id="modal-cust-pass" value="123456" placeholder="Nhập mật khẩu..." required />
-          </div>
-          <button type="submit" class="btn btn--indigo btn--block" style="justify-content: center;">Đăng nhập &amp; Tiếp tục →</button>
-        </form>
-        <div class="auth-modal-footer">
-          <span>Chưa có tài khoản?</span>
-          <a id="auth-modal-register-link" href="customer-register.html">Đăng ký ngay →</a>
-        </div>
-      </div>
-    `;
-    document.body.appendChild(backdrop);
-
-    backdrop.addEventListener('click', (e) => {
-      if (e.target === backdrop) closeAuthModal();
-    });
-    backdrop.querySelector('#auth-modal-close').addEventListener('click', closeAuthModal);
-    document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape' && backdrop.classList.contains('is-open')) closeAuthModal();
-    });
-
-    backdrop.querySelector('#auth-modal-form').addEventListener('submit', (e) => {
-      e.preventDefault();
-      const errEl = backdrop.querySelector('#auth-modal-error');
-      const rawAccount = backdrop.querySelector('#modal-cust-account').value.trim();
-      const normalizedPhone = rawAccount.replace(/\s+/g, '');
-      const pass = backdrop.querySelector('#modal-cust-pass').value.trim();
-
-      errEl.style.display = 'none';
-      if (!rawAccount || pass.length < 6) {
-        errEl.textContent = 'Vui lòng nhập Email/SĐT và mật khẩu tối thiểu 6 ký tự.';
-        errEl.style.display = 'block';
-        return;
-      }
-
-      const customers = getCustomersList();
-      const found = customers.find((c) =>
-        (c.email.toLowerCase() === rawAccount.toLowerCase() || (c.phone || '').replace(/\s+/g, '') === normalizedPhone) &&
-        c.pass === pass
-      );
-
-      if (!found) {
-        errEl.textContent = 'Email/Số điện thoại hoặc mật khẩu không chính xác!';
-        errEl.style.display = 'block';
-        return;
-      }
-      if (found.active === false) {
-        errEl.textContent = 'Tài khoản hiện đang tạm khóa. Vui lòng liên hệ CSKH NTH PC.';
-        errEl.style.display = 'block';
-        return;
-      }
-
-      sessionStorage.setItem('nthpc_customer_auth', 'true');
-      sessionStorage.setItem('nthpc_customer_user', JSON.stringify(found));
-      syncCustomerAuthUI();
-      const cb = pendingAuthCallback;
-      closeAuthModal();
-      if (cb) cb(found);
-    });
-
-    return backdrop;
-  };
-
-  const openAuthModal = (reasonText, onSuccess) => {
-    const backdrop = ensureAuthModal();
-    const descEl = backdrop.querySelector('#auth-modal-desc');
-    const errEl = backdrop.querySelector('#auth-modal-error');
-    const regLink = backdrop.querySelector('#auth-modal-register-link');
-    const currentFile = (window.location.pathname.split('/').pop() || 'index.html') + window.location.search;
-
-    if (descEl) descEl.textContent = reasonText || 'Bạn cần đăng nhập tài khoản trước khi mua hàng.';
-    if (errEl) errEl.style.display = 'none';
-    if (regLink) regLink.href = `customer-register.html?redirect=${encodeURIComponent(currentFile)}`;
-
-    pendingAuthCallback = typeof onSuccess === 'function' ? onSuccess : null;
-    backdrop.classList.add('is-open');
-    backdrop.setAttribute('aria-hidden', 'false');
-  };
-
-  const syncCustomerAuthUI = () => {
-    const user = getLoggedCustomer();
-    const gateBanner = document.getElementById('checkout-auth-gate');
-    if (gateBanner) {
-      gateBanner.style.display = user ? 'none' : 'flex';
-    }
-
-    if (user) {
-      const headerBox = document.getElementById('header-auth-box');
-      const drawerBox = document.getElementById('drawer-auth-box');
-      if (headerBox) {
-        headerBox.innerHTML = `<a href="customer-orders.html" class="auth-link auth-link--login" title="Xem hóa đơn đã mua">👤 ${escapeHtml(user.name)}</a>`;
-      }
-      if (drawerBox) {
-        drawerBox.style.gridTemplateColumns = '1fr';
-        drawerBox.innerHTML = `<a href="customer-orders.html" class="btn" style="justify-content:center; border:1px solid rgba(0,0,0,0.12);">👤 ${escapeHtml(user.name)} · Hóa đơn</a>`;
-      }
-
-      const nameInput = document.getElementById('cus-name');
-      const phoneInput = document.getElementById('cus-phone');
-      const emailInput = document.getElementById('cus-email');
-      const addrInput = document.getElementById('cus-address');
-      if (nameInput && !nameInput.value) nameInput.value = user.name || '';
-      if (phoneInput && !phoneInput.value) phoneInput.value = user.phone || '';
-      if (emailInput && !emailInput.value) emailInput.value = user.email || '';
-      if (addrInput && !addrInput.value) addrInput.value = user.address || '';
-    }
-  };
-
-  // Capture-phase guard: block Add to Cart / Buy Now / Checkout if not logged in
-  document.addEventListener('click', (e) => {
-    const link = e.target.closest('a');
-    if (!link) return;
-    const href = link.getAttribute('href') || '';
-
-    const isBuyClick =
-      (link.closest('.product-card') && href === 'cart.html') ||
-      (link.closest('.compact-card') && href === 'cart.html') ||
-      (link.closest('.cats-product-item') && href === 'cart.html') ||
-      (link.closest('.pdp-cta') && (href === 'cart.html' || href === 'checkout.html')) ||
-      (link.id === 'checkout-btn' && href === 'checkout.html');
-
-    if (!isBuyClick || getLoggedCustomer()) return;
-
-    e.preventDefault();
-    e.stopImmediatePropagation();
-    openAuthModal('Bạn cần đăng nhập tài khoản trước khi thêm sản phẩm vào giỏ hoặc thanh toán.', () => {
-      link.click();
-    });
-  }, true);
-
-  // Protect checkout form submission on checkout.html
-  const checkoutFormEl = document.getElementById('checkout-form');
-  if (checkoutFormEl) {
-    checkoutFormEl.addEventListener('submit', (e) => {
-      if (getLoggedCustomer()) return;
-      e.preventDefault();
-      e.stopImmediatePropagation();
-      openAuthModal('Vui lòng đăng nhập để hoàn tất đặt hàng.');
-    }, true);
-
-    const gateLoginBtn = document.getElementById('gate-login-btn');
-    if (gateLoginBtn) {
-      gateLoginBtn.addEventListener('click', () => {
-        openAuthModal('Vui lòng đăng nhập để hoàn tất đặt hàng.');
-      });
-    }
-  }
-
-  syncCustomerAuthUI();
-
   document.addEventListener('click', (e) => {
     const link = e.target.closest('a');
     if (!link) return;
@@ -766,75 +554,193 @@
       sorted.forEach((card) => grid.appendChild(card));
     });
   });
-})();
-/* === ĐỒNG BỘ GIÁ TỪ ADMIN (localStorage: nthpc_products) CHO TOÀN BỘ WEBSITE === */
-(function initGlobalPriceSync() {
-  const CODE_TO_ID = {
-    'NTH01': 'pc-gaming-nth01',
-    'NTH02': 'pc-office-nth02',
-    'VGA4070': 'vga-rtx4070ti',
-    'KB-F87': 'kb-aula-f87',
-    'LG144': 'monitor-lg-144hz'
+  // Global Validation Helpers
+  const isValidEmail = (val) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(String(val || '').trim());
+  const isValidPhoneVN = (val) => {
+    const cleaned = String(val || '').replace(/[\s.-]/g, '');
+    return /^(0|\+84)(3|5|7|8|9)\d{8}$/.test(cleaned) || /^0\d{9,10}$/.test(cleaned);
+  };
+  const isValidName = (val) => {
+    const s = String(val || '').trim();
+    return s.length >= 2 && /[a-zA-ZÀ-ỹ]/.test(s);
   };
 
-  const formatVND = (num) => Number(num).toLocaleString('vi-VN') + 'đ';
+  const clearFieldError = (input) => {
+    if (!input) return;
+    input.classList.remove('is-invalid');
+    const next = input.parentElement?.querySelector('.field-error');
+    if (next) next.remove();
+  };
 
-  function syncAllPagesPrices() {
-    let savedProducts;
-    try {
-      savedProducts = JSON.parse(localStorage.getItem('nthpc_products') || 'null');
-    } catch (e) {
-      return;
-    }
-    if (!Array.isArray(savedProducts) || !savedProducts.length) return;
+  const setFieldError = (input, msg) => {
+    if (!input) return;
+    clearFieldError(input);
+    input.classList.add('is-invalid');
+    const err = document.createElement('div');
+    err.className = 'field-error';
+    err.textContent = msg;
+    input.insertAdjacentElement('afterend', err);
+  };
 
-    const params = new URLSearchParams(window.location.search);
-    const currentDetailId = params.get('id');
+  window.NTHValidate = { isValidEmail, isValidPhoneVN, isValidName, setFieldError, clearFieldError };
 
-    savedProducts.forEach((p) => {
-      const newPriceText = formatVND(p.price);
-      const mappedId = CODE_TO_ID[p.code];
-      const pNameLower = (p.name || '').trim().toLowerCase();
+  // Newsletter form validation (index.html)
+  document.querySelectorAll('.newsletter-form').forEach((form) => {
+    form.setAttribute('novalidate', '');
+    const emailInput = form.querySelector('input[type="email"]');
+    const btn = form.querySelector('button[type="submit"]');
+    emailInput && emailInput.addEventListener('input', () => clearFieldError(emailInput));
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      if (!emailInput) return;
+      const val = emailInput.value.trim();
+      if (!val) {
+        setFieldError(emailInput, 'Vui lòng nhập địa chỉ email.');
+        emailInput.focus();
+        return;
+      }
+      if (!isValidEmail(val)) {
+        setFieldError(emailInput, 'Email không đúng định dạng (VD: ten@gmail.com).');
+        emailInput.focus();
+        return;
+      }
+      clearFieldError(emailInput);
+      if (btn) btn.textContent = 'Đã gửi ✓';
+      emailInput.value = '';
+    });
+  });
 
-      // 1. Cập nhật trên các thẻ sản phẩm (index, pc-build, linh-kien, gear)
-      if (mappedId) {
-        document.querySelectorAll(`a[href*="product.html?id=${mappedId}"]`).forEach((link) => {
-          const card = link.closest('.product-card, .bento-card, .compact-card, tr');
-          const priceEl = card?.querySelector('.price .now') || card?.querySelector('.price');
-          if (priceEl) priceEl.textContent = newPriceText;
-        });
+  // Contact support form validation (contact.html)
+  const contactCardForm = document.querySelector('#gui-yeu-cau form');
+  if (contactCardForm) {
+    contactCardForm.setAttribute('novalidate', '');
+    const nameInput = contactCardForm.querySelector('input[type="text"]');
+    const phoneInput = contactCardForm.querySelector('input[type="tel"]');
+    const emailInput = contactCardForm.querySelector('input[type="email"]');
+    const msgInput = contactCardForm.querySelector('textarea');
+
+    [nameInput, phoneInput, emailInput, msgInput].forEach((el) => {
+      el && el.addEventListener('input', () => clearFieldError(el));
+    });
+
+    contactCardForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      let firstInvalid = null;
+
+      if (!isValidName(nameInput?.value)) {
+        setFieldError(nameInput, 'Vui lòng nhập họ và tên hợp lệ (ít nhất 2 ký tự).');
+        firstInvalid = firstInvalid || nameInput;
+      } else {
+        clearFieldError(nameInput);
       }
 
-      // 2. Khớp theo tên sản phẩm trên tất cả các trang danh sách & giỏ hàng
-      document.querySelectorAll('.product-card, .compact-card, .cart-item, tr').forEach((container) => {
-        const nameEl = container.querySelector('.name, .cart-item-title, td strong');
-        if (!nameEl) return;
-        const domName = nameEl.textContent.trim().toLowerCase();
-        if (domName === pNameLower || (pNameLower.length > 8 && domName.includes(pNameLower))) {
-          const priceEl =
-            container.querySelector('.price .now') ||
-            container.querySelector('.price') ||
-            container.querySelector('.item-price');
-          if (priceEl) priceEl.textContent = newPriceText;
-        }
-      });
-
-      // 3. Cập nhật nếu đang mở trang chi tiết product.html?id=...
-      if (currentDetailId && mappedId === currentDetailId) {
-        const detailPriceEl = document.querySelector('.product-price .now, .pdp-price .now, .price .now, #product-price');
-        if (detailPriceEl) detailPriceEl.textContent = newPriceText;
+      if (!isValidPhoneVN(phoneInput?.value)) {
+        setFieldError(phoneInput, 'Số điện thoại không đúng định dạng (10–11 số, bắt đầu bằng 0).');
+        firstInvalid = firstInvalid || phoneInput;
+      } else {
+        clearFieldError(phoneInput);
       }
+
+      const emailVal = emailInput?.value.trim() || '';
+      if (emailVal && !isValidEmail(emailVal)) {
+        setFieldError(emailInput, 'Email không đúng định dạng (VD: ten@gmail.com).');
+        firstInvalid = firstInvalid || emailInput;
+      } else {
+        clearFieldError(emailInput);
+      }
+
+      if ((msgInput?.value.trim() || '').length < 10) {
+        setFieldError(msgInput, 'Vui lòng nhập nội dung chi tiết ít nhất 10 ký tự.');
+        firstInvalid = firstInvalid || msgInput;
+      } else {
+        clearFieldError(msgInput);
+      }
+
+      if (firstInvalid) {
+        firstInvalid.focus();
+        return;
+      }
+
+      alert('Cảm ơn bạn! Yêu cầu hỗ trợ đã được gửi thành công.');
+      contactCardForm.reset();
     });
   }
+document.addEventListener('click', function (e) {
+  const link = e.target.closest('.product-card a');
+  if (!link) return;
 
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', syncAllPagesPrices);
-  } else {
-    syncAllPagesPrices();
+  const href = link.getAttribute('href') || '';
+  if (!href.includes('product.html')) return;
+
+  const card = link.closest('.product-card');
+  if (!card) return;
+
+  const nameEl = card.querySelector('.name');
+  const imgEl = card.querySelector('img');
+  const priceEl = card.querySelector('.price .now');
+
+  const prodName = nameEl ? nameEl.textContent.trim() : '';
+  const prodImg = imgEl ? imgEl.getAttribute('src') : '';
+  const prodPrice = priceEl ? priceEl.textContent.trim() : '';
+
+  // Lấy id từ URL nếu đã có, hoặc tự ánh xạ theo tên sản phẩm
+  let prodId = card.dataset.id || '';
+  if (!prodId && href.includes('id=')) {
+    try {
+      prodId = new URL(href, window.location.href).searchParams.get('id') || '';
+    } catch (err) {}
   }
 
-  // Tự động cập nhật ngay lập tức khi tab Admin lưu giá mới
-  window.addEventListener('storage', (e) => {
-    if (e.key === 'nthpc_products') syncAllPagesPrices();
-  });
+  if (!prodId && prodName) {
+    const n = prodName.toLowerCase();
+    if (n.includes('nth-01')) prodId = 'pc-gaming-nth01';
+    else if (n.includes('nth-02')) prodId = 'pc-office-nth02';
+    else if (n.includes('nth-03')) prodId = 'pc-creator-nth03';
+    else if (n.includes('nth-04')) prodId = 'pc-gaming-nth04';
+    else if (n.includes('nth-05')) prodId = 'pc-mini-nth05';
+    else if (n.includes('nth-06') || n.includes('14900k')) prodId = 'pc-gaming-corei9';
+    else if (n.includes('nth-07')) prodId = 'pc-gaming-nth07';
+    else if (n.includes('nth-08')) prodId = 'pc-gaming-nth08';
+    else if (n.includes('nth-09')) prodId = 'pc-office-nth09';
+    else if (n.includes('nth-10')) prodId = 'pc-gaming-nth10';
+    else if (n.includes('nth-11')) prodId = 'pc-creator-nth11';
+    else if (n.includes('nth-12')) prodId = 'pc-gaming-nth12';
+    else if (n.includes('nth-13')) prodId = 'pc-office-nth13';
+    else if (n.includes('nth-14')) prodId = 'pc-gaming-nth14';
+    else if (n.includes('nth-15')) prodId = 'pc-creator-nth15';
+    else if (n.includes('nth-16')) prodId = 'pc-gaming-nth16';
+    else if (n.includes('nth-17')) prodId = 'pc-office-nth17';
+    else if (n.includes('nth-18')) prodId = 'pc-workstation-nth18';
+    else if (n.includes('4070 ti')) prodId = 'vga-rtx4070ti';
+    else if (n.includes('4060')) prodId = 'vga-rtx4060';
+    else if (n.includes('14600k')) prodId = 'cpu-i5-14600k';
+    else if (n.includes('7800x3d')) prodId = 'cpu-r7-7800x3d';
+    else if (n.includes('b760m')) prodId = 'main-b760m';
+    else if (n.includes('kingston') || n.includes('ddr5')) prodId = 'ram-kingston-fury-16gb';
+    else if (n.includes('corsair') && n.includes('ram')) prodId = 'ram-corsair-ddr4';
+    else if (n.includes('980 pro') || n.includes('ssd')) prodId = 'ssd-samsung-980-pro-1tb';
+    else if (n.includes('a750gl') || n.includes('nguồn')) prodId = 'psu-msi-750w';
+    else if (n.includes('h100i') || n.includes('tản nhiệt')) prodId = 'aio-corsair';
+    else if (n.includes('aula f87')) prodId = 'kb-aula-f87';
+    else if (n.includes('g pro x') || n.includes('superlight')) prodId = 'mouse-logitech-gprox';
+    else if (n.includes('ultragear') || n.includes('144hz')) prodId = 'monitor-lg-144hz';
+    else if (n.includes('hyperx') || n.includes('cloud ii')) prodId = 'headset-71-surround';
+    else if (n.includes('akko') || n.includes('3098b')) prodId = 'kb-akko-3098b';
+    else if (n.includes('dell') || n.includes('u2723qe')) prodId = 'monitor-dell-u2723qe';
+  }
+
+  try {
+    localStorage.setItem('nthpc_selected_product', JSON.stringify({
+      id: prodId,
+      name: prodName,
+      img: prodImg,
+      price: prodPrice
+    }));
+  } catch (err) {}
+
+  if (prodId) {
+    e.preventDefault();
+    window.location.href = 'product.html?id=' + encodeURIComponent(prodId);
+  }
+});
 })();
