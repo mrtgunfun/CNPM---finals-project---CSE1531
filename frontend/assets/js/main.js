@@ -187,7 +187,7 @@
   // Mobile drawer
   const drawer = document.getElementById('drawer');
   const toggle = document.querySelector('.nav-toggle');
-  const close  = document.querySelector('.drawer-close');
+  const close = document.querySelector('.drawer-close');
 
   function setDrawer(open) {
     if (!drawer || !toggle) return;
@@ -197,7 +197,7 @@
     document.body.style.overflow = open ? 'hidden' : '';
   }
   toggle && toggle.addEventListener('click', () => setDrawer(!drawer.classList.contains('is-open')));
-  close  && close.addEventListener('click', () => setDrawer(false));
+  close && close.addEventListener('click', () => setDrawer(false));
   drawer && drawer.querySelectorAll('a').forEach((a) => a.addEventListener('click', () => setDrawer(false)));
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape' && drawer && drawer.classList.contains('is-open')) setDrawer(false);
@@ -234,9 +234,9 @@
     if (q.closest('.cart-row')) return;
     const input = q.querySelector('input');
     const minus = q.querySelector('[data-act="-"]');
-    const plus  = q.querySelector('[data-act="+"]');
+    const plus = q.querySelector('[data-act="+"]');
     minus && minus.addEventListener('click', () => { input.value = Math.max(1, parseInt(input.value || 1, 10) - 1); });
-    plus  && plus.addEventListener('click', () => { input.value = parseInt(input.value || 1, 10) + 1; });
+    plus && plus.addEventListener('click', () => { input.value = parseInt(input.value || 1, 10) + 1; });
   });
 
   // Color swatches & option pills
@@ -546,7 +546,7 @@
     if (!prodId && href.includes('id=')) {
       try {
         prodId = new URL(href, window.location.href).searchParams.get('id') || '';
-      } catch (err) {}
+      } catch (err) { }
     }
 
     if (!prodId && prodName) {
@@ -595,7 +595,7 @@
         img: prodImg,
         price: prodPrice
       }));
-    } catch (err) {}
+    } catch (err) { }
 
     if (prodId) {
       e.preventDefault();
@@ -717,7 +717,7 @@
           });
         });
       }
-    } catch (e) {}
+    } catch (e) { }
     return overrides;
   }
 
@@ -834,7 +834,7 @@
         try {
           const prev = JSON.parse(localStorage.getItem(HOME_IMAGES_KEY) || '{}') || {};
           localStorage.setItem(HOME_IMAGES_KEY, JSON.stringify(Object.assign({}, prev, capturedImages)));
-        } catch (e) {}
+        } catch (e) { }
       }
     } finally {
       isApplying = false;
@@ -943,9 +943,9 @@
         </div>
         <div class="search-results-list">
           ${currentMatches.map((item) => {
-            const outOfStock = Number(item.stock) === 0;
-            const stockLabel = outOfStock ? 'Hết hàng' : `Còn ${item.stock} SP`;
-            return `
+        const outOfStock = Number(item.stock) === 0;
+        const stockLabel = outOfStock ? 'Hết hàng' : `Còn ${item.stock} SP`;
+        return `
               <a href="product.html?id=${encodeURIComponent(item.id)}" class="search-result-item" data-id="${item.id}" data-name="${item.name.replace(/"/g, '&quot;')}">
                 <img src="${item.img}" alt="${item.name.replace(/"/g, '&quot;')}" class="search-result-thumb" onerror="this.onerror=null;this.src='${item.fallback || 'image/pcgaming.jpg'}';" />
                 <div class="search-result-info">
@@ -962,7 +962,7 @@
                 </div>
               </a>
             `;
-          }).join('')}
+      }).join('')}
         </div>
       `;
       openDropdown();
@@ -996,7 +996,7 @@
         const chosen = currentMatches[activeIndex];
         try {
           localStorage.setItem('nthpc_selected_product', JSON.stringify({ id: chosen.id, name: chosen.name }));
-        } catch (err) {}
+        } catch (err) { }
         window.location.href = 'product.html?id=' + encodeURIComponent(chosen.id);
       }
     });
@@ -1024,7 +1024,7 @@
             id: resItem.dataset.id,
             name: resItem.dataset.name
           }));
-        } catch (err) {}
+        } catch (err) { }
       }
     });
 
@@ -1036,7 +1036,7 @@
         const target = activeIndex >= 0 ? currentMatches[activeIndex] : currentMatches[0];
         try {
           localStorage.setItem('nthpc_selected_product', JSON.stringify({ id: target.id, name: target.name }));
-        } catch (err) {}
+        } catch (err) { }
         window.location.href = 'product.html?id=' + encodeURIComponent(target.id);
       }
     }, true);
@@ -1154,7 +1154,7 @@
           }
         });
       }
-    } catch {}
+    } catch { }
 
     return list;
   };
@@ -1460,8 +1460,8 @@
   }
 
   function openAuthModal({ mode = 'login', notice = '', redirectTo = '', mandatory = false } = {}) {
-  window.location.href = mode === 'register' ? 'customer-register.html' : 'customer-login.html';
-}
+    window.location.href = mode === 'register' ? 'customer-register.html' : 'customer-login.html';
+  }
 
   function syncHeaderAccountUI() {
     const user = getCurrentUser();
