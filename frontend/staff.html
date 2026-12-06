@@ -76,7 +76,8 @@
     .nav-item {
       display: flex;
       align-items: center;
-      gap: 12px;
+      justify-content: space-between;
+      gap: 10px;
       width: 100%;
       padding: 11px 14px;
       border: 1px solid transparent;
@@ -101,6 +102,20 @@
       color: #FFFFFF;
       font-weight: 600;
       box-shadow: 0 6px 16px rgba(4, 120, 87, 0.22);
+    }
+
+    .nav-badge {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: #FEF3C7;
+      color: #B45309;
+    }
+
+    .nav-item.is-active .nav-badge {
+      background: rgba(255, 255, 255, 0.22);
+      color: #FFFFFF;
     }
 
     .sidebar-footer {
@@ -392,6 +407,14 @@
       padding: 7px 8px;
     }
 
+    .ticket-detail-box {
+      font-size: 13px;
+      line-height: 1.5;
+      color: var(--text-primary, #1D1D1F);
+      white-space: pre-line;
+      max-width: 440px;
+    }
+
     .staff-toast {
       position: fixed;
       right: 24px;
@@ -443,15 +466,19 @@
       </div>
 
       <nav class="sidebar-nav" aria-label="Menu nhân viên">
-        <button class="nav-item is-active" data-tab="overview">📋 Tổng quan công việc</button>
-        <button class="nav-item" data-tab="orders">📦 Xử lý Đơn hàng</button>
-        <button class="nav-item" data-tab="inventory">🖥️ Kho &amp; Tồn kho</button>
-        <button class="nav-item" data-tab="support">🛠️ Bảo hành &amp; CSKH</button>
-        <button class="nav-item" data-tab="permissions">🔑 Quyền hạn tài khoản</button>
+        <button class="nav-item is-active" data-tab="overview"><span>📋 Tổng quan công việc</span></button>
+        <button class="nav-item" data-tab="orders"><span>📦 Xử lý Đơn hàng</span></button>
+        <button class="nav-item" data-tab="inventory"><span>🖥️ Kho &amp; Tồn kho</span></button>
+        <button class="nav-item" data-tab="support">
+          <span>🛠️ Bảo hành &amp; CSKH</span>
+          <span class="nav-badge" id="nav-support-badge">2</span>
+        </button>
+        <button class="nav-item" data-tab="permissions"><span>🔑 Quyền hạn tài khoản</span></button>
       </nav>
 
       <div class="sidebar-footer">
         <a href="admin.html" id="back-to-admin" hidden style="color: var(--accent, #0066CC);">⚡ Quay lại trang Admin</a>
+        <a href="contact.html" target="_blank">📩 Mở trang Liên hệ ↗</a>
         <a href="index.html" target="_blank">🌐 Xem trang bán hàng ↗</a>
         <a href="admin-login.html" id="logout-btn" style="color: #DC2626;">🚪 Đăng xuất</a>
       </div>
@@ -461,7 +488,7 @@
       <header class="admin-topbar">
         <div>
           <h1 id="page-title" style="font-size: 20px; margin: 0;">Tổng quan công việc nhân viên</h1>
-          <span style="font-size: 12px; color: var(--fg-mute, #64748B);">Showroom NTH PC · Cập nhật giá &amp; tồn kho tự động đồng bộ lên Trang chủ và Thanh tìm kiếm</span>
+          <span style="font-size: 12px; color: var(--fg-mute, #64748B);">Showroom NTH PC · Tự động tiếp nhận phiếu hỗ trợ từ trang Liên hệ &amp; đồng bộ kho giá</span>
         </div>
         <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
           <span class="badge-pill badge-success" id="staff-name-badge">Nhân viên: Nhân viên bán hàng</span>
@@ -489,10 +516,10 @@
               <div class="kpi-value" id="kpi-low-stock">1 mã</div>
               <div class="kpi-trend" style="color: #DC2626;">• Dưới 10 sản phẩm</div>
             </div>
-            <div class="kpi-card">
+            <div class="kpi-card" style="cursor: pointer;" onclick="switchTab('support')">
               <div class="kpi-label">Phiếu bảo hành / CSKH</div>
               <div class="kpi-value" id="kpi-open-tickets">2 phiếu</div>
-              <div class="kpi-trend" style="color: #047857;">• Hỗ trợ khách hàng 24/7</div>
+              <div class="kpi-trend" style="color: #047857;">• Bấm để xử lý yêu cầu khách →</div>
             </div>
           </div>
 
@@ -602,13 +629,19 @@
           <div class="panel-box">
             <div id="support-perm-banner" class="perm-notice"></div>
             <div class="panel-head">
-              <h2 style="font-size: 18px; margin: 0;">Phiếu bảo hành &amp; Yêu cầu tư vấn</h2>
-              <select id="ticket-filter" class="input-sm">
-                <option value="all">Tất cả yêu cầu</option>
-                <option value="Mới tiếp nhận">Mới tiếp nhận</option>
-                <option value="Đang xử lý">Đang xử lý</option>
-                <option value="Đã hoàn tất">Đã hoàn tất</option>
-              </select>
+              <div>
+                <h2 style="font-size: 18px; margin: 0 0 4px;">Phiếu bảo hành &amp; Yêu cầu tư vấn từ khách hàng</h2>
+                <span style="font-size: 12.5px; color: #6E6E73;">Các yêu cầu gửi từ trang <strong>Liên hệ (contact.html)</strong> sẽ tự động hiển thị tại đây.</span>
+              </div>
+              <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                <input type="text" id="ticket-search" class="input-sm" placeholder="Tìm mã phiếu, tên, SĐT, nội dung..." style="min-width: 230px;" />
+                <select id="ticket-filter" class="input-sm">
+                  <option value="all">Tất cả yêu cầu</option>
+                  <option value="Mới tiếp nhận">Mới tiếp nhận</option>
+                  <option value="Đang xử lý">Đang xử lý</option>
+                  <option value="Đã hoàn tất">Đã hoàn tất</option>
+                </select>
+              </div>
             </div>
 
             <div class="table-wrap">
@@ -616,9 +649,9 @@
                 <thead>
                   <tr>
                     <th>Mã phiếu</th>
-                    <th>Khách hàng</th>
+                    <th>Thông tin khách hàng</th>
                     <th>Loại yêu cầu</th>
-                    <th>Nội dung chi tiết</th>
+                    <th>Nội dung cần chăm sóc / hỗ trợ</th>
                     <th>Trạng thái xử lý</th>
                   </tr>
                 </thead>
@@ -666,6 +699,7 @@
   <script>
     const PERMS_KEY = 'nthpc_staff_perms';
     const ORDERS_KEY = 'nthpc_orders';
+    const TICKETS_KEY = 'nthpc_support_tickets';
     const STAFF_INV_KEY = 'nthpc_staff_inventory';
     const OVERRIDES_KEY = 'nthpc_product_overrides';
     const PC_CATALOG_KEY = 'nthpc_pc_catalog';
@@ -680,7 +714,11 @@
     function getStaffPerms() {
       try {
         const saved = JSON.parse(localStorage.getItem(PERMS_KEY) || 'null');
-        return Object.assign({}, DEFAULT_PERMS, saved || {});
+        if (!saved || typeof saved !== 'object') return Object.assign({}, DEFAULT_PERMS);
+        if (typeof saved.orders === 'boolean') {
+          return Object.assign({}, DEFAULT_PERMS, saved);
+        }
+        return Object.assign({}, DEFAULT_PERMS);
       } catch (e) {
         return Object.assign({}, DEFAULT_PERMS);
       }
@@ -705,7 +743,15 @@
       clearTimeout(toastTimer);
       toastTimer = setTimeout(() => {
         el.classList.remove('is-show');
-      }, 3200);
+      }, 3600);
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
     }
 
     const DEFAULT_ORDERS = [
@@ -963,11 +1009,64 @@
     let staffProducts = loadStaffProducts();
     syncProductsToStore(staffProducts);
 
-    let staffTickets = [
-      { id: '#BH-104', customer: 'Nguyễn Văn An · 0912 345 678', type: 'Bảo hành tận nơi', detail: 'Kiểm tra keo tản nhiệt & vệ sinh bộ PC Gaming NTH-01', status: 'Mới tiếp nhận' },
-      { id: '#TV-209', customer: 'Hoàng Minh Đức · 0978 221 445', type: 'Tư vấn cấu hình', detail: 'Xin báo giá nâng cấp RAM 32GB và SSD 1TB cho PC đồ họa', status: 'Đang xử lý' },
-      { id: '#DT-088', customer: 'Lê Thu Hà · 0904 112 233', type: 'Đổi trả 30 ngày', detail: 'Đổi chuột Logitech G Pro X sang màu trắng', status: 'Đã hoàn tất' }
+    const DEFAULT_TICKETS = [
+      {
+        id: '#BH-104',
+        customerName: 'Nguyễn Văn An',
+        phone: '0912 345 678',
+        email: '',
+        customer: 'Nguyễn Văn An · 0912 345 678',
+        type: 'Bảo hành tận nơi',
+        detail: 'Kiểm tra keo tản nhiệt & vệ sinh bộ PC Gaming NTH-01',
+        createdAt: 'Hôm nay',
+        source: 'Hệ thống',
+        status: 'Mới tiếp nhận'
+      },
+      {
+        id: '#TV-209',
+        customerName: 'Hoàng Minh Đức',
+        phone: '0978 221 445',
+        email: '',
+        customer: 'Hoàng Minh Đức · 0978 221 445',
+        type: 'Tư vấn cấu hình',
+        detail: 'Xin báo giá nâng cấp RAM 32GB và SSD 1TB cho PC đồ họa',
+        createdAt: 'Hôm nay',
+        source: 'Hệ thống',
+        status: 'Đang xử lý'
+      },
+      {
+        id: '#DT-088',
+        customerName: 'Lê Thu Hà',
+        phone: '0904 112 233',
+        email: '',
+        customer: 'Lê Thu Hà · 0904 112 233',
+        type: 'Đổi trả 30 ngày',
+        detail: 'Đổi chuột Logitech G Pro X sang màu trắng',
+        createdAt: 'Hôm qua',
+        source: 'Hệ thống',
+        status: 'Đã hoàn tất'
+      }
     ];
+
+    function getSharedTickets() {
+      try {
+        const raw = localStorage.getItem(TICKETS_KEY);
+        if (!raw) return DEFAULT_TICKETS.map((t) => Object.assign({}, t));
+        const parsed = JSON.parse(raw);
+        return Array.isArray(parsed) && parsed.length ? parsed : DEFAULT_TICKETS.map((t) => Object.assign({}, t));
+      } catch (e) {
+        return DEFAULT_TICKETS.map((t) => Object.assign({}, t));
+      }
+    }
+
+    function saveSharedTickets(list) {
+      localStorage.setItem(TICKETS_KEY, JSON.stringify(list));
+    }
+
+    let staffTickets = getSharedTickets();
+    if (!localStorage.getItem(TICKETS_KEY)) {
+      saveSharedTickets(staffTickets);
+    }
 
     const formatVND = (num) => Number(num).toLocaleString('vi-VN') + 'đ';
 
@@ -1004,6 +1103,12 @@
       document.getElementById('kpi-shipping-orders').textContent = `${shipping} đơn`;
       document.getElementById('kpi-low-stock').textContent = `${lowStock} mã`;
       document.getElementById('kpi-open-tickets').textContent = `${openTickets} phiếu`;
+
+      const navBadge = document.getElementById('nav-support-badge');
+      if (navBadge) {
+        navBadge.textContent = openTickets;
+        navBadge.style.display = openTickets > 0 ? 'inline-block' : 'none';
+      }
 
       const enabledCount = [perms.orders, perms.stock, perms.support, perms.editPrice].filter(Boolean).length;
       document.getElementById('staff-perm-summary').textContent = `${enabledCount}/4 quyền nghiệp vụ đang bật`;
@@ -1184,23 +1289,41 @@
       const banner = document.getElementById('support-perm-banner');
       if (perms.support) {
         banner.className = 'perm-notice';
-        banner.innerHTML = '<span>✓ <strong>Quyền CSKH &amp; Bảo hành:</strong> Bạn được phép tiếp nhận và cập nhật tiến độ xử lý phiếu bảo hành.</span>';
+        banner.innerHTML = '<span>✓ <strong>Quyền CSKH &amp; Bảo hành:</strong> Bạn được phép tiếp nhận và cập nhật tiến độ xử lý phiếu bảo hành &amp; yêu cầu từ trang Liên hệ.</span>';
       } else {
         banner.className = 'perm-notice is-locked';
         banner.innerHTML = '<span>🔒 <strong>Quyền bị khóa:</strong> Quản trị viên đã tạm tắt quyền cập nhật phiếu hỗ trợ.</span>';
       }
 
       const filter = document.getElementById('ticket-filter').value;
+      const keyword = (document.getElementById('ticket-search')?.value || '').trim().toLowerCase();
       const tbody = document.getElementById('staff-ticket-body');
 
-      tbody.innerHTML = staffTickets.map((t, idx) => {
+      const rowsHtml = staffTickets.map((t, idx) => {
         if (filter !== 'all' && t.status !== filter) return '';
+
+        const fullSearchText = `${t.id} ${t.customerName || ''} ${t.phone || ''} ${t.email || ''} ${t.customer || ''} ${t.type} ${t.detail}`.toLowerCase();
+        if (keyword && !fullSearchText.includes(keyword)) return '';
+
+        const nameDisplay = t.customerName || (t.customer ? t.customer.split('·')[0].trim() : 'Khách hàng');
+        const phoneDisplay = t.phone || (t.customer && t.customer.includes('·') ? t.customer.split('·')[1].trim() : '');
+        const emailDisplay = t.email || '';
+        const isFromContact = t.source === 'Trang Liên hệ';
+
         return `
           <tr>
-            <td><strong>${t.id}</strong></td>
-            <td>${t.customer}</td>
-            <td><span class="badge-pill badge-info">${t.type}</span></td>
-            <td style="font-size:13px;">${t.detail}</td>
+            <td>
+              <strong>${escapeHtml(t.id)}</strong>
+              ${isFromContact ? '<div style="margin-top:4px;"><span class="badge-pill badge-success" style="font-size:11px;padding:2px 8px;">Từ trang Liên hệ</span></div>' : ''}
+              ${t.createdAt ? `<div style="font-size:11.5px;color:#6E6E73;margin-top:3px;">${escapeHtml(t.createdAt)}</div>` : ''}
+            </td>
+            <td>
+              <strong>${escapeHtml(nameDisplay)}</strong>
+              ${phoneDisplay ? `<div style="font-size:12.5px;color:#047857;font-weight:600;margin-top:2px;">📞 ${escapeHtml(phoneDisplay)}</div>` : ''}
+              ${emailDisplay ? `<div style="font-size:12px;color:#6E6E73;margin-top:2px;">✉️ ${escapeHtml(emailDisplay)}</div>` : ''}
+            </td>
+            <td><span class="badge-pill badge-info">${escapeHtml(t.type)}</span></td>
+            <td><div class="ticket-detail-box">${escapeHtml(t.detail)}</div></td>
             <td>
               <select class="input-sm" ${perms.support ? '' : 'disabled'} onchange="updateTicketStatus(${idx}, this.value)">
                 <option value="Mới tiếp nhận" ${t.status === 'Mới tiếp nhận' ? 'selected' : ''}>Mới tiếp nhận</option>
@@ -1211,11 +1334,18 @@
           </tr>
         `;
       }).join('');
+
+      tbody.innerHTML = rowsHtml || `
+        <tr>
+          <td colspan="5" style="text-align:center;color:#6E6E73;padding:24px;">Không có phiếu bảo hành hoặc yêu cầu hỗ trợ nào phù hợp.</td>
+        </tr>
+      `;
     }
 
     function updateTicketStatus(idx, val) {
       if (!getStaffPerms().support) return;
       staffTickets[idx].status = val;
+      saveSharedTickets(staffTickets);
       renderOverview();
       renderTickets();
       showToast(`✓ Đã chuyển phiếu ${staffTickets[idx].id} sang "${val}"`);
@@ -1248,12 +1378,24 @@
     document.getElementById('inv-search').addEventListener('input', renderInventory);
     document.getElementById('inv-cat-filter').addEventListener('change', renderInventory);
     document.getElementById('ticket-filter').addEventListener('change', renderTickets);
+    document.getElementById('ticket-search').addEventListener('input', renderTickets);
 
     window.addEventListener('storage', (e) => {
       if (e.key === ORDERS_KEY) {
         staffOrders = getSharedOrders();
         renderOverview();
         renderOrders();
+      }
+      if (e.key === TICKETS_KEY) {
+        const prevLen = staffTickets.length;
+        staffTickets = getSharedTickets();
+        renderOverview();
+        renderTickets();
+        if (staffTickets.length > prevLen && staffTickets[0]) {
+          const latest = staffTickets[0];
+          const who = latest.customerName || latest.customer || 'Khách hàng';
+          showToast(`📩 Yêu cầu mới (${latest.id}) từ ${who} đã gửi tới Bảo hành & CSKH!`);
+        }
       }
       if (e.key === PERMS_KEY) {
         renderOverview();
@@ -1277,6 +1419,9 @@
       }
       if (role === 'admin') {
         document.getElementById('back-to-admin').hidden = false;
+      }
+      if (window.location.hash === '#support') {
+        switchTab('support');
       }
     })();
 
