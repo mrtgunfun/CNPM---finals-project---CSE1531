@@ -606,8 +606,6 @@
 
 /* ==========================================================================
    ĐỒNG BỘ GIÁ BÁN, TỒN KHO & THANH TÌM KIẾM DÙNG CHUNG (TRỪ ADMIN & STAFF)
-   - Khi nối Database/API: chỉ cần thay hàm getSyncedSearchCatalog() bên dưới
-     bằng dữ liệu trả về từ backend.
    ========================================================================== */
 (function () {
   const currentPage = window.location.pathname.toLowerCase();
@@ -1075,93 +1073,203 @@
 })();
 
 /* ==========================================================================
-   HỆ THỐNG ĐĂNG NHẬP / ĐĂNG KÝ & CHẶN THANH TOÁN KHI CHƯA ĐĂNG NHẬP
-   - Tự động bỏ qua trang Admin / Staff.
-   - Sau này nối Database/API: chỉ cần thay logic bên trong 2 hàm
-     authenticateUser() và registerUser() trong window.NTHAuth.
+   HỆ THỐNG ĐĂNG NHẬP / ĐĂNG KÝ HỢP NHẤT TOÀN SITE (LƯU ĐẾN KHI ĐĂNG XUẤT)
    ========================================================================== */
 (function () {
   const currentPage = window.location.pathname.toLowerCase();
   if (currentPage.includes('admin') || currentPage.includes('staff')) return;
 
-  const USERS_KEY = 'nthpc_users';
-  const SESSION_KEY = 'nthpc_current_user';
+  const CUSTOMERS_KEY = 'nthpc_customers';
+  const LEGACY_USERS_KEY = 'nthpc_users';
+  const AUTH_KEY = 'nthpc_customer_auth';
+  const USER_KEY = 'nthpc_customer_user';
+  const LEGACY_SESSION_KEY = 'nthpc_current_user';
+
+  const DEFAULT_CUSTOMERS = [
+    {
+      id: 'KH01',
+      name: 'Nguyễn Văn An',
+      email: 'nguyenvanan@gmail.com',
+      phone: '0912345678',
+      address: 'Số 18 Ngõ 120 Trường Chinh, Đống Đa, Hà Nội',
+      pass: '123456',
+      active: true
+    },
+    {
+      id: 'KH02',
+      name: 'Trần Minh Quân',
+      email: 'minhquan.tran@gmail.com',
+      phone: '0987654321',
+      address: 'Tòa A2 Chung cư Imperia Garden, Thanh Xuân, Hà Nội',
+      pass: '123456',
+      active: true
+    },
+    {
+      id: 'KH03',
+      name: 'Lê Thu Hà',
+      email: 'thuhale99@gmail.com',
+      phone: '0904112233',
+      address: 'Số 45 Đường Nghiêm Xuân Yêm, Hoàng Mai, Hà Nội',
+      pass: '123456',
+      active: true
+    }
+  ];
 
   let pendingRedirect = '';
   let isMandatoryCheckoutGuard = false;
 
   const getUsers = () => {
+    let list = [];
     try {
-      const list = JSON.parse(localStorage.getItem(USERS_KEY) || '[]');
-      return Array.isArray(list) ? list : [];
+      const raw = JSON.parse(localStorage.getItem(CUSTOMERS_KEY) || 'null');
+      if (Array.isArray(raw) && raw.length) {
+        list = raw;
+      } else {
+        list = [...DEFAULT_CUSTOMERS];
+        localStorage.setItem(CUSTOMERS_KEY, JSON.stringify(list));
+      }
     } catch {
-      return [];
+      list = [...DEFAULT_CUSTOMERS];
     }
+
+    try {
+      const legacy = JSON.parse(localStorage.getItem(LEGACY_USERS_KEY) || '[]');
+      if (Array.isArray(legacy) && legacy.length) {
+        legacy.forEach((u) => {
+          const exists = list.some(
+            (c) =>
+              (u.email && c.email.toLowerCase() === String(u.email).toLowerCase()) ||
+              (u.phone && c.phone.replace(/\s+/g, '') === String(u.phone).replace(/\s+/g, ''))
+          );
+          if (!exists && u.email) {
+            list.push({
+              id: u.id || 'KH' + String(list.length + 1).padStart(2, '0'),
+              name: u.name || 'Khách hàng',
+              email: u.email,
+              phone: u.phone || '',
+              address: u.address || 'Hà Nội',
+              pass: u.password || u.pass || '123456',
+              active: true
+            });
+          }
+        });
+      }
+    } catch {}
+
+    return list;
   };
 
   const saveUsers = (list) => {
-    localStorage.setItem(USERS_KEY, JSON.stringify(list));
+    localStorage.setItem(CUSTOMERS_KEY, JSON.stringify(list));
   };
 
   const getCurrentUser = () => {
+    let user = null;
     try {
-      return JSON.parse(localStorage.getItem(SESSION_KEY) || 'null');
+      user = JSON.parse(
+        localStorage.getItem(USER_KEY) ||
+        sessionStorage.getItem(USER_KEY) ||
+        localStorage.getItem(LEGACY_SESSION_KEY) ||
+        'null'
+      );
     } catch {
-      return null;
+      user = null;
     }
+
+    if (user && (user.name || user.email || user.phone)) {
+      const serialized = JSON.stringify(user);
+      localStorage.setItem(AUTH_KEY, 'true');
+      sessionStorage.setItem(AUTH_KEY, 'true');
+      localStorage.setItem(USER_KEY, serialized);
+      sessionStorage.setItem(USER_KEY, serialized);
+      localStorage.setItem(LEGACY_SESSION_KEY, serialized);
+      return user;
+    }
+
+    return null;
   };
 
   const setCurrentUser = (user) => {
     if (user) {
-      localStorage.setItem(SESSION_KEY, JSON.stringify(user));
+      const serialized = JSON.stringify(user);
+      localStorage.setItem(AUTH_KEY, 'true');
+      sessionStorage.setItem(AUTH_KEY, 'true');
+      localStorage.setItem(USER_KEY, serialized);
+      sessionStorage.setItem(USER_KEY, serialized);
+      localStorage.setItem(LEGACY_SESSION_KEY, serialized);
     } else {
-      localStorage.removeItem(SESSION_KEY);
+      localStorage.removeItem(AUTH_KEY);
+      sessionStorage.removeItem(AUTH_KEY);
+      localStorage.removeItem(USER_KEY);
+      sessionStorage.removeItem(USER_KEY);
+      localStorage.removeItem(LEGACY_SESSION_KEY);
     }
     syncHeaderAccountUI();
   };
 
-  // === BACKEND / DATABASE HOOKS (Bạn của bạn chỉ cần thay 2 hàm này khi nối API) ===
   function authenticateUser(identifier, password) {
     const cleanId = String(identifier || '').trim().toLowerCase();
+    const cleanPhone = cleanId.replace(/[\s.-]/g, '');
     const users = getUsers();
-    const found = users.find(
-      (u) => (u.email.toLowerCase() === cleanId || u.phone === cleanId) && u.password === password
-    );
+    const found = users.find((u) => {
+      const uEmail = String(u.email || '').trim().toLowerCase();
+      const uPhone = String(u.phone || '').replace(/[\s.-]/g, '');
+      const uPass = u.pass || u.password || '';
+      return (uEmail === cleanId || (cleanPhone && uPhone === cleanPhone)) && uPass === password;
+    });
+
     if (!found) {
       return { ok: false, message: 'Email/SĐT hoặc mật khẩu không chính xác.' };
     }
-    const sessionUser = { id: found.id, name: found.name, email: found.email, phone: found.phone };
+    if (found.active === false) {
+      return { ok: false, message: 'Tài khoản của bạn hiện đang tạm khóa.' };
+    }
+
+    const sessionUser = {
+      id: found.id,
+      name: found.name,
+      email: found.email,
+      phone: found.phone,
+      address: found.address || ''
+    };
     setCurrentUser(sessionUser);
     return { ok: true, user: sessionUser };
   }
 
-  function registerUser({ name, phone, email, password }) {
+  function registerUser({ name, phone, email, password, address = '' }) {
     const cleanEmail = String(email || '').trim().toLowerCase();
     const cleanPhone = String(phone || '').replace(/[\s.-]/g, '');
     const users = getUsers();
 
-    if (users.some((u) => u.email.toLowerCase() === cleanEmail)) {
+    if (users.some((u) => String(u.email || '').toLowerCase() === cleanEmail)) {
       return { ok: false, message: 'Email này đã được đăng ký tài khoản.' };
     }
-    if (users.some((u) => u.phone === cleanPhone)) {
+    if (users.some((u) => String(u.phone || '').replace(/[\s.-]/g, '') === cleanPhone)) {
       return { ok: false, message: 'Số điện thoại này đã được sử dụng.' };
     }
 
     const newUser = {
-      id: 'USR-' + Date.now(),
+      id: 'KH' + String(users.length + 1).padStart(2, '0'),
       name: String(name || '').trim(),
       phone: cleanPhone,
       email: cleanEmail,
-      password: String(password)
+      address: String(address || '').trim() || 'Hà Nội',
+      pass: String(password),
+      active: true
     };
     users.push(newUser);
     saveUsers(users);
 
-    const sessionUser = { id: newUser.id, name: newUser.name, email: newUser.email, phone: newUser.phone };
+    const sessionUser = {
+      id: newUser.id,
+      name: newUser.name,
+      email: newUser.email,
+      phone: newUser.phone,
+      address: newUser.address
+    };
     setCurrentUser(sessionUser);
     return { ok: true, user: sessionUser };
   }
-  // ================================================================================
 
   function getInitials(name) {
     const parts = String(name || '').trim().split(/\s+/);
@@ -1195,7 +1303,7 @@
           <div class="nth-auth-global-err" id="nth-login-err"></div>
           <div class="nth-auth-field">
             <label for="nth-login-id">Email hoặc Số điện thoại</label>
-            <input type="text" id="nth-login-id" placeholder="VD: ten@gmail.com hoặc 0912345678" required />
+            <input type="text" id="nth-login-id" placeholder="VD: nguyenvanan@gmail.com hoặc 0912345678" required />
           </div>
           <div class="nth-auth-field">
             <label for="nth-login-pass">Mật khẩu</label>
@@ -1352,28 +1460,30 @@
   }
 
   function openAuthModal({ mode = 'login', notice = '', redirectTo = '', mandatory = false } = {}) {
-    const backdrop = ensureAuthModal();
-    pendingRedirect = redirectTo || '';
-    isMandatoryCheckoutGuard = Boolean(mandatory);
-
-    const alertEl = backdrop.querySelector('#nth-auth-alert');
-    if (notice) {
-      alertEl.textContent = notice;
-      alertEl.hidden = false;
-    } else {
-      alertEl.hidden = true;
-    }
-
-    backdrop._switchTab(mode);
-    backdrop.classList.add('is-open');
-  }
+  window.location.href = mode === 'register' ? 'customer-register.html' : 'customer-login.html';
+}
 
   function syncHeaderAccountUI() {
+    const user = getCurrentUser();
     const iconRow = document.querySelector('.site-header .icon-row');
+
+    const drawerLink = document.getElementById('drawer-account-link');
+    if (drawerLink) {
+      drawerLink.href = user ? 'customer-orders.html' : 'customer-login.html';
+      drawerLink.textContent = user ? `👤 Tài khoản: ${user.name}` : '👤 Đăng nhập tài khoản';
+    }
+    document.querySelectorAll('.utility .links a').forEach((a) => {
+      const txt = a.textContent.toLowerCase();
+      if (txt.includes('tra cứu') || txt.includes('đơn hàng') || txt.includes('hóa đơn')) {
+        a.href = user ? 'customer-orders.html' : 'customer-login.html';
+      }
+    });
+
     if (!iconRow) return;
 
     const cartBtn = iconRow.querySelector('.icon-btn--cart');
     let accountBtn =
+      iconRow.querySelector('#header-account-btn') ||
       iconRow.querySelector('[data-nth-account-btn]') ||
       iconRow.querySelector('a[aria-label*="Tài khoản"], a[aria-label*="Đăng nhập"], button[aria-label*="Tài khoản"], button[aria-label*="Đăng nhập"]') ||
       Array.from(iconRow.querySelectorAll('.icon-btn')).find((el) => el !== cartBtn);
@@ -1405,8 +1515,8 @@
       accountBtn.addEventListener('click', (e) => {
         e.preventDefault();
         e.stopPropagation();
-        const user = getCurrentUser();
-        if (!user) {
+        const activeUser = getCurrentUser();
+        if (!activeUser) {
           openAuthModal({ mode: 'login' });
         } else {
           menu.classList.toggle('is-open');
@@ -1420,20 +1530,23 @@
       });
     }
 
-    const user = getCurrentUser();
     if (user) {
       const shortName = user.name.split(/\s+/).slice(-2).join(' ');
       accountBtn.classList.add('is-logged-in');
       accountBtn.setAttribute('title', `Tài khoản: ${user.name}`);
+      if (accountBtn.tagName === 'A') {
+        accountBtn.setAttribute('href', 'customer-orders.html');
+      }
       accountBtn.innerHTML = `
         <span class="nth-auth-avatar">${getInitials(user.name)}</span>
-        <span class="nth-auth-username">${shortName}</span>
+        <span class="nth-auth-username" id="header-account-label">${shortName}</span>
       `;
       menu.innerHTML = `
         <div class="nth-auth-menu-head">
           <strong>${user.name}</strong>
-          <span>${user.email} · ${user.phone}</span>
+          <span>${user.email}${user.phone ? ' · ' + user.phone : ''}</span>
         </div>
+        <a href="customer-orders.html" class="nth-auth-menu-item">Lịch sử &amp; Hóa đơn của tôi <span>→</span></a>
         <a href="cart.html" class="nth-auth-menu-item">Giỏ hàng của tôi <span>→</span></a>
         <button type="button" class="nth-auth-menu-item nth-auth-menu-item--logout" id="nth-auth-logout-btn">Đăng xuất</button>
       `;
@@ -1447,6 +1560,9 @@
     } else {
       accountBtn.classList.remove('is-logged-in');
       accountBtn.setAttribute('title', 'Đăng nhập / Đăng ký');
+      if (accountBtn.tagName === 'A') {
+        accountBtn.setAttribute('href', 'customer-login.html');
+      }
       accountBtn.innerHTML = `
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
@@ -1458,7 +1574,6 @@
     }
   }
 
-  // Tự động điền thông tin tài khoản vào form checkout.html
   function autofillCheckoutForm() {
     if (!window.location.pathname.toLowerCase().includes('checkout')) return;
     const user = getCurrentUser();
@@ -1467,20 +1582,21 @@
     const form = document.querySelector('main form') || document.querySelector('form');
     if (!form) return;
 
-    const nameInput = form.querySelector('input[type="text"]');
-    const phoneInput = form.querySelector('input[type="tel"]');
-    const emailInput = form.querySelector('input[type="email"]');
+    const nameInput = document.getElementById('cus-name') || form.querySelector('input[type="text"]');
+    const phoneInput = document.getElementById('cus-phone') || form.querySelector('input[type="tel"]');
+    const emailInput = document.getElementById('cus-email') || form.querySelector('input[type="email"]');
+    const addrInput = document.getElementById('cus-address');
 
-    if (nameInput && !nameInput.value.trim()) nameInput.value = user.name;
-    if (phoneInput && !phoneInput.value.trim()) phoneInput.value = user.phone;
-    if (emailInput && !emailInput.value.trim()) emailInput.value = user.email;
+    if (nameInput && !nameInput.value.trim()) nameInput.value = user.name || '';
+    if (phoneInput && !phoneInput.value.trim()) phoneInput.value = user.phone || '';
+    if (emailInput && !emailInput.value.trim()) emailInput.value = user.email || '';
+    if (addrInput && !addrInput.value.trim() && user.address) addrInput.value = user.address;
   }
 
-  // Chặn mọi hành động đi tới thanh toán khi chưa đăng nhập
+  // Chỉ chặn khi CHƯA đăng nhập
   document.addEventListener('click', (e) => {
     if (getCurrentUser()) return;
 
-    // 1. Bấm link chuyển tới checkout.html (từ giỏ hàng hoặc nút "Mua ngay")
     const link = e.target.closest('a');
     if (link) {
       const href = (link.getAttribute('href') || '').toLowerCase();
@@ -1496,7 +1612,6 @@
       }
     }
 
-    // 2. Bấm nút Thanh toán dạng <button> trong khung tổng kết giỏ hàng
     const btn = e.target.closest('button');
     if (btn && btn.closest('.cart-summary') && !btn.closest('.promo-input')) {
       const txt = btn.textContent.toLowerCase();
@@ -1518,11 +1633,17 @@
     openModal: (mode = 'login') => openAuthModal({ mode }),
     logout: () => setCurrentUser(null)
   };
+  window.getNTHCustomer = getCurrentUser;
+
+  window.addEventListener('storage', (e) => {
+    if (e.key === AUTH_KEY || e.key === USER_KEY || e.key === LEGACY_SESSION_KEY) {
+      syncHeaderAccountUI();
+    }
+  });
 
   document.addEventListener('DOMContentLoaded', () => {
     syncHeaderAccountUI();
 
-    // Lớp bảo vệ thứ 2: nếu người ngoài gõ thẳng URL checkout.html
     if (window.location.pathname.toLowerCase().includes('checkout')) {
       if (!getCurrentUser()) {
         openAuthModal({
