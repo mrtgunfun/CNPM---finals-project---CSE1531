@@ -326,6 +326,19 @@
       background: #FEE2E2;
     }
 
+    .dept-perm-cell {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 6px;
+    }
+
+    .dept-perm-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+    }
+
     .chart-bars {
       display: flex;
       align-items: flex-end;
@@ -681,8 +694,8 @@
           <div class="panel-box">
             <div class="panel-head">
               <div>
-                <h2 style="font-size: 18px; margin: 0 0 4px;">Phân quyền tài khoản Nhân viên (<code>staff.html</code>)</h2>
-                <p style="font-size: 13px; color: var(--text-secondary, #6E6E73); margin: 0;">Bật hoặc tắt quyền cho nhóm Nhân viên bán hàng. Thay đổi có hiệu lực ngay trên Cổng Nhân viên.</p>
+                <h2 style="font-size: 18px; margin: 0 0 4px;">Phân quyền riêng theo từng Bộ phận (<code>staff.html</code>)</h2>
+                <p style="font-size: 13px; color: var(--text-secondary, #6E6E73); margin: 0;">Khóa hoặc cấp quyền độc lập cho từng bộ phận. Khóa quyền ở bộ phận nào thì <strong>chỉ nhân viên thuộc bộ phận đó bị khóa</strong>, không tác động lên toàn bộ nhân viên.</p>
               </div>
               <div style="display: flex; gap: 8px; flex-wrap: wrap; align-items: center;">
                 <button type="button" class="action-btn" id="reset-perms-btn">Khôi phục mặc định</button>
@@ -695,11 +708,11 @@
             <div class="table-wrap">
               <table class="admin-table">
                 <thead>
-                  <tr>
+                  <tr id="admin-perms-head-row">
                     <th>Quyền nghiệp vụ</th>
-                    <th>Mô tả phạm vi</th>
-                    <th>Trạng thái cấp quyền</th>
-                    <th>Thao tác</th>
+                    <th>Bán hàng &amp; Đơn hàng</th>
+                    <th>Kho linh kiện</th>
+                    <th>Bảo hành &amp; CSKH</th>
                   </tr>
                 </thead>
                 <tbody id="admin-perms-body"></tbody>
@@ -711,7 +724,7 @@
             <div class="panel-head">
               <div>
                 <h2 style="font-size: 18px; margin: 0 0 4px;">Danh sách &amp; Thêm tài khoản Nhân viên</h2>
-                <p style="font-size: 13px; color: var(--text-secondary, #6E6E73); margin: 0;">Thêm mới nhân viên để cấp quyền truy cập Cổng Nhân viên (<code>staff.html</code>).</p>
+                <p style="font-size: 13px; color: var(--text-secondary, #6E6E73); margin: 0;">Mỗi nhân viên chỉ chịu hiệu lực phân quyền của đúng bộ phận mình trực thuộc.</p>
               </div>
             </div>
 
@@ -751,7 +764,8 @@
                     <th>Mã NV</th>
                     <th>Họ và tên</th>
                     <th>Email</th>
-                    <th>Bộ phận</th>
+                    <th>Bộ phận trực thuộc</th>
+                    <th>Quyền bộ phận đang áp dụng</th>
                     <th>Trạng thái</th>
                     <th>Thao tác</th>
                   </tr>
@@ -1543,12 +1557,6 @@
       renderOrders();
     }
 
-    window.addEventListener('storage', (e) => {
-      if (e.key === ORDERS_KEY) {
-        renderOrders();
-      }
-    });
-
     document.getElementById('order-status-filter').addEventListener('change', renderOrders);
 
     let selectedCatIdx = 1; // Mặc định mở Linh kiện PC
@@ -1717,26 +1725,60 @@
       if (badge) badge.textContent = `Admin: ${userName}`;
     })();
 
+    const STAFF_DEPTS = [
+      'Bán hàng & Đơn hàng',
+      'Kho linh kiện',
+      'Bảo hành & CSKH'
+    ];
+
     const DEFAULT_STAFF_PERMS = {
-      orders: true,
-      stock: true,
-      support: true,
-      editPrice: false
+      'Bán hàng & Đơn hàng': { orders: true, stock: false, support: false, editPrice: false },
+      'Kho linh kiện':       { orders: false, stock: true,  support: false, editPrice: false },
+      'Bảo hành & CSKH':     { orders: false, stock: false, support: true,  editPrice: false }
     };
 
     const PERM_DEFS = [
-      { key: 'orders', name: 'Xử lý & cập nhật đơn hàng', desc: 'Cho phép xác nhận đơn, chuyển trạng thái Đang giao / Hoàn thành' },
-      { key: 'stock', name: 'Cập nhật số lượng tồn kho', desc: 'Cho phép kiểm tra và điều chỉnh tồn kho trong staff.html' },
-      { key: 'support', name: 'Hỗ trợ Bảo hành & CSKH', desc: 'Cho phép tiếp nhận và xử lý phiếu bảo hành, tư vấn khách hàng' },
-      { key: 'editPrice', name: 'Chỉnh sửa giá bán sản phẩm', desc: 'Mặc định tắt để đảm bảo chỉ Admin được thay đổi giá niêm yết' }
+      { key: 'orders', shortLabel: 'Đơn hàng', name: 'Xử lý & cập nhật đơn hàng', desc: 'Xác nhận đơn, chuyển trạng thái Đang giao / Hoàn thành' },
+      { key: 'stock', shortLabel: 'Tồn kho', name: 'Cập nhật số lượng tồn kho', desc: 'Kiểm tra và điều chỉnh tồn kho trong staff.html' },
+      { key: 'support', shortLabel: 'Bảo hành & CSKH', name: 'Hỗ trợ Bảo hành & CSKH', desc: 'Tiếp nhận và xử lý phiếu bảo hành, tư vấn khách hàng' },
+      { key: 'editPrice', shortLabel: 'Sửa giá', name: 'Chỉnh sửa giá bán sản phẩm', desc: 'Mặc định khóa để đảm bảo chỉ Admin được đổi giá niêm yết' }
     ];
 
+    function cloneDefaultPerms() {
+      const out = {};
+      STAFF_DEPTS.forEach((dept) => {
+        out[dept] = Object.assign({}, DEFAULT_STAFF_PERMS[dept]);
+      });
+      return out;
+    }
+
     function getStaffPerms() {
+      const base = cloneDefaultPerms();
       try {
         const saved = JSON.parse(localStorage.getItem('nthpc_staff_perms') || 'null');
-        return Object.assign({}, DEFAULT_STAFF_PERMS, saved || {});
+        if (!saved || typeof saved !== 'object') return base;
+
+        // Tương thích ngược nếu dữ liệu cũ lưu dạng phẳng { orders, stock, support, editPrice }
+        if (typeof saved.orders === 'boolean' && !saved['Bán hàng & Đơn hàng']) {
+          STAFF_DEPTS.forEach((dept) => {
+            base[dept] = {
+              orders: Boolean(saved.orders),
+              stock: Boolean(saved.stock),
+              support: Boolean(saved.support),
+              editPrice: Boolean(saved.editPrice)
+            };
+          });
+          return base;
+        }
+
+        STAFF_DEPTS.forEach((dept) => {
+          if (saved[dept] && typeof saved[dept] === 'object') {
+            base[dept] = Object.assign({}, base[dept], saved[dept]);
+          }
+        });
+        return base;
       } catch (e) {
-        return Object.assign({}, DEFAULT_STAFF_PERMS);
+        return base;
       }
     }
 
@@ -1745,37 +1787,65 @@
 
     function renderStaffPerms() {
       const savedPerms = getStaffPerms();
+      const headRow = document.getElementById('admin-perms-head-row');
       const tbody = document.getElementById('admin-perms-body');
       const confirmBtn = document.getElementById('confirm-perms-btn');
       if (!tbody) return;
+
+      if (headRow) {
+        const staffList = typeof staffAccounts !== 'undefined' ? staffAccounts : [];
+        headRow.innerHTML = `
+          <th>Quyền nghiệp vụ</th>
+          ${STAFF_DEPTS.map((dept) => {
+            const count = staffList.filter((s) => s.dept === dept).length;
+            return `<th>${dept} <span style="font-weight:500;text-transform:none;color:#6E6E73;">(${count} NV)</span></th>`;
+          }).join('')}
+        `;
+      }
+
       tbody.innerHTML = PERM_DEFS.map((p) => {
-        const enabled = Boolean(draftPerms[p.key]);
-        const changed = Boolean(savedPerms[p.key]) !== enabled;
-        const statusBadge = changed
-          ? `<span class="badge-pill badge-warning">${enabled ? '⏳ Chờ xác nhận bật' : '⏳ Chờ xác nhận khóa'}</span>`
-          : `<span class="badge-pill ${enabled ? 'badge-success' : 'badge-danger'}">${enabled ? '✓ Đang bật' : '🔒 Đang khóa'}</span>`;
+        const deptCols = STAFF_DEPTS.map((dept) => {
+          const enabled = Boolean(draftPerms[dept]?.[p.key]);
+          const changed = Boolean(savedPerms[dept]?.[p.key]) !== enabled;
+          const statusBadge = changed
+            ? `<span class="badge-pill badge-warning">${enabled ? '⏳ Chờ xác nhận bật' : '⏳ Chờ xác nhận khóa'}</span>`
+            : `<span class="badge-pill ${enabled ? 'badge-success' : 'badge-danger'}">${enabled ? '✓ Đang bật' : '🔒 Đang khóa'}</span>`;
+
+          return `
+            <td>
+              <div class="dept-perm-cell">
+                ${statusBadge}
+                <button type="button" class="action-btn" onclick="toggleStaffPerm('${dept}', '${p.key}')">
+                  ${enabled ? 'Khóa quyền' : 'Cấp quyền'}
+                </button>
+              </div>
+            </td>
+          `;
+        }).join('');
+
         return `
           <tr>
-            <td><strong>${p.name}</strong></td>
-            <td style="font-size:13px;color:#6E6E73;">${p.desc}</td>
-            <td>${statusBadge}</td>
             <td>
-              <button type="button" class="action-btn" onclick="toggleStaffPerm('${p.key}')">
-                ${enabled ? 'Khóa quyền' : 'Cấp quyền'}
-              </button>
+              <strong>${p.name}</strong>
+              <div style="font-size:12.5px;color:#6E6E73;margin-top:3px;">${p.desc}</div>
             </td>
+            ${deptCols}
           </tr>
         `;
       }).join('');
+
       if (confirmBtn) {
         confirmBtn.textContent = hasPendingPerms ? '✓ Xác nhận cấp quyền (Có thay đổi)' : '✓ Xác nhận cấp quyền';
       }
     }
 
-    function toggleStaffPerm(key) {
-      draftPerms[key] = !draftPerms[key];
+    function toggleStaffPerm(dept, key) {
+      if (!draftPerms[dept]) return;
+      draftPerms[dept][key] = !draftPerms[dept][key];
       const savedPerms = getStaffPerms();
-      hasPendingPerms = PERM_DEFS.some((p) => Boolean(draftPerms[p.key]) !== Boolean(savedPerms[p.key]));
+      hasPendingPerms = STAFF_DEPTS.some((d) =>
+        PERM_DEFS.some((p) => Boolean(draftPerms[d]?.[p.key]) !== Boolean(savedPerms[d]?.[p.key]))
+      );
       const msgEl = document.getElementById('perms-save-msg');
       if (msgEl) msgEl.style.display = 'none';
       renderStaffPerms();
@@ -1785,21 +1855,23 @@
       localStorage.setItem('nthpc_staff_perms', JSON.stringify(draftPerms));
       hasPendingPerms = false;
       renderStaffPerms();
+      renderStaffAccounts();
       const msgEl = document.getElementById('perms-save-msg');
       if (msgEl) {
-        msgEl.textContent = '✓ Đã xác nhận và áp dụng trạng thái cấp quyền cho Nhân viên (staff.html).';
+        msgEl.textContent = '✓ Đã xác nhận phân quyền riêng theo từng bộ phận. Chỉ nhân viên thuộc bộ phận bị khóa mới chịu tác động.';
         msgEl.style.display = 'block';
       }
     });
 
     document.getElementById('reset-perms-btn').addEventListener('click', () => {
-      draftPerms = Object.assign({}, DEFAULT_STAFF_PERMS);
+      draftPerms = cloneDefaultPerms();
       localStorage.setItem('nthpc_staff_perms', JSON.stringify(draftPerms));
       hasPendingPerms = false;
       renderStaffPerms();
+      renderStaffAccounts();
       const msgEl = document.getElementById('perms-save-msg');
       if (msgEl) {
-        msgEl.textContent = '✓ Đã khôi phục phân quyền mặc định và áp dụng cho Nhân viên.';
+        msgEl.textContent = '✓ Đã khôi phục phân quyền mặc định theo từng bộ phận.';
         msgEl.style.display = 'block';
       }
     });
@@ -1827,21 +1899,44 @@
     function renderStaffAccounts() {
       const tbody = document.getElementById('admin-staff-body');
       if (!tbody) return;
-      tbody.innerHTML = staffAccounts.map((s, idx) => `
-        <tr>
-          <td><code>${s.code}</code></td>
-          <td><strong>${s.name}</strong></td>
-          <td>${s.email}</td>
-          <td style="font-size:13px;color:#475569;">${s.dept}</td>
-          <td><span class="badge-pill ${s.active ? 'badge-success' : 'badge-danger'}">${s.active ? 'Hoạt động' : 'Đã khóa'}</span></td>
-          <td>
-            <div style="display:flex;gap:6px;flex-wrap:wrap;">
-              <button type="button" class="action-btn" onclick="toggleStaffAccount(${idx})">${s.active ? 'Khóa' : 'Mở khóa'}</button>
-              ${s.code !== 'NV001' ? `<button type="button" class="action-btn action-btn--del" onclick="deleteStaffAccount(${idx})">Xóa</button>` : ''}
-            </div>
-          </td>
-        </tr>
-      `).join('');
+      const savedPerms = getStaffPerms();
+
+      tbody.innerHTML = staffAccounts.map((s, idx) => {
+        const deptPerms = savedPerms[s.dept] || DEFAULT_STAFF_PERMS['Bán hàng & Đơn hàng'];
+        const permBadges = PERM_DEFS.map((p) => {
+          const ok = Boolean(deptPerms[p.key]);
+          return `<span class="badge-pill ${ok ? 'badge-success' : 'badge-danger'}" style="font-size:11px;padding:3px 8px;">${ok ? '✓' : '🔒'} ${p.shortLabel}</span>`;
+        }).join('');
+
+        return `
+          <tr>
+            <td><code>${s.code}</code></td>
+            <td><strong>${s.name}</strong></td>
+            <td>${s.email}</td>
+            <td>
+              <select class="input-sm" style="padding:6px 10px;font-size:13px;" onchange="changeStaffDept(${idx}, this.value)">
+                ${STAFF_DEPTS.map((d) => `<option value="${d}" ${s.dept === d ? 'selected' : ''}>${d}</option>`).join('')}
+              </select>
+            </td>
+            <td><div class="dept-perm-tags">${permBadges}</div></td>
+            <td><span class="badge-pill ${s.active ? 'badge-success' : 'badge-danger'}">${s.active ? 'Hoạt động' : 'Đã khóa'}</span></td>
+            <td>
+              <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                <button type="button" class="action-btn" onclick="toggleStaffAccount(${idx})">${s.active ? 'Khóa' : 'Mở khóa'}</button>
+                ${s.code !== 'NV001' ? `<button type="button" class="action-btn action-btn--del" onclick="deleteStaffAccount(${idx})">Xóa</button>` : ''}
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function changeStaffDept(idx, newDept) {
+      if (!staffAccounts[idx]) return;
+      staffAccounts[idx].dept = newDept;
+      saveStaffAccounts(staffAccounts);
+      renderStaffPerms();
+      renderStaffAccounts();
     }
 
     function toggleStaffAccount(idx) {
@@ -1854,6 +1949,7 @@
       if (confirm(`Xóa tài khoản nhân viên "${staffAccounts[idx].name}"?`)) {
         staffAccounts.splice(idx, 1);
         saveStaffAccounts(staffAccounts);
+        renderStaffPerms();
         renderStaffAccounts();
       }
     }
@@ -1901,7 +1997,25 @@
       staffAccounts.push({ code, name, email, dept, pass, active: true });
       saveStaffAccounts(staffAccounts);
       e.target.reset();
+      renderStaffPerms();
       renderStaffAccounts();
+    });
+
+    window.addEventListener('storage', (e) => {
+      if (e.key === ORDERS_KEY) {
+        renderOrders();
+      }
+      if (e.key === 'nthpc_staff_perms') {
+        draftPerms = getStaffPerms();
+        hasPendingPerms = false;
+        renderStaffPerms();
+        renderStaffAccounts();
+      }
+      if (e.key === STAFF_ACC_KEY) {
+        staffAccounts = getStaffAccounts();
+        renderStaffPerms();
+        renderStaffAccounts();
+      }
     });
 
     renderStaffAccounts();
