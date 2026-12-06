@@ -12,6 +12,53 @@
   <link rel="stylesheet"
     href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Roboto+Mono:wght@400;500&display=swap" />
   <link rel="stylesheet" href="assets/css/styles.css" />
+  <style>
+    .account-pill-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      height: 40px;
+      padding: 0 13px;
+      border-radius: 999px;
+      border: 1px solid var(--border-strong, rgba(0, 0, 0, 0.1));
+      background: var(--surface, #FFFFFF);
+      color: var(--text-primary, #1D1D1F);
+      font-size: 13px;
+      font-weight: 600;
+      text-decoration: none;
+      white-space: nowrap;
+      transition: all 0.2s ease;
+    }
+
+    .account-pill-btn:hover {
+      border-color: var(--accent, #0066CC);
+      color: var(--accent, #0066CC);
+      background: rgba(0, 102, 204, 0.05);
+    }
+
+    .account-pill-btn.is-logged-in {
+      background: rgba(0, 102, 204, 0.08);
+      border-color: rgba(0, 102, 204, 0.22);
+      color: var(--accent, #0066CC);
+    }
+
+    .account-pill-name {
+      max-width: 140px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    @media (max-width: 640px) {
+      .account-pill-name {
+        max-width: 82px;
+      }
+
+      .account-pill-btn {
+        padding: 0 10px;
+        font-size: 12px;
+      }
+    }
+  </style>
 </head>
 
 <body>
@@ -20,7 +67,7 @@
   <div class="utility">
     <div class="container">
       <span class="promo"><span class="tag">ƯU ĐÃI</span>Miễn phí ship trong nội thành Hà Nội!</span>
-      <span class="links"><a href="customer-orders.html">Tra cứu đơn hàng</a><a href="contact.html#bao-hanh">Hỗ trợ</a><a href="#">VN · VND</a></span>
+      <span class="links"><a href="customer-orders.html" id="utility-orders-link">Tra cứu đơn hàng</a><a href="contact.html#bao-hanh">Hỗ trợ</a><a href="#">VN · VND</a></span>
     </div>
   </div>
 
@@ -36,6 +83,14 @@
           </svg></button>
       </form>
       <div class="icon-row">
+        <a href="customer-login.html" class="account-pill-btn" id="header-account-btn" aria-label="Tài khoản khách hàng">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round">
+            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+            <circle cx="12" cy="7" r="4" />
+          </svg>
+          <span class="account-pill-name" id="header-account-label">Đăng nhập</span>
+        </a>
         <a href="cart.html" class="icon-btn icon-btn--cart" aria-label="Giỏ hàng"><svg width="20" height="20"
             viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
             stroke-linejoin="round">
@@ -72,6 +127,7 @@
         class="drawer-close">Đóng ✕</button></div>
     <a href="index.html">Trang chủ</a><a href="pc-build.html">PC build sẵn</a><a href="linh-kien.html">Linh kiện PC</a><a
       href="gear.html">Màn hình &amp; Gear</a><a href="contact.html">Liên hệ</a>
+    <a href="customer-login.html" id="drawer-account-link">👤 Đăng nhập tài khoản</a>
   </div>
 
   <main id="main">
@@ -370,6 +426,70 @@
   <script>
     document.addEventListener('DOMContentLoaded', () => {
       const CART_KEY = 'nthpc_cart';
+      const AUTH_KEY = 'nthpc_customer_auth';
+      const USER_KEY = 'nthpc_customer_user';
+
+      // Giữ và hiển thị trạng thái đăng nhập khách hàng đồng bộ giữa sessionStorage & localStorage
+      const syncHeaderAccountUI = () => {
+        const isAuthed =
+          sessionStorage.getItem(AUTH_KEY) === 'true' ||
+          localStorage.getItem(AUTH_KEY) === 'true';
+
+        let user = null;
+        try {
+          user = JSON.parse(
+            sessionStorage.getItem(USER_KEY) ||
+            localStorage.getItem(USER_KEY) ||
+            'null'
+          );
+        } catch (e) {}
+
+        const accBtn = document.getElementById('header-account-btn');
+        const accLabel = document.getElementById('header-account-label');
+        const drawerLink = document.getElementById('drawer-account-link');
+
+        if (isAuthed && user && user.name) {
+          sessionStorage.setItem(AUTH_KEY, 'true');
+          localStorage.setItem(AUTH_KEY, 'true');
+          const serialized = JSON.stringify(user);
+          sessionStorage.setItem(USER_KEY, serialized);
+          localStorage.setItem(USER_KEY, serialized);
+
+          if (accBtn) {
+            accBtn.href = 'customer-orders.html';
+            accBtn.classList.add('is-logged-in');
+            accBtn.title = `Tài khoản: ${user.name} (Bấm để xem đơn hàng)`;
+          }
+          if (accLabel) {
+            accLabel.textContent = user.name;
+          }
+          if (drawerLink) {
+            drawerLink.href = 'customer-orders.html';
+            drawerLink.textContent = `👤 Tài khoản: ${user.name}`;
+          }
+        } else {
+          if (accBtn) {
+            accBtn.href = 'customer-login.html';
+            accBtn.classList.remove('is-logged-in');
+            accBtn.title = 'Đăng nhập tài khoản khách hàng';
+          }
+          if (accLabel) {
+            accLabel.textContent = 'Đăng nhập';
+          }
+          if (drawerLink) {
+            drawerLink.href = 'customer-login.html';
+            drawerLink.textContent = '👤 Đăng nhập tài khoản';
+          }
+        }
+      };
+
+      syncHeaderAccountUI();
+      window.addEventListener('storage', (e) => {
+        if (e.key === AUTH_KEY || e.key === USER_KEY) {
+          syncHeaderAccountUI();
+        }
+      });
+
       const grid = document.getElementById('lk-shop-grid');
       const cards = Array.from(grid.querySelectorAll('.product-card'));
       const countDisplay = document.getElementById('lk-count-display');

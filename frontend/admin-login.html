@@ -278,35 +278,12 @@
         }
 
         const isAdminValid = currentRole === 'admin' && account.toLowerCase() === 'admin@nthpc.vn' && pass === '123456';
+        const isStaffValid = currentRole === 'staff' && (account.toLowerCase() === 'nhanvien@nthpc.vn' || account.toUpperCase() === 'NV001') && pass === '123456';
 
-        let matchedStaff = null;
-        if (currentRole === 'staff') {
-          let staffList = [];
-          try {
-            const raw = JSON.parse(localStorage.getItem('nthpc_staff_accounts') || 'null');
-            if (Array.isArray(raw) && raw.length) staffList = raw;
-          } catch (err) {}
-          if (!staffList.length) {
-            staffList = [
-              { code: 'NV001', name: 'Nhân viên bán hàng', email: 'nhanvien@nthpc.vn', dept: 'Bán hàng & Đơn hàng', pass: '123456', active: true }
-            ];
-          }
-          matchedStaff = staffList.find((s) =>
-            (String(s.email || '').toLowerCase() === account.toLowerCase() || String(s.code || '').toUpperCase() === account.toUpperCase()) &&
-            s.pass === pass &&
-            s.active !== false
-          ) || null;
-        }
-
-        if (isAdminValid || matchedStaff) {
+        if (isAdminValid || isStaffValid) {
           sessionStorage.setItem('nthpc_admin_auth', 'true');
           sessionStorage.setItem('nthpc_role', currentRole);
-          sessionStorage.setItem('nthpc_user_name', isAdminValid ? 'Quản trị viên' : (matchedStaff.name || 'Nhân viên bán hàng'));
-          if (matchedStaff) {
-            sessionStorage.setItem('nthpc_user_dept', matchedStaff.dept || 'Bán hàng & Đơn hàng');
-          } else {
-            sessionStorage.removeItem('nthpc_user_dept');
-          }
+          sessionStorage.setItem('nthpc_user_name', currentRole === 'admin' ? 'Quản trị viên' : 'Nhân viên bán hàng');
           window.location.href = currentRole === 'admin' ? 'admin.html' : 'staff.html';
         } else {
           errorBox.textContent = ROLE_CONFIG[currentRole].errorText;

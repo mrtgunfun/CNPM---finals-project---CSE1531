@@ -94,7 +94,7 @@
   <div class="utility">
     <div class="container">
       <span class="promo"><span class="tag">ƯU ĐÃI</span>Miễn phí ship trong nội thành Hà Nội!</span>
-      <span class="links"><a href="customer-login.html">Tra cứu hóa đơn</a><a href="contact.html#bao-hanh">Hỗ trợ</a><a href="#">VN · VND</a></span>
+      <span class="links"><a href="customer-orders.html">Tra cứu hóa đơn</a><a href="contact.html#bao-hanh">Hỗ trợ</a><a href="#">VN · VND</a></span>
     </div>
   </div>
 
@@ -151,6 +151,7 @@
         class="drawer-close">Đóng ✕</button></div>
     <a href="index.html">Trang chủ</a><a href="pc-build.html">PC build sẵn</a><a href="linh-kien.html">Linh kiện PC</a><a
       href="gear.html">Màn hình & Gear</a><a href="contact.html">Liên hệ</a>
+    <a href="customer-login.html" id="drawer-account-link">👤 Đăng nhập tài khoản</a>
   </div>
 
   <main id="main">
@@ -171,14 +172,6 @@
 
     <section class="section" id="checkout-section">
       <div class="container">
-        <div class="auth-gate-banner" id="checkout-auth-gate" style="display: none;">
-          <div>
-            <strong>Yêu cầu đăng nhập để đặt hàng</strong>
-            <span>Bạn cần đăng nhập tài khoản khách hàng trước khi hoàn tất thanh toán đơn hàng.</span>
-          </div>
-          <button type="button" class="btn btn--indigo" id="gate-login-btn">Đăng nhập ngay →</button>
-        </div>
-
         <form id="checkout-form" class="checkout-grid" novalidate>
 
           <div>
@@ -298,7 +291,7 @@
 
           <div style="display: flex; gap: 12px; justify-content: center; flex-wrap: wrap;">
             <a href="customer-orders.html" class="btn btn--indigo">🧾 Xem hóa đơn đã mua →</a>
-            <a href="index.html" class="btn btn--ghost">Tiếp tục mua sắm</a>
+            <a href="linh-kien.html" class="btn btn--ghost">Mua thêm linh kiện →</a>
           </div>
         </div>
       </div>
@@ -362,16 +355,26 @@
         .replace(/"/g, '&quot;');
       const formatVND = (amount) => Number(amount || 0).toLocaleString('vi-VN') + 'đ';
 
-      // Tự động điền thông tin nếu khách hàng đã đăng nhập
-      const loggedCustomer = (() => {
+      // Đọc khách hàng đã đăng nhập từ cả localStorage lẫn sessionStorage
+      const getLoggedCustomer = () => {
+        if (window.NTHAuth && typeof window.NTHAuth.getUser === 'function') {
+          return window.NTHAuth.getUser();
+        }
         try {
-          return JSON.parse(sessionStorage.getItem('nthpc_customer_user') || 'null');
+          return JSON.parse(
+            localStorage.getItem('nthpc_customer_user') ||
+            sessionStorage.getItem('nthpc_customer_user') ||
+            localStorage.getItem('nthpc_current_user') ||
+            'null'
+          );
         } catch (e) {
           return null;
         }
-      })();
+      };
 
-      if (loggedCustomer) {
+      const fillCustomerInfo = () => {
+        const loggedCustomer = getLoggedCustomer();
+        if (!loggedCustomer) return;
         const nameInput = document.getElementById('cus-name');
         const phoneInput = document.getElementById('cus-phone');
         const emailInput = document.getElementById('cus-email');
@@ -380,9 +383,10 @@
         if (phoneInput && !phoneInput.value) phoneInput.value = loggedCustomer.phone || '';
         if (emailInput && !emailInput.value) emailInput.value = loggedCustomer.email || '';
         if (addrInput && !addrInput.value) addrInput.value = loggedCustomer.address || '';
-      }
+      };
 
-      // Kiểm tra luồng: Mua ngay trực tiếp (?mode=buynow) hay Mua từ Giỏ hàng
+      fillCustomerInfo();
+
       const isBuyNow = new URLSearchParams(window.location.search).get('mode') === 'buynow';
       const getOrderItems = () => {
         if (isBuyNow) {
@@ -503,13 +507,13 @@
           }
         }
 
+        const loggedCustomer = getLoggedCustomer();
         const name = nameEl.value.trim();
         const phone = phoneEl.value.trim();
         const address = addressEl.value.trim();
         const selectedPay = document.querySelector('input[name="payment"]:checked').value;
         const orderCode = '#NTH' + Math.floor(100000 + Math.random() * 900000);
 
-        // === BƯỚC B: LƯU HÓA ĐƠN VÀO KHO CHUNG (nthpc_orders) CHO KHÁCH HÀNG & ADMIN ===
         const purchasedItems = getOrderItems();
         if (purchasedItems.length > 0) {
           const subtotal = purchasedItems.reduce((sum, item) => sum + (item.price || 0) * (parseInt(item.qty, 10) || 1), 0);
@@ -527,6 +531,15 @@
             customer: loggedCustomer ? loggedCustomer.name : name,
             phone: loggedCustomer ? loggedCustomer.phone : phone,
             items: itemsSummary,
+            itemDetails: purchasedItems.map(it => ({
+              id: it.id || '',
+              name: it.name,
+              price: Number(it.price) || 0,
+              qty: parseInt(it.qty, 10) || 1,
+              img: it.img || ''
+            })),
+            subtotal: subtotal,
+            discount: discount,
             total: total,
             payment: selectedPay === 'VIETQR' ? 'VietQR' : 'COD',
             status: 'Chờ xác nhận'
@@ -539,7 +552,6 @@
             localStorage.setItem('nthpc_orders', JSON.stringify(list));
           } catch (err) {}
         }
-        // === KẾT THÚC BƯỚC B ===
 
         const payTextMap = {
           'COD': 'Thanh toán tiền mặt khi nhận hàng (COD)',

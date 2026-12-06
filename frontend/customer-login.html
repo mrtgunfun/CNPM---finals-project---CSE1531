@@ -156,17 +156,17 @@
     <form id="customer-login-form" novalidate>
       <div class="form-group">
         <label class="form-label" for="cust-account">Email hoặc Số điện thoại</label>
-        <input type="text" id="cust-account" class="form-control" value="nguyenvanan@gmail.com" placeholder="VD: nguyenvanan@gmail.com" required />
+        <input type="text" id="cust-account" class="form-control" autocomplete="username" placeholder="Nhập email hoặc số điện thoại..." required />
       </div>
 
       <div class="form-group">
         <label class="form-label" for="cust-pass">Mật khẩu</label>
-        <input type="password" id="cust-pass" class="form-control" value="123456" placeholder="Nhập mật khẩu..." required />
+        <input type="password" id="cust-pass" class="form-control" autocomplete="current-password" placeholder="Nhập mật khẩu..." required />
       </div>
 
       <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; font-size: 13px;">
         <label style="display: flex; align-items: center; gap: 6px; cursor: pointer; color: var(--fg-soft, #475569);">
-          <input type="checkbox" checked /> Ghi nhớ đăng nhập
+          <input type="checkbox" id="remember-me" checked /> Ghi nhớ đăng nhập
         </label>
         <a href="index.html" style="color: var(--accent, #0066CC); font-weight: 500;">← Về trang chủ</a>
       </div>
@@ -190,6 +190,10 @@
   <script>
     (function () {
       const CUSTOMERS_KEY = 'nthpc_customers';
+      const AUTH_KEY = 'nthpc_customer_auth';
+      const USER_KEY = 'nthpc_customer_user';
+      const LEGACY_SESSION_KEY = 'nthpc_current_user';
+
       const DEFAULT_CUSTOMERS = [
         {
           id: 'KH01',
@@ -229,15 +233,28 @@
         return DEFAULT_CUSTOMERS;
       }
 
-      const params = new URLSearchParams(window.location.search);
-      const rawRedirect = params.get('redirect') || '';
-      const safeRedirect = /^[a-zA-Z0-9._-]+(\?[a-zA-Z0-9=&%._-]*)?$/.test(rawRedirect) && !rawRedirect.startsWith('//')
-        ? rawRedirect
-        : 'customer-orders.html';
+      function persistCustomerSession(user) {
+        const serialized = JSON.stringify(user);
+        localStorage.setItem(AUTH_KEY, 'true');
+        sessionStorage.setItem(AUTH_KEY, 'true');
+        localStorage.setItem(USER_KEY, serialized);
+        sessionStorage.setItem(USER_KEY, serialized);
+        localStorage.setItem(LEGACY_SESSION_KEY, serialized);
+      }
 
-      if (sessionStorage.getItem('nthpc_customer_auth') === 'true' && sessionStorage.getItem('nthpc_customer_user')) {
-        window.location.replace(safeRedirect);
-        return;
+      const existingAuthed =
+        localStorage.getItem(AUTH_KEY) === 'true' ||
+        sessionStorage.getItem(AUTH_KEY) === 'true';
+      const existingUser =
+        localStorage.getItem(USER_KEY) ||
+        sessionStorage.getItem(USER_KEY);
+
+      if (existingAuthed && existingUser) {
+        try {
+          persistCustomerSession(JSON.parse(existingUser));
+          window.location.replace('customer-orders.html');
+          return;
+        } catch (e) {}
       }
 
       const form = document.getElementById('customer-login-form');
@@ -269,7 +286,7 @@
         const customers = getCustomers();
         const found = customers.find(c =>
           (c.email.toLowerCase() === rawAccount.toLowerCase() || c.phone.replace(/\s+/g, '') === normalizedPhone) &&
-          c.pass === pass
+          (c.pass || c.password) === pass
         );
 
         if (!found) {
@@ -283,9 +300,8 @@
           return;
         }
 
-        sessionStorage.setItem('nthpc_customer_auth', 'true');
-        sessionStorage.setItem('nthpc_customer_user', JSON.stringify(found));
-        window.location.href = safeRedirect;
+        persistCustomerSession(found);
+        window.location.href = 'customer-orders.html';
       });
     })();
   </script>

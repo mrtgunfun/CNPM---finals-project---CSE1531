@@ -704,46 +704,30 @@
     const OVERRIDES_KEY = 'nthpc_product_overrides';
     const PC_CATALOG_KEY = 'nthpc_pc_catalog';
 
-    const DEFAULT_DEPT_PERMS = {
-      'Bán hàng & Đơn hàng': { orders: true, stock: false, support: false, editPrice: false },
-      'Kho linh kiện':       { orders: false, stock: true,  support: false, editPrice: false },
-      'Bảo hành & CSKH':     { orders: false, stock: false, support: true,  editPrice: false }
+    const DEFAULT_PERMS = {
+      orders: true,
+      stock: true,
+      support: true,
+      editPrice: true
     };
 
-    function getCurrentStaffDept() {
-      return sessionStorage.getItem('nthpc_user_dept') || 'Bán hàng & Đơn hàng';
-    }
-
     function getStaffPerms() {
-      const dept = getCurrentStaffDept();
-      const base = Object.assign({}, DEFAULT_DEPT_PERMS[dept] || DEFAULT_DEPT_PERMS['Bán hàng & Đơn hàng']);
       try {
         const saved = JSON.parse(localStorage.getItem(PERMS_KEY) || 'null');
-        if (!saved || typeof saved !== 'object') return base;
-        if (saved[dept] && typeof saved[dept] === 'object') {
-          return Object.assign({}, base, saved[dept]);
-        }
+        if (!saved || typeof saved !== 'object') return Object.assign({}, DEFAULT_PERMS);
         if (typeof saved.orders === 'boolean') {
-          return Object.assign({}, base, saved);
+          return Object.assign({}, DEFAULT_PERMS, saved);
         }
-        return base;
+        return Object.assign({}, DEFAULT_PERMS);
       } catch (e) {
-        return base;
+        return Object.assign({}, DEFAULT_PERMS);
       }
     }
 
     function enableEditPricePerm() {
-      const dept = getCurrentStaffDept();
-      let saved = {};
-      try {
-        const raw = JSON.parse(localStorage.getItem(PERMS_KEY) || 'null');
-        if (raw && typeof raw === 'object') saved = raw;
-      } catch (e) {}
-      if (!saved[dept] || typeof saved[dept] !== 'object') {
-        saved[dept] = getStaffPerms();
-      }
-      saved[dept].editPrice = true;
-      localStorage.setItem(PERMS_KEY, JSON.stringify(saved));
+      const perms = getStaffPerms();
+      perms.editPrice = true;
+      localStorage.setItem(PERMS_KEY, JSON.stringify(perms));
       renderOverview();
       renderInventory();
       renderPermissionMatrix();

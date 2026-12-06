@@ -225,7 +225,6 @@
       margin-bottom: 16px;
     }
 
-    /* Thanh tab lọc trạng thái kiểu Shopee */
     .status-tabs {
       display: flex;
       gap: 8px;
@@ -260,7 +259,6 @@
       border-color: var(--accent, #0066CC);
     }
 
-    /* Thẻ đơn hàng kiểu Shopee */
     .orders-feed {
       display: flex;
       flex-direction: column;
@@ -571,7 +569,6 @@
 <body>
   <div class="admin-shell">
 
-    <!-- SIDEBAR KHÁCH HÀNG (Tách riêng Lịch sử mua hàng & Hóa đơn) -->
     <aside class="admin-sidebar">
       <div class="sidebar-brand">
         <a href="index.html" class="brand"><span class="brand-mark">N</span> NTH PC</a>
@@ -592,7 +589,6 @@
       </div>
     </aside>
 
-    <!-- NỘI DUNG CHÍNH -->
     <div class="admin-main">
       <header class="admin-topbar">
         <div>
@@ -605,7 +601,7 @@
       </header>
 
       <main>
-        <!-- TAB 1: LỊCH SỬ MUA HÀNG (KIỂU SHOPEE) -->
+        <!-- TAB 1: LỊCH SỬ MUA HÀNG -->
         <section class="tab-panel is-active" id="tab-history">
           <div class="kpi-grid">
             <div class="kpi-card">
@@ -650,7 +646,7 @@
           </div>
         </section>
 
-        <!-- TAB 2: HÓA ĐƠN ĐÃ MUA (TÁCH RIÊNG BIỆT) -->
+        <!-- TAB 2: HÓA ĐƠN ĐÃ MUA -->
         <section class="tab-panel" id="tab-invoices">
           <div class="panel-box">
             <div class="panel-head">
@@ -852,26 +848,56 @@
 
   <script>
     (function () {
-      if (sessionStorage.getItem('nthpc_customer_auth') !== 'true') {
+      const AUTH_KEY = 'nthpc_customer_auth';
+      const USER_KEY = 'nthpc_customer_user';
+
+      const isAuthed =
+        sessionStorage.getItem(AUTH_KEY) === 'true' ||
+        localStorage.getItem(AUTH_KEY) === 'true';
+
+      if (!isAuthed) {
         window.location.replace('customer-login.html');
         return;
       }
 
       let currentUser = null;
       try {
-        currentUser = JSON.parse(sessionStorage.getItem('nthpc_customer_user') || 'null');
+        currentUser = JSON.parse(
+          sessionStorage.getItem(USER_KEY) ||
+          localStorage.getItem(USER_KEY) ||
+          'null'
+        );
       } catch (e) {}
 
       if (!currentUser) {
+        sessionStorage.removeItem(AUTH_KEY);
+        localStorage.removeItem(AUTH_KEY);
         window.location.replace('customer-login.html');
         return;
       }
+
+      // Giữ đồng bộ phiên đăng nhập trên cả sessionStorage và localStorage để không bị mất khi chuyển trang
+      function persistCustomerSession(userObj) {
+        sessionStorage.setItem(AUTH_KEY, 'true');
+        localStorage.setItem(AUTH_KEY, 'true');
+        const serialized = JSON.stringify(userObj);
+        sessionStorage.setItem(USER_KEY, serialized);
+        localStorage.setItem(USER_KEY, serialized);
+      }
+
+      function clearCustomerSession() {
+        sessionStorage.removeItem(AUTH_KEY);
+        sessionStorage.removeItem(USER_KEY);
+        localStorage.removeItem(AUTH_KEY);
+        localStorage.removeItem(USER_KEY);
+      }
+
+      persistCustomerSession(currentUser);
 
       const ORDERS_KEY = 'nthpc_orders';
       const CUSTOMERS_KEY = 'nthpc_customers';
       const CART_KEY = 'nthpc_cart';
 
-      // Bảng giá chuẩn đồng bộ 100% với index.html, pc-build.html, linh-kien.html, gear.html, product.html
       const PRODUCT_CATALOG = [
         { keywords: ['core i9', 'corei9'], id: 'pc-gaming-corei9', img: 'image/corei9.jpg', unitPrice: 54990000 },
         { keywords: ['nth-01', 'nth01', '12400f'], id: 'pc-gaming-nth01', img: 'image/pcgaming.jpg', unitPrice: 14990000 },
@@ -912,7 +938,6 @@
         };
       }
 
-      // Chuẩn hóa danh sách sản phẩm với ĐÚNG ĐƠN GIÁ NIÊM YẾT (không chia bình quân)
       function extractOrderDetails(order) {
         let products = [];
 
@@ -978,7 +1003,6 @@
           if (Array.isArray(raw) && raw.length) {
             return raw.map(o => {
               const order = Object.assign({ date: '04/12/2026' }, o);
-              // Chuẩn hóa lại đơn mẫu cũ #NTH202689 nếu từng lưu tổng lệch
               if (order.id === '#NTH202689' && order.total === 42860000 && String(order.items).includes('Phím AKKO (x2)')) {
                 order.total = 18770000;
                 order.subtotal = 18770000;
@@ -1030,11 +1054,9 @@
       let customerOrders = [];
       let currentStatusFilter = 'all';
 
-      // Render đồng thời cả 2 tab: (1) Lịch sử mua hàng & (2) Hóa đơn đã mua
       function renderAllSections() {
         customerOrders = getCustomerOrders();
 
-        // 1. Cập nhật 4 thẻ KPI
         const validOrders = customerOrders.filter(o => o.status !== 'Đã hủy');
         const totalSpent = validOrders.reduce((sum, o) => sum + (Number(o.total) || 0), 0);
         const activeCount = customerOrders.filter(o => o.status === 'Chờ xác nhận' || o.status === 'Đang giao').length;
@@ -1044,7 +1066,6 @@
         document.getElementById('kpi-active-orders').textContent = `${activeCount} đơn`;
         document.getElementById('kpi-member-tier').textContent = totalSpent >= 20000000 ? 'VIP Gold' : 'NTH Member';
 
-        // 2. Render TAB 1: LỊCH SỬ MUA HÀNG (Thẻ đơn hàng kiểu Shopee, đúng giá từng món)
         const historyKeyword = document.getElementById('history-search').value.trim().toLowerCase();
         const filteredHistory = customerOrders.filter(o => {
           const matchStatus = currentStatusFilter === 'all' || o.status === currentStatusFilter;
@@ -1115,7 +1136,6 @@
           }).join('');
         }
 
-        // 3. Render TAB 2: HÓA ĐƠN ĐÃ MUA (Tách riêng biệt dạng bảng chứng từ kế toán / hóa đơn)
         const invKeyword = document.getElementById('invoice-search').value.trim().toLowerCase();
         const invStatus = document.getElementById('invoice-status-filter').value;
 
@@ -1160,7 +1180,6 @@
           }).join('');
         }
 
-        // 4. Render TAB 3: BẢO HÀNH ĐIỆN TỬ
         const warrantyBody = document.getElementById('customer-warranty-body');
         const activeItems = validOrders.flatMap(o =>
           extractOrderDetails(o).products.map(p => ({
@@ -1186,7 +1205,6 @@
         }
       }
 
-      // Chức năng Mua lại (kiểu Shopee)
       window.rebuyOrder = function (orderId) {
         const order = customerOrders.find(o => o.id === orderId);
         if (!order) return;
@@ -1219,7 +1237,6 @@
         window.location.href = 'cart.html';
       };
 
-      // Mở Modal Phiếu Hóa đơn Điện tử
       const invoiceModal = document.getElementById('invoice-detail-modal');
       window.openInvoiceModal = function (orderId) {
         const order = customerOrders.find(o => o.id === orderId);
@@ -1265,7 +1282,6 @@
       document.getElementById('close-invoice-modal').addEventListener('click', closeInvModal);
       document.getElementById('close-invoice-btn').addEventListener('click', closeInvModal);
 
-      // Lọc trạng thái trong tab Lịch sử mua hàng
       document.querySelectorAll('#status-tabs-bar .status-tab').forEach(btn => {
         btn.addEventListener('click', () => {
           currentStatusFilter = btn.dataset.status || 'all';
@@ -1274,7 +1290,6 @@
         });
       });
 
-      // Chuyển tab Sidebar (Lịch sử mua hàng / Hóa đơn đã mua / Bảo hành / Thông tin cá nhân)
       document.querySelectorAll('.nav-item').forEach(btn => {
         btn.addEventListener('click', () => {
           const tab = btn.dataset.tab;
@@ -1305,7 +1320,6 @@
         });
       });
 
-      // Lưu cập nhật hồ sơ khách hàng
       document.getElementById('customer-profile-form').addEventListener('submit', function (e) {
         e.preventDefault();
         const name = document.getElementById('prof-name').value.trim();
@@ -1315,7 +1329,7 @@
         if (!name || !email || !phone) return;
 
         currentUser = Object.assign({}, currentUser, { name, email, phone, address });
-        sessionStorage.setItem('nthpc_customer_user', JSON.stringify(currentUser));
+        persistCustomerSession(currentUser);
 
         try {
           const list = JSON.parse(localStorage.getItem(CUSTOMERS_KEY) || '[]');
@@ -1333,20 +1347,19 @@
         msg.style.display = 'block';
       });
 
-      // Tìm kiếm & lọc ở cả 2 tab
       document.getElementById('history-search').addEventListener('input', renderAllSections);
       document.getElementById('invoice-search').addEventListener('input', renderAllSections);
       document.getElementById('invoice-status-filter').addEventListener('change', renderAllSections);
 
-      // Đồng bộ tự động khi Admin cập nhật trạng thái đơn hàng
       window.addEventListener('storage', (e) => {
         if (e.key === ORDERS_KEY) renderAllSections();
+        if (e.key === AUTH_KEY && e.newValue !== 'true') {
+          window.location.replace('customer-login.html');
+        }
       });
 
-      // Đăng xuất
       document.getElementById('cust-logout-btn').addEventListener('click', () => {
-        sessionStorage.removeItem('nthpc_customer_auth');
-        sessionStorage.removeItem('nthpc_customer_user');
+        clearCustomerSession();
       });
 
       syncUserUI();
