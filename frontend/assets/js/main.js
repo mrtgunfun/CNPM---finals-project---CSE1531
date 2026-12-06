@@ -1,147 +1,10 @@
-// Sprylo — light interaction (no framework)
+// NTH PC — Storefront Interaction & Sync
 (function () {
-  // Live Store Search (works across all pages with .search)
-  const SEARCH_CATALOG = [
-    { name: 'PC Gaming NTH-01 (i5 12400F / 16GB / RTX 3060)', category: 'PC Build sẵn', price: '14.990.000đ', img: 'image/pcgaming.jpg', href: 'product.html', tags: 'pc gaming may tinh choi game core i5 rtx 3060' },
-    { name: 'PC Gaming Core i9 / VGA RTX 4090', category: 'PC Build sẵn', price: '69.990.000đ', img: 'image/corei9.jpg', href: 'product.html', tags: 'pc gaming high end core i9 rtx 4090' },
-    { name: 'PC Office NTH-02 (i3 12100 / 8GB / 256GB SSD)', category: 'PC Văn phòng', price: '6.490.000đ', img: 'image/pcoffice.jpg', href: 'pc-build.html', tags: 'pc van phong office core i3 hoc tap' },
-    { name: 'VGA ASUS ROG Strix GeForce RTX 4070 Ti', category: 'Card màn hình', price: '24.590.000đ', img: 'image/images (1).jpg', href: 'linh-kien.html', tags: 'vga card man hinh do hoa asus rog strix rtx 4070 ti' },
-    { name: 'VGA ASUS Dual GeForce RTX 4060 OC 8GB', category: 'Card màn hình', price: '8.490.000đ', img: 'image/vga.jpg', href: 'linh-kien.html', tags: 'vga card man hinh asus rtx 4060' },
-    { name: 'CPU Intel Core i5-12400F', category: 'Vi xử lý', price: '3.390.000đ', img: 'image/cpu.jpg', href: 'linh-kien.html', tags: 'cpu chip vi xu ly intel core i5 12400f' },
-    { name: 'Mainboard MSI PRO B760M-E DDR4', category: 'Bo mạch chủ', price: '2.490.000đ', img: 'image/mainboard.jpg', href: 'linh-kien.html', tags: 'mainboard bo mach chu msi b760m' },
-    { name: 'RAM Kingston Fury 16GB DDR5 5200MHz', category: 'RAM', price: '1.590.000đ', img: 'image/ram.jpg', href: 'linh-kien.html', tags: 'ram bo nho kingston fury ddr5 16gb' },
-    { name: 'RAM Corsair Vengeance LPX 16GB DDR4 3200MHz', category: 'RAM', price: '990.000đ', img: 'image/ram.jpg', href: 'linh-kien.html', tags: 'ram bo nho corsair vengeance ddr4 16gb' },
-    { name: 'Ổ cứng SSD Samsung 980 PRO 1TB PCIe NVMe 4.0', category: 'Ổ SSD', price: '2.590.000đ', img: 'image/ssd.jpg', href: 'linh-kien.html', tags: 'o cung ssd samsung 980 pro 1tb nvme' },
-    { name: 'Ổ cứng SSD Kingston NV2 500GB M.2 NVMe Gen 4', category: 'Ổ SSD', price: '1.090.000đ', img: 'image/ssd.jpg', href: 'linh-kien.html', tags: 'o cung ssd kingston nv2 500gb nvme' },
-    { name: 'Tản nhiệt nước AIO Corsair', category: 'Tản nhiệt', price: '3.290.000đ', img: 'image/cooler.jpg', href: 'linh-kien.html', tags: 'tan nhiet nuoc aio corsair cooler' },
-    { name: 'Nguồn máy tính MSI MAG A650BN 650W', category: 'Nguồn PSU', price: '1.250.000đ', img: 'image/psu.jpg', href: 'linh-kien.html', tags: 'nguon may tinh psu msi 650w' },
-    { name: 'Màn hình Gaming LG UltraGear 24" 144Hz IPS 1ms', category: 'Màn hình', price: '3.490.000đ', img: 'image/lg144hz.jpg', href: 'gear.html', tags: 'man hinh gaming lg ultragear 144hz' },
-    { name: 'Màn hình Dell UltraSharp U2723QE 27" 4K IPS', category: 'Màn hình', price: '12.990.000đ', img: 'image/dell.jpg', href: 'gear.html', tags: 'man hinh do hoa dell ultrasharp 27 4k' },
-    { name: 'Bàn phím cơ không dây Aula F87 (RGB)', category: 'Phụ kiện', price: '990.000đ', img: 'image/aulaf87.jpg', href: 'gear.html', tags: 'ban phim co aula f87 phu kien gear' },
-    { name: 'Bàn phím cơ AKKO 3098B Multi-modes', category: 'Phụ kiện', price: '1.890.000đ', img: 'image/akko.jpg', href: 'gear.html', tags: 'ban phim co akko 3098b phu kien gear' },
-    { name: 'Chuột Gaming Logitech G Pro X Superlight', category: 'Phụ kiện', price: '3.190.000đ', img: 'image/gprox.jpg', href: 'gear.html', tags: 'chuot gaming logitech g pro x phu kien gear' },
-    { name: 'Chuột Razer DeathAdder V3 Pro', category: 'Phụ kiện', price: '3.490.000đ', img: 'image/gprox.jpg', href: 'gear.html', tags: 'chuot gaming razer deathadder phu kien gear' },
-    { name: 'Tai nghe Gaming HyperX Cloud II 7.1 Surround', category: 'Phụ kiện', price: '1.990.000đ', img: 'image/tainghe.jpg', href: 'gear.html', tags: 'tai nghe gaming hyperx cloud 7.1 phu kien gear' }
-  ];
-
-  const QUICK_TAGS = ['RAM', 'Ổ SSD', 'Màn hình 144Hz', 'RTX 4070 Ti', 'PC Gaming', 'Bàn phím cơ'];
-
-  function normalizeVi(str) {
-    return String(str || '')
-      .toLowerCase()
-      .replace(/đ/g, 'd')
-      .normalize('NFD')
-      .replace(/[\u0300-\u036f]/g, '')
-      .trim();
-  }
-
-  function escapeHtml(str) {
-    return String(str || '')
-      .replace(/&/g, '&amp;')
-      .replace(/</g, '&lt;')
-      .replace(/>/g, '&gt;')
-      .replace(/"/g, '&quot;');
-  }
-
-  document.querySelectorAll('form.search').forEach((form) => {
-    const input = form.querySelector('input');
-    if (!input) return;
-
-    form.removeAttribute('onsubmit');
-    const resultsBox = document.createElement('div');
-    resultsBox.className = 'search-results';
-    resultsBox.hidden = true;
-    resultsBox.setAttribute('role', 'region');
-    resultsBox.setAttribute('aria-label', 'Kết quả tìm kiếm');
-    form.appendChild(resultsBox);
-
-    let currentMatches = [];
-
-    function renderResults(rawQuery) {
-      const q = normalizeVi(rawQuery);
-      if (!q) {
-        currentMatches = [];
-        resultsBox.innerHTML =
-          '<div class="search-results-head"><span>Tìm kiếm nhanh</span></div>' +
-          '<div class="search-tags">' +
-          QUICK_TAGS.map((t) => `<button type="button" class="search-tag-btn" data-tag="${escapeHtml(t)}">${escapeHtml(t)}</button>`).join('') +
-          '</div>';
-        resultsBox.hidden = false;
-        return;
-      }
-
-      const terms = q.split(/\s+/).filter(Boolean);
-      currentMatches = SEARCH_CATALOG.filter((item) => {
-        const hay = normalizeVi(`${item.name} ${item.category} ${item.tags}`);
-        return terms.every((term) => hay.includes(term));
-      }).slice(0, 7);
-
-      if (currentMatches.length === 0) {
-        resultsBox.innerHTML =
-          `<div class="search-empty">Không tìm thấy sản phẩm cho "<strong>${escapeHtml(rawQuery)}</strong>".<br/><small>Thử tìm: RAM, Ổ SSD, RTX 4070 Ti, Màn hình, PC Gaming…</small></div>`;
-        resultsBox.hidden = false;
-        return;
-      }
-
-      resultsBox.innerHTML =
-        `<div class="search-results-head"><span>Kết quả cho "${escapeHtml(rawQuery)}"</span><span>${currentMatches.length} sản phẩm</span></div>` +
-        '<div class="search-result-list">' +
-        currentMatches.map((item, idx) =>
-          `<a href="${escapeHtml(item.href)}" class="search-result-item${idx === 0 ? ' is-highlighted' : ''}">` +
-          `<div class="search-result-thumb"><img src="${escapeHtml(item.img)}" alt="${escapeHtml(item.name)}" /></div>` +
-          `<div class="search-result-info"><span class="search-result-cat">${escapeHtml(item.category)}</span><div class="search-result-name">${escapeHtml(item.name)}</div></div>` +
-          `<span class="search-result-price">${escapeHtml(item.price)}</span>` +
-          '</a>'
-        ).join('') +
-        '</div>';
-      resultsBox.hidden = false;
-    }
-
-    input.addEventListener('focus', () => renderResults(input.value));
-    input.addEventListener('input', () => renderResults(input.value));
-
-    resultsBox.addEventListener('click', (e) => {
-      const tagBtn = e.target.closest('.search-tag-btn');
-      if (!tagBtn) return;
-      input.value = tagBtn.dataset.tag || '';
-      renderResults(input.value);
-      input.focus();
-    });
-
-    form.addEventListener('submit', (e) => {
-      e.preventDefault();
-      renderResults(input.value);
-      if (input.value.trim() && currentMatches.length > 0 && resultsBox.hidden === false) {
-        const firstLink = resultsBox.querySelector('.search-result-item');
-        if (firstLink && document.activeElement === form.querySelector('button[type="submit"]')) {
-          window.location.href = firstLink.getAttribute('href');
-        }
-      }
-    });
-
-    document.addEventListener('click', (e) => {
-      if (!form.contains(e.target)) {
-        resultsBox.hidden = true;
-      }
-    });
-
-    input.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape') {
-        resultsBox.hidden = true;
-        input.blur();
-      } else if (e.key === 'Enter' && currentMatches.length > 0) {
-        e.preventDefault();
-        window.location.href = currentMatches[0].href;
-      }
-    });
-  });
-
-  // Header "Danh mục sản phẩm" dropdown (Category Headings across all pages)
+  // Header "Danh mục sản phẩm" dropdown
   const navBar = document.querySelector('.nav-bar');
   const catsToggle = document.getElementById('all-cats-toggle') || document.querySelector('.nav-bar .all-cats');
 
   if (navBar && catsToggle) {
-    // Normalize button text across all pages
     const labelSpan = catsToggle.querySelector('span');
     if (labelSpan) {
       labelSpan.textContent = 'Danh mục sản phẩm';
@@ -340,7 +203,7 @@
     if (e.key === 'Escape' && drawer && drawer.classList.contains('is-open')) setDrawer(false);
   });
 
-  // Category tabs (just visual switch)
+  // Category tabs
   document.querySelectorAll('.tabs').forEach((tablist) => {
     tablist.querySelectorAll('.tab').forEach((tab) => {
       tab.addEventListener('click', () => {
@@ -372,11 +235,11 @@
     const input = q.querySelector('input');
     const minus = q.querySelector('[data-act="-"]');
     const plus  = q.querySelector('[data-act="+"]');
-    minus && minus.addEventListener('click', () => { input.value = Math.max(1, parseInt(input.value || 1) - 1); });
-    plus  && plus.addEventListener('click', () => { input.value = parseInt(input.value || 1) + 1; });
+    minus && minus.addEventListener('click', () => { input.value = Math.max(1, parseInt(input.value || 1, 10) - 1); });
+    plus  && plus.addEventListener('click', () => { input.value = parseInt(input.value || 1, 10) + 1; });
   });
 
-  // Color swatches & option pills (visual switch)
+  // Color swatches & option pills
   document.querySelectorAll('.color-swatches, .option-pills').forEach((group) => {
     group.querySelectorAll('button').forEach((b) => {
       b.addEventListener('click', () => {
@@ -496,9 +359,10 @@
       addItem({ name, price, img, variant, qty });
     }
   });
-  // Shop toolbar sort (pc-build.html, gear.html, etc.)
+
+  // Shop toolbar sort
   document.querySelectorAll('.shop-toolbar select').forEach((select) => {
-    if (select.id === 'lk-sort-select') return;
+    if (select.id === 'lk-sort-select' || select.id === 'gear-sort-select') return;
     const shopSection = select.closest('.shop-layout, .section, main') || document;
     const grid = shopSection.querySelector('.shop-grid');
     if (!grid) return;
@@ -530,30 +394,23 @@
       const sorted = Array.from(grid.querySelectorAll('.product-card'));
 
       sorted.sort((a, b) => {
-        if (val.includes('thấp đến cao')) {
-          return getCardPrice(a) - getCardPrice(b);
-        }
-        if (val.includes('cao đến thấp')) {
-          return getCardPrice(b) - getCardPrice(a);
-        }
-        if (val.includes('đánh giá')) {
-          return getCardRating(b) - getCardRating(a);
-        }
+        if (val.includes('thấp đến cao')) return getCardPrice(a) - getCardPrice(b);
+        if (val.includes('cao đến thấp')) return getCardPrice(b) - getCardPrice(a);
+        if (val.includes('đánh giá')) return getCardRating(b) - getCardRating(a);
         if (val.includes('mới nhất')) {
           const aNew = (a.querySelector('.badge')?.textContent || '').toLowerCase().includes('new') ? 1 : 0;
           const bNew = (b.querySelector('.badge')?.textContent || '').toLowerCase().includes('new') ? 1 : 0;
           if (bNew !== aNew) return bNew - aNew;
           return parseInt(b.dataset.origIndex, 10) - parseInt(a.dataset.origIndex, 10);
         }
-        if (val.includes('bán chạy')) {
-          return getCardReviews(b) - getCardReviews(a);
-        }
+        if (val.includes('bán chạy')) return getCardReviews(b) - getCardReviews(a);
         return parseInt(a.dataset.origIndex, 10) - parseInt(b.dataset.origIndex, 10);
       });
 
       sorted.forEach((card) => grid.appendChild(card));
     });
   });
+
   // Global Validation Helpers
   const isValidEmail = (val) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(String(val || '').trim());
   const isValidPhoneVN = (val) => {
@@ -665,108 +522,125 @@
       contactCardForm.reset();
     });
   }
-document.addEventListener('click', function (e) {
-  const link = e.target.closest('.product-card a');
-  if (!link) return;
 
-  const href = link.getAttribute('href') || '';
-  if (!href.includes('product.html')) return;
+  // Product card click -> save selected product & navigate with ?id=...
+  document.addEventListener('click', function (e) {
+    const link = e.target.closest('.product-card a');
+    if (!link) return;
 
-  const card = link.closest('.product-card');
-  if (!card) return;
+    const href = link.getAttribute('href') || '';
+    if (!href.includes('product.html')) return;
 
-  const nameEl = card.querySelector('.name');
-  const imgEl = card.querySelector('img');
-  const priceEl = card.querySelector('.price .now');
+    const card = link.closest('.product-card');
+    if (!card) return;
 
-  const prodName = nameEl ? nameEl.textContent.trim() : '';
-  const prodImg = imgEl ? imgEl.getAttribute('src') : '';
-  const prodPrice = priceEl ? priceEl.textContent.trim() : '';
+    const nameEl = card.querySelector('.name');
+    const imgEl = card.querySelector('img');
+    const priceEl = card.querySelector('.price .now');
 
-  // Lấy id từ URL nếu đã có, hoặc tự ánh xạ theo tên sản phẩm
-  let prodId = card.dataset.id || '';
-  if (!prodId && href.includes('id=')) {
+    const prodName = nameEl ? nameEl.textContent.trim() : '';
+    const prodImg = imgEl ? imgEl.getAttribute('src') : '';
+    const prodPrice = priceEl ? priceEl.textContent.trim() : '';
+
+    let prodId = card.dataset.id || '';
+    if (!prodId && href.includes('id=')) {
+      try {
+        prodId = new URL(href, window.location.href).searchParams.get('id') || '';
+      } catch (err) {}
+    }
+
+    if (!prodId && prodName) {
+      const n = prodName.toLowerCase();
+      if (n.includes('nth-01')) prodId = 'pc-gaming-nth01';
+      else if (n.includes('nth-02')) prodId = 'pc-office-nth02';
+      else if (n.includes('nth-03')) prodId = 'pc-creator-nth03';
+      else if (n.includes('nth-04')) prodId = 'pc-gaming-nth04';
+      else if (n.includes('nth-05')) prodId = 'pc-mini-nth05';
+      else if (n.includes('nth-06') || n.includes('14900k')) prodId = 'pc-gaming-corei9';
+      else if (n.includes('nth-07')) prodId = 'pc-gaming-nth07';
+      else if (n.includes('nth-08')) prodId = 'pc-gaming-nth08';
+      else if (n.includes('nth-09')) prodId = 'pc-office-nth09';
+      else if (n.includes('nth-10')) prodId = 'pc-gaming-nth10';
+      else if (n.includes('nth-11')) prodId = 'pc-creator-nth11';
+      else if (n.includes('nth-12')) prodId = 'pc-gaming-nth12';
+      else if (n.includes('nth-13')) prodId = 'pc-office-nth13';
+      else if (n.includes('nth-14')) prodId = 'pc-gaming-nth14';
+      else if (n.includes('nth-15')) prodId = 'pc-creator-nth15';
+      else if (n.includes('nth-16')) prodId = 'pc-gaming-nth16';
+      else if (n.includes('nth-17')) prodId = 'pc-office-nth17';
+      else if (n.includes('nth-18')) prodId = 'pc-workstation-nth18';
+      else if (n.includes('4070 ti')) prodId = 'vga-rtx4070ti';
+      else if (n.includes('4060')) prodId = 'vga-rtx4060';
+      else if (n.includes('14600k')) prodId = 'cpu-i5-14600k';
+      else if (n.includes('7800x3d')) prodId = 'cpu-r7-7800x3d';
+      else if (n.includes('b760m')) prodId = 'main-b760m';
+      else if (n.includes('kingston') || n.includes('ddr5')) prodId = 'ram-kingston-fury-16gb';
+      else if (n.includes('corsair') && n.includes('ram')) prodId = 'ram-corsair-ddr4';
+      else if (n.includes('980 pro') || n.includes('ssd')) prodId = 'ssd-samsung-980-pro-1tb';
+      else if (n.includes('a750gl') || n.includes('nguồn')) prodId = 'psu-msi-750w';
+      else if (n.includes('h100i') || n.includes('tản nhiệt')) prodId = 'aio-corsair';
+      else if (n.includes('aula f87')) prodId = 'kb-aula-f87';
+      else if (n.includes('g pro x') || n.includes('superlight')) prodId = 'mouse-logitech-gprox';
+      else if (n.includes('razer') || n.includes('deathadder')) prodId = 'mouse-razer-dav3';
+      else if (n.includes('ultragear') || n.includes('144hz')) prodId = 'monitor-lg-144hz';
+      else if (n.includes('hyperx') || n.includes('cloud ii')) prodId = 'headset-71-surround';
+      else if (n.includes('akko') || n.includes('3098b')) prodId = 'kb-akko-3098b';
+      else if (n.includes('dell') || n.includes('u2723qe')) prodId = 'monitor-dell-u2723qe';
+    }
+
     try {
-      prodId = new URL(href, window.location.href).searchParams.get('id') || '';
+      localStorage.setItem('nthpc_selected_product', JSON.stringify({
+        id: prodId,
+        name: prodName,
+        img: prodImg,
+        price: prodPrice
+      }));
     } catch (err) {}
-  }
 
-  if (!prodId && prodName) {
-    const n = prodName.toLowerCase();
-    if (n.includes('nth-01')) prodId = 'pc-gaming-nth01';
-    else if (n.includes('nth-02')) prodId = 'pc-office-nth02';
-    else if (n.includes('nth-03')) prodId = 'pc-creator-nth03';
-    else if (n.includes('nth-04')) prodId = 'pc-gaming-nth04';
-    else if (n.includes('nth-05')) prodId = 'pc-mini-nth05';
-    else if (n.includes('nth-06') || n.includes('14900k')) prodId = 'pc-gaming-corei9';
-    else if (n.includes('nth-07')) prodId = 'pc-gaming-nth07';
-    else if (n.includes('nth-08')) prodId = 'pc-gaming-nth08';
-    else if (n.includes('nth-09')) prodId = 'pc-office-nth09';
-    else if (n.includes('nth-10')) prodId = 'pc-gaming-nth10';
-    else if (n.includes('nth-11')) prodId = 'pc-creator-nth11';
-    else if (n.includes('nth-12')) prodId = 'pc-gaming-nth12';
-    else if (n.includes('nth-13')) prodId = 'pc-office-nth13';
-    else if (n.includes('nth-14')) prodId = 'pc-gaming-nth14';
-    else if (n.includes('nth-15')) prodId = 'pc-creator-nth15';
-    else if (n.includes('nth-16')) prodId = 'pc-gaming-nth16';
-    else if (n.includes('nth-17')) prodId = 'pc-office-nth17';
-    else if (n.includes('nth-18')) prodId = 'pc-workstation-nth18';
-    else if (n.includes('4070 ti')) prodId = 'vga-rtx4070ti';
-    else if (n.includes('4060')) prodId = 'vga-rtx4060';
-    else if (n.includes('14600k')) prodId = 'cpu-i5-14600k';
-    else if (n.includes('7800x3d')) prodId = 'cpu-r7-7800x3d';
-    else if (n.includes('b760m')) prodId = 'main-b760m';
-    else if (n.includes('kingston') || n.includes('ddr5')) prodId = 'ram-kingston-fury-16gb';
-    else if (n.includes('corsair') && n.includes('ram')) prodId = 'ram-corsair-ddr4';
-    else if (n.includes('980 pro') || n.includes('ssd')) prodId = 'ssd-samsung-980-pro-1tb';
-    else if (n.includes('a750gl') || n.includes('nguồn')) prodId = 'psu-msi-750w';
-    else if (n.includes('h100i') || n.includes('tản nhiệt')) prodId = 'aio-corsair';
-    else if (n.includes('aula f87')) prodId = 'kb-aula-f87';
-    else if (n.includes('g pro x') || n.includes('superlight')) prodId = 'mouse-logitech-gprox';
-    else if (n.includes('ultragear') || n.includes('144hz')) prodId = 'monitor-lg-144hz';
-    else if (n.includes('hyperx') || n.includes('cloud ii')) prodId = 'headset-71-surround';
-    else if (n.includes('akko') || n.includes('3098b')) prodId = 'kb-akko-3098b';
-    else if (n.includes('dell') || n.includes('u2723qe')) prodId = 'monitor-dell-u2723qe';
-  }
-
-  try {
-    localStorage.setItem('nthpc_selected_product', JSON.stringify({
-      id: prodId,
-      name: prodName,
-      img: prodImg,
-      price: prodPrice
-    }));
-  } catch (err) {}
-
-  if (prodId) {
-    e.preventDefault();
-    window.location.href = 'product.html?id=' + encodeURIComponent(prodId);
-  }
-});
+    if (prodId) {
+      e.preventDefault();
+      window.location.href = 'product.html?id=' + encodeURIComponent(prodId);
+    }
+  });
 })();
+
 /* ==========================================================================
-   ĐỒNG BỘ GIÁ BÁN, TỒN KHO & THANH TÌM KIẾM MƯỢT MÀ TOÀN TRANG
+   ĐỒNG BỘ GIÁ BÁN, TỒN KHO & THANH TÌM KIẾM DÙNG CHUNG (TRỪ ADMIN & STAFF)
+   - Khi nối Database/API: chỉ cần thay hàm getSyncedSearchCatalog() bên dưới
+     bằng dữ liệu trả về từ backend.
    ========================================================================== */
 (function () {
+  const currentPage = window.location.pathname.toLowerCase();
+  if (currentPage.includes('admin') || currentPage.includes('staff')) return;
+
   const OVERRIDES_KEY = 'nthpc_product_overrides';
   const STAFF_INV_KEY = 'nthpc_staff_inventory';
   const HOME_IMAGES_KEY = 'nthpc_home_images';
 
   const BASE_SEARCH_CATALOG = [
     { id: 'pc-gaming-nth01', name: 'PC Gaming NTH-01 (i5 12400F / 16GB / RTX 3060)', category: 'PC Build sẵn', price: 14990000, oldPrice: 16500000, stock: 15, img: 'https://images.pexels.com/photos/33693626/pexels-photo-33693626.jpeg?auto=compress&cs=tinysrgb&w=900', fallback: 'image/pcgaming.jpg' },
-    { id: 'vga-rtx4070ti', name: 'VGA ASUS ROG Strix GeForce RTX 4070 Ti', category: 'Linh kiện PC', price: 24590000, oldPrice: 26990000, stock: 8, img: 'image/images (1).jpg', fallback: 'image/rtx4070ti.jpg' },
-    { id: 'pc-office-nth02', name: 'PC Office NTH-02 (i3 12100 / 8GB / 256GB SSD)', category: 'PC Build sẵn', price: 6490000, oldPrice: 7200000, stock: 20, img: 'image/pcoffice.jpg', fallback: 'image/pcoffice.jpg' },
-    { id: 'kb-akko-3098b', name: 'Bàn phím cơ AKKO 3098B Multi-modes', category: 'Màn hình & Gear', price: 1890000, oldPrice: null, stock: 50, img: 'image/akko.jpg', fallback: 'image/akko.jpg' },
-    { id: 'monitor-dell-u2723qe', name: 'Màn hình Dell UltraSharp U2723QE 27" 4K', category: 'Màn hình & Gear', price: 12990000, oldPrice: null, stock: 12, img: 'image/dell.jpg', fallback: 'image/dell.jpg' },
-    { id: 'aio-corsair', name: 'Tản nhiệt nước AIO Corsair', category: 'Linh kiện PC', price: 3290000, oldPrice: 3690000, stock: 12, img: 'image/cooler.jpg', fallback: 'image/cooler.jpg' },
-    { id: 'ram-kingston-fury-16gb', name: 'RAM Kingston Fury 16GB DDR5', category: 'Linh kiện PC', price: 1590000, oldPrice: 1850000, stock: 8, img: 'image/ram.jpg', fallback: 'image/ram.jpg' },
-    { id: 'mouse-razer-dav3', name: 'Chuột Razer DeathAdder V3 Pro', category: 'Màn hình & Gear', price: 3490000, oldPrice: null, stock: 24, img: 'image/gprox.jpg', fallback: 'image/gprox.jpg' },
-    { id: 'headset-71-surround', name: 'Tai nghe HyperX Cloud II', category: 'Màn hình & Gear', price: 1990000, oldPrice: null, stock: 36, img: 'image/tainghe.jpg', fallback: 'image/tainghe.jpg' },
+    { id: 'pc-office-nth02', name: 'PC Office NTH-02 (i3 12100 / 8GB / 256GB SSD)', category: 'PC Build sẵn', price: 6490000, oldPrice: 7200000, stock: 25, img: 'image/pcoffice.jpg', fallback: 'image/pcoffice.jpg' },
     { id: 'pc-creator-nth03', name: 'PC Creator NTH-03 (i7 13700K / 32GB / RTX 4070)', category: 'PC Build sẵn', price: 32990000, oldPrice: null, stock: 5, img: 'https://images.pexels.com/photos/33644852/pexels-photo-33644852.jpeg?auto=compress&cs=tinysrgb&w=900', fallback: 'image/corei9.jpg' },
+    { id: 'pc-gaming-nth04', name: 'PC Gaming NTH-04 (Ryzen 5 7600 / 16GB / RX 7600)', category: 'PC Build sẵn', price: 17490000, oldPrice: 18990000, stock: 8, img: 'https://images.pexels.com/photos/38388050/pexels-photo-38388050.jpeg?auto=compress&cs=tinysrgb&w=900', fallback: 'image/pcgaming.jpg' },
+    { id: 'pc-mini-nth05', name: 'Mini PC NTH-05 (i5 13400 / 16GB / 512GB SSD)', category: 'PC Build sẵn', price: 11290000, oldPrice: null, stock: 18, img: 'https://images.pexels.com/photos/32755751/pexels-photo-32755751.jpeg?auto=compress&cs=tinysrgb&w=900', fallback: 'image/pcoffice.jpg' },
     { id: 'pc-gaming-corei9', name: 'PC Workstation NTH-06 (i9 14900K / 64GB / RTX 4090)', category: 'PC Build sẵn', price: 54990000, oldPrice: 59990000, stock: 3, img: 'https://images.unsplash.com/photo-1587202372583-49330a15584d?auto=format&fit=crop&w=900&q=80', fallback: 'image/corei9.jpg' },
-    { id: 'kb-aula-f87', name: 'Bàn phím cơ không dây Aula F87', category: 'Màn hình & Gear', price: 990000, oldPrice: 1200000, stock: 45, img: 'https://images.unsplash.com/photo-1538481199705-c710c4e965fc?auto=format&fit=crop&w=900&q=80', fallback: 'image/aulaf87.jpg' },
-    { id: 'mouse-logitech-gprox', name: 'Chuột Gaming Logitech G Pro X Superlight', category: 'Màn hình & Gear', price: 3190000, oldPrice: 3500000, stock: 24, img: 'https://images.unsplash.com/photo-1615663245857-ac93bb7c39e7?auto=format&fit=crop&w=900&q=80', fallback: 'image/gprox.jpg' },
-    { id: 'monitor-lg-144hz', name: 'Màn hình Gaming LG UltraGear 24" 144Hz', category: 'Màn hình & Gear', price: 3490000, oldPrice: null, stock: 18, img: 'https://images.unsplash.com/photo-1614179924047-e1ab49a0a0cf?auto=format&fit=crop&w=900&q=80', fallback: 'image/lg144hz.jpg' }
+    { id: 'vga-rtx4070ti', name: 'VGA ASUS ROG Strix GeForce RTX 4070 Ti 12GB GDDR6X', category: 'Linh kiện PC', price: 24590000, oldPrice: 26990000, stock: 8, img: 'image/rtx4070ti.jpg', fallback: 'image/vga.jpg' },
+    { id: 'vga-rtx4060', name: 'VGA GIGABYTE GeForce RTX 4060 EAGLE OC 8GB GDDR6', category: 'Linh kiện PC', price: 8490000, oldPrice: 9290000, stock: 16, img: 'image/vga.jpg', fallback: 'image/vga.jpg' },
+    { id: 'cpu-i5-14600k', name: 'CPU Intel Core i5-14600K (Up to 5.3GHz, 14 Nhân 20 Luồng)', category: 'Linh kiện PC', price: 8290000, oldPrice: 8990000, stock: 22, img: 'image/cpu.jpg', fallback: 'image/cpu.jpg' },
+    { id: 'cpu-r7-7800x3d', name: 'CPU AMD Ryzen 7 7800X3D (Up to 5.0GHz, 8 Nhân 16 Luồng)', category: 'Linh kiện PC', price: 10490000, oldPrice: 11500000, stock: 11, img: 'image/cpu.jpg', fallback: 'image/cpu.jpg' },
+    { id: 'main-b760m', name: 'Mainboard ASUS TUF GAMING B760M-PLUS WIFI D4', category: 'Linh kiện PC', price: 3890000, oldPrice: 4390000, stock: 19, img: 'image/mainboard.jpg', fallback: 'image/mainboard.jpg' },
+    { id: 'ram-kingston-fury-16gb', name: 'RAM Kingston Fury Beast 16GB (2x8GB) DDR5 5200MHz', category: 'Linh kiện PC', price: 1590000, oldPrice: 1850000, stock: 34, img: 'image/ram.jpg', fallback: 'image/ram.jpg' },
+    { id: 'ram-corsair-ddr4', name: 'RAM Corsair Vengeance LPX 16GB (2x8GB) DDR4 3200MHz', category: 'Linh kiện PC', price: 990000, oldPrice: 1190000, stock: 50, img: 'image/ram.jpg', fallback: 'image/ram.jpg' },
+    { id: 'ssd-samsung-980-pro-1tb', name: 'Ổ cứng SSD Samsung 980 PRO 1TB PCIe NVMe 4.0', category: 'Linh kiện PC', price: 2590000, oldPrice: 2990000, stock: 45, img: 'image/ssd.jpg', fallback: 'image/ssd.jpg' },
+    { id: 'psu-msi-750w', name: 'Nguồn máy tính MSI MAG A750GL PCIE5 750W 80 Plus Gold', category: 'Linh kiện PC', price: 2490000, oldPrice: 2790000, stock: 26, img: 'image/psu.jpg', fallback: 'image/psu.jpg' },
+    { id: 'aio-corsair', name: 'Tản nhiệt nước AIO Corsair iCUE H100i RGB ELITE', category: 'Linh kiện PC', price: 3290000, oldPrice: 3690000, stock: 14, img: 'image/cooler.jpg', fallback: 'image/cooler.jpg' },
+    { id: 'kb-aula-f87', name: 'Bàn phím cơ không dây Aula F87 (Gasket Mount / RGB)', category: 'Màn hình & Gear', price: 990000, oldPrice: 1200000, stock: 45, img: 'image/aulaf87.jpg', fallback: 'image/aulaf87.jpg' },
+    { id: 'kb-akko-3098b', name: 'Bàn phím cơ AKKO 3098B Multi-modes CS Jelly White', category: 'Màn hình & Gear', price: 1890000, oldPrice: null, stock: 50, img: 'image/akko.jpg', fallback: 'image/akko.jpg' },
+    { id: 'mouse-logitech-gprox', name: 'Chuột Gaming không dây Logitech G Pro X Superlight', category: 'Màn hình & Gear', price: 3190000, oldPrice: 3500000, stock: 24, img: 'image/gprox.jpg', fallback: 'image/gprox.jpg' },
+    { id: 'mouse-razer-dav3', name: 'Chuột Razer DeathAdder V3 Pro', category: 'Màn hình & Gear', price: 3490000, oldPrice: null, stock: 24, img: 'image/gprox.jpg', fallback: 'image/gprox.jpg' },
+    { id: 'monitor-lg-144hz', name: 'Màn hình Gaming LG UltraGear 24" 144Hz IPS 1ms', category: 'Màn hình & Gear', price: 3490000, oldPrice: null, stock: 18, img: 'image/lg144hz.jpg', fallback: 'image/lg144hz.jpg' },
+    { id: 'monitor-dell-u2723qe', name: 'Màn hình đồ họa Dell UltraSharp U2723QE 27" 4K IPS', category: 'Màn hình & Gear', price: 12990000, oldPrice: null, stock: 12, img: 'image/dell.jpg', fallback: 'image/dell.jpg' },
+    { id: 'headset-71-surround', name: 'Tai nghe Gaming HyperX Cloud II 7.1 Surround Red', category: 'Màn hình & Gear', price: 1990000, oldPrice: null, stock: 36, img: 'image/tainghe.jpg', fallback: 'image/tainghe.jpg' }
   ];
 
   function normalizeVN(str) {
@@ -879,7 +753,6 @@ document.addEventListener('click', function (e) {
       const overrides = getMergedOverrides();
       const capturedImages = {};
 
-      // 1. Đồng bộ các thẻ .product-card (Trang chủ, PC Build, Linh kiện, Gear)
       document.querySelectorAll('.product-card').forEach((card) => {
         const nameEl = card.querySelector('.name');
         const imgEl = card.querySelector('img');
@@ -921,7 +794,6 @@ document.addEventListener('click', function (e) {
         }
       });
 
-      // 2. Đồng bộ các thẻ .compact-card (Mục "Gợi ý cho bạn" trên Trang chủ)
       document.querySelectorAll('.compact-card').forEach((card) => {
         const nameEl = card.querySelector('.name');
         const imgEl = card.querySelector('img');
@@ -972,21 +844,18 @@ document.addEventListener('click', function (e) {
   }
 
   /* ========================================================================
-     THANH TÌM KIẾM MƯỢT MÀ (LIVE AUTOCOMPLETE + ĐỒNG BỘ GIÁ & TỒN KHO)
+     THANH TÌM KIẾM MƯỢT MÀ DÙNG CHUNG TOÀN SITE
      ======================================================================== */
   function initSmoothSearchbar() {
     const form = document.querySelector('.site-header .search');
     if (!form || form.dataset.smoothInit === '1') return;
     form.dataset.smoothInit = '1';
 
-    const oldInput = form.querySelector('input');
-    if (!oldInput) return;
+    form.removeAttribute('onsubmit');
+    const input = form.querySelector('input');
+    if (!input) return;
+    input.setAttribute('autocomplete', 'off');
 
-    // Tạo lại input sạch để tránh xung đột với listener cũ
-    const input = oldInput.cloneNode(true);
-    oldInput.parentNode.replaceChild(input, oldInput);
-
-    // Nút xóa nhanh (✕)
     const clearBtn = document.createElement('button');
     clearBtn.type = 'button';
     clearBtn.className = 'search-clear-btn';
@@ -994,7 +863,6 @@ document.addEventListener('click', function (e) {
     clearBtn.textContent = '✕';
     form.appendChild(clearBtn);
 
-    // Khung dropdown kết quả
     const dropdown = document.createElement('div');
     dropdown.className = 'search-dropdown';
     dropdown.setAttribute('role', 'listbox');
@@ -1047,7 +915,7 @@ document.addEventListener('click', function (e) {
             <span>Giá &amp; kho cập nhật trực tiếp</span>
           </div>
           <div class="search-quick-tags">
-            ${tags.map(t => `<button type="button" class="search-tag-chip" data-tag="${t}">${t}</button>`).join('')}
+            ${tags.map((t) => `<button type="button" class="search-tag-chip" data-tag="${t}">${t}</button>`).join('')}
           </div>
         `;
         openDropdown();
@@ -1057,7 +925,7 @@ document.addEventListener('click', function (e) {
       const tokens = normQuery.split(/\s+/).filter(Boolean);
       currentMatches = catalog.filter((item) => {
         const haystack = normalizeVN(`${item.name} ${item.category} ${item.price}`);
-        return tokens.every(tk => haystack.includes(tk));
+        return tokens.every((tk) => haystack.includes(tk));
       });
 
       if (currentMatches.length === 0) {
@@ -1137,6 +1005,7 @@ document.addEventListener('click', function (e) {
 
     clearBtn.addEventListener('click', () => {
       input.value = '';
+      input.dispatchEvent(new Event('input', { bubbles: true }));
       input.focus();
       renderDropdown();
     });
@@ -1145,6 +1014,7 @@ document.addEventListener('click', function (e) {
       const chip = e.target.closest('.search-tag-chip');
       if (chip) {
         input.value = chip.dataset.tag || '';
+        input.dispatchEvent(new Event('input', { bubbles: true }));
         input.focus();
         renderDropdown();
         return;
@@ -1179,7 +1049,6 @@ document.addEventListener('click', function (e) {
       }
     });
 
-    // Tự động cập nhật ngay nếu trang Staff thay đổi giá/kho ở tab khác
     window.addEventListener('storage', (e) => {
       if (e.key === OVERRIDES_KEY || e.key === STAFF_INV_KEY) {
         applyStaffOverrides();
@@ -1194,7 +1063,6 @@ document.addEventListener('click', function (e) {
     applyStaffOverrides();
     initSmoothSearchbar();
 
-    // Theo dõi khi người dùng bấm chuyển Tab sản phẩm trên Trang chủ để luôn giữ giá & tồn kho đã sửa
     const productsGrid = document.querySelector('.products');
     if (productsGrid) {
       const observer = new MutationObserver(() => applyStaffOverrides());
@@ -1204,4 +1072,467 @@ document.addEventListener('click', function (e) {
 
   window.addEventListener('pageshow', applyStaffOverrides);
   window.addEventListener('focus', applyStaffOverrides);
+})();
+
+/* ==========================================================================
+   HỆ THỐNG ĐĂNG NHẬP / ĐĂNG KÝ & CHẶN THANH TOÁN KHI CHƯA ĐĂNG NHẬP
+   - Tự động bỏ qua trang Admin / Staff.
+   - Sau này nối Database/API: chỉ cần thay logic bên trong 2 hàm
+     authenticateUser() và registerUser() trong window.NTHAuth.
+   ========================================================================== */
+(function () {
+  const currentPage = window.location.pathname.toLowerCase();
+  if (currentPage.includes('admin') || currentPage.includes('staff')) return;
+
+  const USERS_KEY = 'nthpc_users';
+  const SESSION_KEY = 'nthpc_current_user';
+
+  let pendingRedirect = '';
+  let isMandatoryCheckoutGuard = false;
+
+  const getUsers = () => {
+    try {
+      const list = JSON.parse(localStorage.getItem(USERS_KEY) || '[]');
+      return Array.isArray(list) ? list : [];
+    } catch {
+      return [];
+    }
+  };
+
+  const saveUsers = (list) => {
+    localStorage.setItem(USERS_KEY, JSON.stringify(list));
+  };
+
+  const getCurrentUser = () => {
+    try {
+      return JSON.parse(localStorage.getItem(SESSION_KEY) || 'null');
+    } catch {
+      return null;
+    }
+  };
+
+  const setCurrentUser = (user) => {
+    if (user) {
+      localStorage.setItem(SESSION_KEY, JSON.stringify(user));
+    } else {
+      localStorage.removeItem(SESSION_KEY);
+    }
+    syncHeaderAccountUI();
+  };
+
+  // === BACKEND / DATABASE HOOKS (Bạn của bạn chỉ cần thay 2 hàm này khi nối API) ===
+  function authenticateUser(identifier, password) {
+    const cleanId = String(identifier || '').trim().toLowerCase();
+    const users = getUsers();
+    const found = users.find(
+      (u) => (u.email.toLowerCase() === cleanId || u.phone === cleanId) && u.password === password
+    );
+    if (!found) {
+      return { ok: false, message: 'Email/SĐT hoặc mật khẩu không chính xác.' };
+    }
+    const sessionUser = { id: found.id, name: found.name, email: found.email, phone: found.phone };
+    setCurrentUser(sessionUser);
+    return { ok: true, user: sessionUser };
+  }
+
+  function registerUser({ name, phone, email, password }) {
+    const cleanEmail = String(email || '').trim().toLowerCase();
+    const cleanPhone = String(phone || '').replace(/[\s.-]/g, '');
+    const users = getUsers();
+
+    if (users.some((u) => u.email.toLowerCase() === cleanEmail)) {
+      return { ok: false, message: 'Email này đã được đăng ký tài khoản.' };
+    }
+    if (users.some((u) => u.phone === cleanPhone)) {
+      return { ok: false, message: 'Số điện thoại này đã được sử dụng.' };
+    }
+
+    const newUser = {
+      id: 'USR-' + Date.now(),
+      name: String(name || '').trim(),
+      phone: cleanPhone,
+      email: cleanEmail,
+      password: String(password)
+    };
+    users.push(newUser);
+    saveUsers(users);
+
+    const sessionUser = { id: newUser.id, name: newUser.name, email: newUser.email, phone: newUser.phone };
+    setCurrentUser(sessionUser);
+    return { ok: true, user: sessionUser };
+  }
+  // ================================================================================
+
+  function getInitials(name) {
+    const parts = String(name || '').trim().split(/\s+/);
+    return (parts[parts.length - 1] || 'U').charAt(0).toUpperCase();
+  }
+
+  function ensureAuthModal() {
+    let backdrop = document.getElementById('nth-auth-backdrop');
+    if (backdrop) return backdrop;
+
+    backdrop = document.createElement('div');
+    backdrop.className = 'nth-auth-backdrop';
+    backdrop.id = 'nth-auth-backdrop';
+    backdrop.setAttribute('role', 'dialog');
+    backdrop.setAttribute('aria-modal', 'true');
+    backdrop.innerHTML = `
+      <div class="nth-auth-modal">
+        <button type="button" class="nth-auth-close" id="nth-auth-close" aria-label="Đóng">✕</button>
+        <div class="nth-auth-brand">
+          <span class="brand-mark" style="width:28px;height:28px;font-size:13px;">N</span>
+          <span>Tài khoản NTH PC</span>
+        </div>
+        <div class="nth-auth-alert" id="nth-auth-alert" hidden></div>
+
+        <div class="nth-auth-tabs" role="tablist">
+          <button type="button" class="nth-auth-tab is-active" data-auth-tab="login">Đăng nhập</button>
+          <button type="button" class="nth-auth-tab" data-auth-tab="register">Đăng ký mới</button>
+        </div>
+
+        <form class="nth-auth-form" id="nth-login-form" novalidate>
+          <div class="nth-auth-global-err" id="nth-login-err"></div>
+          <div class="nth-auth-field">
+            <label for="nth-login-id">Email hoặc Số điện thoại</label>
+            <input type="text" id="nth-login-id" placeholder="VD: ten@gmail.com hoặc 0912345678" required />
+          </div>
+          <div class="nth-auth-field">
+            <label for="nth-login-pass">Mật khẩu</label>
+            <input type="password" id="nth-login-pass" placeholder="Nhập mật khẩu" required />
+          </div>
+          <button type="submit" class="nth-auth-submit">Đăng nhập &amp; Tiếp tục</button>
+        </form>
+
+        <form class="nth-auth-form" id="nth-register-form" novalidate hidden>
+          <div class="nth-auth-global-err" id="nth-reg-err"></div>
+          <div class="nth-auth-field">
+            <label for="nth-reg-name">Họ và tên</label>
+            <input type="text" id="nth-reg-name" placeholder="Nhập họ và tên đầy đủ" required />
+          </div>
+          <div class="nth-auth-field">
+            <label for="nth-reg-phone">Số điện thoại</label>
+            <input type="tel" id="nth-reg-phone" placeholder="VD: 0912345678" required />
+          </div>
+          <div class="nth-auth-field">
+            <label for="nth-reg-email">Email</label>
+            <input type="email" id="nth-reg-email" placeholder="VD: ten@gmail.com" required />
+          </div>
+          <div class="nth-auth-field">
+            <label for="nth-reg-pass">Mật khẩu (tối thiểu 6 ký tự)</label>
+            <input type="password" id="nth-reg-pass" placeholder="Tạo mật khẩu" required />
+          </div>
+          <div class="nth-auth-field">
+            <label for="nth-reg-pass2">Nhập lại mật khẩu</label>
+            <input type="password" id="nth-reg-pass2" placeholder="Xác nhận mật khẩu" required />
+          </div>
+          <button type="submit" class="nth-auth-submit">Tạo tài khoản &amp; Tiếp tục</button>
+        </form>
+      </div>
+    `;
+    document.body.appendChild(backdrop);
+
+    const tabs = backdrop.querySelectorAll('.nth-auth-tab');
+    const loginForm = backdrop.querySelector('#nth-login-form');
+    const regForm = backdrop.querySelector('#nth-register-form');
+    const loginErr = backdrop.querySelector('#nth-login-err');
+    const regErr = backdrop.querySelector('#nth-reg-err');
+
+    const switchTab = (mode) => {
+      tabs.forEach((t) => t.classList.toggle('is-active', t.dataset.authTab === mode));
+      loginForm.hidden = mode !== 'login';
+      regForm.hidden = mode !== 'register';
+      loginErr.classList.remove('is-visible');
+      regErr.classList.remove('is-visible');
+    };
+
+    tabs.forEach((tab) => {
+      tab.addEventListener('click', () => switchTab(tab.dataset.authTab));
+    });
+
+    const handleDismiss = () => {
+      backdrop.classList.remove('is-open');
+      if (isMandatoryCheckoutGuard && !getCurrentUser()) {
+        window.location.href = 'cart.html';
+      }
+    };
+
+    backdrop.querySelector('#nth-auth-close').addEventListener('click', handleDismiss);
+    backdrop.addEventListener('click', (e) => {
+      if (e.target === backdrop) handleDismiss();
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && backdrop.classList.contains('is-open')) {
+        handleDismiss();
+      }
+    });
+
+    const onAuthSuccess = () => {
+      backdrop.classList.remove('is-open');
+      isMandatoryCheckoutGuard = false;
+      autofillCheckoutForm();
+      if (pendingRedirect) {
+        const target = pendingRedirect;
+        pendingRedirect = '';
+        window.location.href = target;
+      }
+    };
+
+    loginForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      loginErr.classList.remove('is-visible');
+      const idVal = backdrop.querySelector('#nth-login-id').value.trim();
+      const passVal = backdrop.querySelector('#nth-login-pass').value;
+
+      if (!idVal || !passVal) {
+        loginErr.textContent = 'Vui lòng nhập đầy đủ tài khoản và mật khẩu.';
+        loginErr.classList.add('is-visible');
+        return;
+      }
+
+      const res = authenticateUser(idVal, passVal);
+      if (!res.ok) {
+        loginErr.textContent = res.message;
+        loginErr.classList.add('is-visible');
+        return;
+      }
+      loginForm.reset();
+      onAuthSuccess();
+    });
+
+    regForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      regErr.classList.remove('is-visible');
+
+      const nameVal = backdrop.querySelector('#nth-reg-name').value.trim();
+      const phoneVal = backdrop.querySelector('#nth-reg-phone').value.trim();
+      const emailVal = backdrop.querySelector('#nth-reg-email').value.trim();
+      const passVal = backdrop.querySelector('#nth-reg-pass').value;
+      const pass2Val = backdrop.querySelector('#nth-reg-pass2').value;
+
+      const v = window.NTHValidate;
+      if (v && !v.isValidName(nameVal)) {
+        regErr.textContent = 'Vui lòng nhập họ và tên hợp lệ (ít nhất 2 ký tự).';
+        regErr.classList.add('is-visible');
+        return;
+      }
+      if (v && !v.isValidPhoneVN(phoneVal)) {
+        regErr.textContent = 'Số điện thoại không đúng định dạng Việt Nam (10–11 số).';
+        regErr.classList.add('is-visible');
+        return;
+      }
+      if (v && !v.isValidEmail(emailVal)) {
+        regErr.textContent = 'Email không đúng định dạng (VD: ten@gmail.com).';
+        regErr.classList.add('is-visible');
+        return;
+      }
+      if (passVal.length < 6) {
+        regErr.textContent = 'Mật khẩu phải có ít nhất 6 ký tự.';
+        regErr.classList.add('is-visible');
+        return;
+      }
+      if (passVal !== pass2Val) {
+        regErr.textContent = 'Mật khẩu nhập lại không khớp.';
+        regErr.classList.add('is-visible');
+        return;
+      }
+
+      const res = registerUser({ name: nameVal, phone: phoneVal, email: emailVal, password: passVal });
+      if (!res.ok) {
+        regErr.textContent = res.message;
+        regErr.classList.add('is-visible');
+        return;
+      }
+      regForm.reset();
+      onAuthSuccess();
+    });
+
+    backdrop._switchTab = switchTab;
+    return backdrop;
+  }
+
+  function openAuthModal({ mode = 'login', notice = '', redirectTo = '', mandatory = false } = {}) {
+    const backdrop = ensureAuthModal();
+    pendingRedirect = redirectTo || '';
+    isMandatoryCheckoutGuard = Boolean(mandatory);
+
+    const alertEl = backdrop.querySelector('#nth-auth-alert');
+    if (notice) {
+      alertEl.textContent = notice;
+      alertEl.hidden = false;
+    } else {
+      alertEl.hidden = true;
+    }
+
+    backdrop._switchTab(mode);
+    backdrop.classList.add('is-open');
+  }
+
+  function syncHeaderAccountUI() {
+    const iconRow = document.querySelector('.site-header .icon-row');
+    if (!iconRow) return;
+
+    const cartBtn = iconRow.querySelector('.icon-btn--cart');
+    let accountBtn =
+      iconRow.querySelector('[data-nth-account-btn]') ||
+      iconRow.querySelector('a[aria-label*="Tài khoản"], a[aria-label*="Đăng nhập"], button[aria-label*="Tài khoản"], button[aria-label*="Đăng nhập"]') ||
+      Array.from(iconRow.querySelectorAll('.icon-btn')).find((el) => el !== cartBtn);
+
+    if (!accountBtn) {
+      accountBtn = document.createElement('button');
+      accountBtn.type = 'button';
+      accountBtn.className = 'icon-btn';
+      iconRow.insertBefore(accountBtn, cartBtn || null);
+    }
+
+    accountBtn.setAttribute('data-nth-account-btn', '1');
+    accountBtn.classList.add('nth-auth-trigger');
+
+    let wrap = accountBtn.closest('.nth-auth-wrap');
+    if (!wrap) {
+      wrap = document.createElement('div');
+      wrap.className = 'nth-auth-wrap';
+      accountBtn.parentNode.insertBefore(wrap, accountBtn);
+      wrap.appendChild(accountBtn);
+    }
+
+    let menu = wrap.querySelector('.nth-auth-menu');
+    if (!menu) {
+      menu = document.createElement('div');
+      menu.className = 'nth-auth-menu';
+      wrap.appendChild(menu);
+
+      accountBtn.addEventListener('click', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        const user = getCurrentUser();
+        if (!user) {
+          openAuthModal({ mode: 'login' });
+        } else {
+          menu.classList.toggle('is-open');
+        }
+      });
+
+      document.addEventListener('click', (e) => {
+        if (!wrap.contains(e.target)) {
+          menu.classList.remove('is-open');
+        }
+      });
+    }
+
+    const user = getCurrentUser();
+    if (user) {
+      const shortName = user.name.split(/\s+/).slice(-2).join(' ');
+      accountBtn.classList.add('is-logged-in');
+      accountBtn.setAttribute('title', `Tài khoản: ${user.name}`);
+      accountBtn.innerHTML = `
+        <span class="nth-auth-avatar">${getInitials(user.name)}</span>
+        <span class="nth-auth-username">${shortName}</span>
+      `;
+      menu.innerHTML = `
+        <div class="nth-auth-menu-head">
+          <strong>${user.name}</strong>
+          <span>${user.email} · ${user.phone}</span>
+        </div>
+        <a href="cart.html" class="nth-auth-menu-item">Giỏ hàng của tôi <span>→</span></a>
+        <button type="button" class="nth-auth-menu-item nth-auth-menu-item--logout" id="nth-auth-logout-btn">Đăng xuất</button>
+      `;
+      menu.querySelector('#nth-auth-logout-btn').addEventListener('click', () => {
+        menu.classList.remove('is-open');
+        setCurrentUser(null);
+        if (window.location.pathname.toLowerCase().includes('checkout')) {
+          window.location.href = 'cart.html';
+        }
+      });
+    } else {
+      accountBtn.classList.remove('is-logged-in');
+      accountBtn.setAttribute('title', 'Đăng nhập / Đăng ký');
+      accountBtn.innerHTML = `
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+          <circle cx="12" cy="7" r="4"/>
+        </svg>
+      `;
+      menu.classList.remove('is-open');
+      menu.innerHTML = '';
+    }
+  }
+
+  // Tự động điền thông tin tài khoản vào form checkout.html
+  function autofillCheckoutForm() {
+    if (!window.location.pathname.toLowerCase().includes('checkout')) return;
+    const user = getCurrentUser();
+    if (!user) return;
+
+    const form = document.querySelector('main form') || document.querySelector('form');
+    if (!form) return;
+
+    const nameInput = form.querySelector('input[type="text"]');
+    const phoneInput = form.querySelector('input[type="tel"]');
+    const emailInput = form.querySelector('input[type="email"]');
+
+    if (nameInput && !nameInput.value.trim()) nameInput.value = user.name;
+    if (phoneInput && !phoneInput.value.trim()) phoneInput.value = user.phone;
+    if (emailInput && !emailInput.value.trim()) emailInput.value = user.email;
+  }
+
+  // Chặn mọi hành động đi tới thanh toán khi chưa đăng nhập
+  document.addEventListener('click', (e) => {
+    if (getCurrentUser()) return;
+
+    // 1. Bấm link chuyển tới checkout.html (từ giỏ hàng hoặc nút "Mua ngay")
+    const link = e.target.closest('a');
+    if (link) {
+      const href = (link.getAttribute('href') || '').toLowerCase();
+      if (href.includes('checkout.html')) {
+        e.preventDefault();
+        e.stopPropagation();
+        openAuthModal({
+          mode: 'login',
+          notice: 'Vui lòng đăng nhập hoặc đăng ký tài khoản để mua hàng từ giỏ hàng của bạn.',
+          redirectTo: 'checkout.html'
+        });
+        return;
+      }
+    }
+
+    // 2. Bấm nút Thanh toán dạng <button> trong khung tổng kết giỏ hàng
+    const btn = e.target.closest('button');
+    if (btn && btn.closest('.cart-summary') && !btn.closest('.promo-input')) {
+      const txt = btn.textContent.toLowerCase();
+      if (txt.includes('thanh toán') || txt.includes('mua') || txt.includes('đặt hàng')) {
+        e.preventDefault();
+        e.stopPropagation();
+        openAuthModal({
+          mode: 'login',
+          notice: 'Vui lòng đăng nhập hoặc đăng ký tài khoản để mua hàng từ giỏ hàng của bạn.',
+          redirectTo: 'checkout.html'
+        });
+      }
+    }
+  }, true);
+
+  window.NTHAuth = {
+    getUser: getCurrentUser,
+    isLoggedIn: () => Boolean(getCurrentUser()),
+    openModal: (mode = 'login') => openAuthModal({ mode }),
+    logout: () => setCurrentUser(null)
+  };
+
+  document.addEventListener('DOMContentLoaded', () => {
+    syncHeaderAccountUI();
+
+    // Lớp bảo vệ thứ 2: nếu người ngoài gõ thẳng URL checkout.html
+    if (window.location.pathname.toLowerCase().includes('checkout')) {
+      if (!getCurrentUser()) {
+        openAuthModal({
+          mode: 'login',
+          notice: 'Bạn cần đăng nhập hoặc đăng ký tài khoản để tiến hành thanh toán đơn hàng.',
+          mandatory: true
+        });
+      } else {
+        autofillCheckoutForm();
+      }
+    }
+  });
 })();
