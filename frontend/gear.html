@@ -28,7 +28,7 @@
     <div class="container">
       <a href="index.html" class="brand"><span class="brand-mark">N</span> NTH PC</a>
       <form class="search" role="search" onsubmit="event.preventDefault();">
-        <input type="text" placeholder="Tìm kiếm màn hình, bàn phím, chuột..." />
+        <input type="text" id="gear-search-input" placeholder="Tìm kiếm màn hình, bàn phím, chuột..." />
         <button type="submit" aria-label="Tìm kiếm"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7" /><path d="M21 21l-4.3-4.3" /></svg></button>
       </form>
       <div class="icon-row">
@@ -76,31 +76,31 @@
           <aside class="filters" aria-label="Filters">
             <div class="filter-block">
               <h3>Danh mục Gear</h3>
-              <label><input type="checkbox" name="category" value="man-hinh"> Màn hình máy tính <span class="ct">45</span></label>
-              <label><input type="checkbox" name="category" value="ban-phim"> Bàn phím cơ <span class="ct">38</span></label>
-              <label><input type="checkbox" name="category" value="chuot"> Chuột Gaming <span class="ct">42</span></label>
-              <label><input type="checkbox" name="category" value="tai-nghe"> Tai nghe Gaming <span class="ct">29</span></label>
-              <label><input type="checkbox" name="category" value="ghe"> Ghế Gaming <span class="ct">15</span></label>
-              <label><input type="checkbox" name="category" value="phu-kien"> Lót chuột & Phụ kiện <span class="ct">20</span></label>
+              <label><input type="checkbox" name="category" value="man-hinh"> Màn hình máy tính <span class="ct">2</span></label>
+              <label><input type="checkbox" name="category" value="ban-phim"> Bàn phím cơ <span class="ct">2</span></label>
+              <label><input type="checkbox" name="category" value="chuot"> Chuột Gaming <span class="ct">1</span></label>
+              <label><input type="checkbox" name="category" value="tai-nghe"> Tai nghe Gaming <span class="ct">1</span></label>
+              <label><input type="checkbox" name="category" value="ghe"> Ghế Gaming <span class="ct">0</span></label>
+              <label><input type="checkbox" name="category" value="phu-kien"> Lót chuột & Phụ kiện <span class="ct">0</span></label>
             </div>
             
             <div class="filter-block">
               <h3>Mức giá</h3>
-              <label><input type="checkbox" name="price" value="under-1m"> Dưới 1 Triệu <span class="ct">35</span></label>
-              <label><input type="checkbox" name="price" value="1m-3m"> 1 - 3 Triệu <span class="ct">68</span></label>
-              <label><input type="checkbox" name="price" value="3m-5m"> 3 - 5 Triệu <span class="ct">42</span></label>
-              <label><input type="checkbox" name="price" value="over-5m"> Trên 5 Triệu <span class="ct">24</span></label>
+              <label><input type="checkbox" name="price" value="under-1m"> Dưới 1 Triệu <span class="ct">1</span></label>
+              <label><input type="checkbox" name="price" value="1m-3m"> 1 - 3 Triệu <span class="ct">2</span></label>
+              <label><input type="checkbox" name="price" value="3m-5m"> 3 - 5 Triệu <span class="ct">2</span></label>
+              <label><input type="checkbox" name="price" value="over-5m"> Trên 5 Triệu <span class="ct">1</span></label>
             </div>
 
             <div class="filter-block">
               <h3>Thương hiệu</h3>
-              <label><input type="checkbox" name="brand" value="logitech"> Logitech <span class="ct">32</span></label>
-              <label><input type="checkbox" name="brand" value="razer"> Razer <span class="ct">24</span></label>
-              <label><input type="checkbox" name="brand" value="akko"> AKKO <span class="ct">18</span></label>
-              <label><input type="checkbox" name="brand" value="aula"> Aula <span class="ct">15</span></label>
-              <label><input type="checkbox" name="brand" value="lg"> LG <span class="ct">22</span></label>
-              <label><input type="checkbox" name="brand" value="dell"> Dell <span class="ct">28</span></label>
-              <label><input type="checkbox" name="brand" value="hyperx"> HyperX <span class="ct">16</span></label>
+              <label><input type="checkbox" name="brand" value="logitech"> Logitech <span class="ct">1</span></label>
+              <label><input type="checkbox" name="brand" value="razer"> Razer <span class="ct">0</span></label>
+              <label><input type="checkbox" name="brand" value="akko"> AKKO <span class="ct">1</span></label>
+              <label><input type="checkbox" name="brand" value="aula"> Aula <span class="ct">1</span></label>
+              <label><input type="checkbox" name="brand" value="lg"> LG <span class="ct">1</span></label>
+              <label><input type="checkbox" name="brand" value="dell"> Dell <span class="ct">1</span></label>
+              <label><input type="checkbox" name="brand" value="hyperx"> HyperX <span class="ct">1</span></label>
             </div>
 
             <button type="button" id="filter-btn" class="btn btn--indigo btn--block">Lọc sản phẩm</button>
@@ -108,100 +108,97 @@
 
           <div>
             <div class="shop-toolbar">
-              <span class="count">Hiển thị 1 – 6 trong 189 sản phẩm</span>
+              <span class="count">Hiển thị 1 – 6 trong 6 sản phẩm</span>
               <div style="display:flex; gap:var(--s3); align-items:center">
                 <span style="font-size:var(--text-xs); color:var(--fg-mute); font-family:var(--ff-mono)">Sắp xếp</span>
-                <select>
-                  <option>Bán chạy nhất</option>
-                  <option>Giá: Thấp đến Cao</option>
-                  <option>Giá: Cao đến Thấp</option>
-                  <option>Mới nhất</option>
+                <select id="gear-sort-select">
+                  <option value="default">Bán chạy nhất</option>
+                  <option value="price-asc">Giá: Thấp đến Cao</option>
+                  <option value="price-desc">Giá: Cao đến Thấp</option>
+                  <option value="newest">Mới nhất</option>
                 </select>
               </div>
             </div>
 
-            <div class="shop-grid">
-              <article class="product-card" data-category="ban-phim" data-price="990000" data-brand="aula">
+            <div class="shop-grid" id="gear-shop-grid">
+              <article class="product-card" data-id="kb-aula-f87" data-category="ban-phim" data-price="990000" data-brand="aula">
                 <div class="img-wrap"><span class="badge">Hot</span><button class="wishlist">♡</button>
                   <img src="image/aulaf87.jpg" alt="Bàn phím Aula F87" />
                 </div>
                 <div class="stock"><span class="dot"></span>Sẵn hàng · 45 chiếc</div>
-                <a href="product.html" class="name">Bàn phím cơ không dây Aula F87 (Gasket Mount / RGB)</a>
+                <a href="product.html?id=kb-aula-f87" class="name">Bàn phím cơ không dây Aula F87 (Gasket Mount / RGB)</a>
                 <div class="price"><span class="now">990.000đ</span><span class="was">1.200.000đ</span></div>
                 <div class="stars">★★★★★ <span class="count">(88)</span></div>
                 <a href="cart.html" class="btn">Thêm vào giỏ →</a>
               </article>
 
-              <article class="product-card" data-category="chuot" data-price="3190000" data-brand="logitech">
+              <article class="product-card" data-id="mouse-logitech-gprox" data-category="chuot" data-price="3190000" data-brand="logitech">
                 <div class="img-wrap"><span class="badge badge--sale">Sale</span><button class="wishlist">♡</button>
                   <img src="image/gprox.jpg" alt="Logitech G Pro X" />
                 </div>
                 <div class="stock"><span class="dot"></span>Sẵn hàng · 24 chiếc</div>
-                <a href="product.html" class="name">Chuột Gaming không dây Logitech G Pro X Superlight</a>
+                <a href="product.html?id=mouse-logitech-gprox" class="name">Chuột Gaming không dây Logitech G Pro X Superlight</a>
                 <div class="price"><span class="now">3.190.000đ</span><span class="was">3.500.000đ</span></div>
                 <div class="stars">★★★★★ <span class="count">(156)</span></div>
                 <a href="cart.html" class="btn">Thêm vào giỏ →</a>
               </article>
 
-              <article class="product-card" data-category="man-hinh" data-price="3490000" data-brand="lg">
+              <article class="product-card" data-id="monitor-lg-144hz" data-category="man-hinh" data-price="3490000" data-brand="lg">
                 <div class="img-wrap"><button class="wishlist">♡</button>
                   <img src="image/lg144hz.jpg" alt="Màn hình LG" />
                 </div>
                 <div class="stock"><span class="dot"></span>Sẵn hàng · 18 chiếc</div>
-                <a href="product.html" class="name">Màn hình Gaming LG UltraGear 24" 144Hz IPS 1ms</a>
+                <a href="product.html?id=monitor-lg-144hz" class="name">Màn hình Gaming LG UltraGear 24" 144Hz IPS 1ms</a>
                 <div class="price"><span class="now">3.490.000đ</span></div>
                 <div class="stars">★★★★☆ <span class="count">(42)</span></div>
                 <a href="cart.html" class="btn">Thêm vào giỏ →</a>
               </article>
 
-              <article class="product-card" data-category="tai-nghe" data-price="1990000" data-brand="hyperx">
+              <article class="product-card" data-id="headset-71-surround" data-category="tai-nghe" data-price="1990000" data-brand="hyperx">
                 <div class="img-wrap"><button class="wishlist">♡</button>
                   <img src="image/tainghe.jpg" alt="Tai nghe Gaming" />
                 </div>
                 <div class="stock"><span class="dot"></span>Sẵn hàng · 36 chiếc</div>
-                <a href="product.html" class="name">Tai nghe Gaming HyperX Cloud II 7.1 Surround Red</a>
+                <a href="product.html?id=headset-71-surround" class="name">Tai nghe Gaming HyperX Cloud II 7.1 Surround Red</a>
                 <div class="price"><span class="now">1.990.000đ</span></div>
                 <div class="stars">★★★★★ <span class="count">(210)</span></div>
                 <a href="cart.html" class="btn">Thêm vào giỏ →</a>
               </article>
 
-              <article class="product-card" data-category="ban-phim" data-price="1890000" data-brand="akko">
+              <article class="product-card" data-id="kb-akko-3098b" data-category="ban-phim" data-price="1890000" data-brand="akko">
                 <div class="img-wrap"><span class="badge">New</span><button class="wishlist">♡</button>
                   <img src="image/akko.jpg" alt="Bàn phím AKKO" />
                 </div>
                 <div class="stock"><span class="dot"></span>Sẵn hàng · 50 chiếc</div>
-                <a href="product.html" class="name">Bàn phím cơ AKKO 3098B Multi-modes CS Jelly White</a>
+                <a href="product.html?id=kb-akko-3098b" class="name">Bàn phím cơ AKKO 3098B Multi-modes CS Jelly White</a>
                 <div class="price"><span class="now">1.890.000đ</span></div>
                 <div class="stars">★★★★★ <span class="count">(112)</span></div>
                 <a href="cart.html" class="btn">Thêm vào giỏ →</a>
               </article>
 
-              <article class="product-card" data-category="man-hinh" data-price="12990000" data-brand="dell">
+              <article class="product-card" data-id="monitor-dell-u2723qe" data-category="man-hinh" data-price="12990000" data-brand="dell">
                 <div class="img-wrap"><button class="wishlist">♡</button>
                   <img src="image/dell.jpg" alt="Màn hình Dell" />
                 </div>
                 <div class="stock"><span class="dot"></span>Sẵn hàng · 12 chiếc</div>
-                <a href="product.html" class="name">Màn hình đồ họa Dell UltraSharp U2723QE 27" 4K IPS</a>
+                <a href="product.html?id=monitor-dell-u2723qe" class="name">Màn hình đồ họa Dell UltraSharp U2723QE 27" 4K IPS</a>
                 <div class="price"><span class="now">12.990.000đ</span></div>
                 <div class="stars">★★★★★ <span class="count">(88)</span></div>
                 <a href="cart.html" class="btn">Thêm vào giỏ →</a>
               </article>
             </div>
 
-            <div class="pagination">
-              <a href="#" class="pg">‹</a>
-              <a href="#" class="pg is-active">1</a>
-              <a href="#" class="pg">2</a>
-              <a href="#" class="pg">3</a>
-              <a href="#" class="pg">…</a>
-              <a href="#" class="pg">15</a>
-              <a href="#" class="pg">›</a>
+            <div class="pagination" id="gear-pagination">
+              <a href="#" class="pg" data-page="prev" aria-label="Trang trước">‹</a>
+              <a href="#" class="pg is-active" data-page="1">1</a>
+              <a href="#" class="pg" data-page="next" aria-label="Trang sau">›</a>
             </div>
           </div>
 
         </div>
       </div>
     </section>
+
     <section class="brands">
       <div class="container">
         <div class="brand-row">
@@ -269,54 +266,149 @@
   <script src="assets/js/main.js" defer></script>
   <script>
     document.addEventListener('DOMContentLoaded', () => {
+      const ITEMS_PER_PAGE = 6;
+      const grid = document.getElementById('gear-shop-grid');
       const filterBtn = document.getElementById('filter-btn');
-      const productCards = document.querySelectorAll('.shop-grid .product-card');
+      const sortSelect = document.getElementById('gear-sort-select');
+      const searchInput = document.getElementById('gear-search-input');
       const countDisplay = document.querySelector('.shop-toolbar .count');
-      const applyFilters = () => {
+      const paginationEl = document.getElementById('gear-pagination');
+
+      const allCards = Array.from(grid.querySelectorAll('.product-card'));
+      allCards.forEach((card, idx) => {
+        card.dataset.origIndex = String(idx);
+      });
+
+      let currentPage = 1;
+      let filteredCards = [...allCards];
+
+      const renderPagination = (totalPages) => {
+        if (!paginationEl) return;
+        const safePages = Math.max(1, totalPages);
+        let html = `<a href="#" class="pg" data-page="prev" aria-label="Trang trước">‹</a>`;
+        for (let i = 1; i <= safePages; i++) {
+          html += `<a href="#" class="pg ${i === currentPage ? 'is-active' : ''}" data-page="${i}">${i}</a>`;
+        }
+        html += `<a href="#" class="pg" data-page="next" aria-label="Trang sau">›</a>`;
+        paginationEl.innerHTML = html;
+      };
+
+      const renderPage = () => {
+        const totalFiltered = filteredCards.length;
+        const totalPages = Math.max(1, Math.ceil(totalFiltered / ITEMS_PER_PAGE));
+        if (currentPage > totalPages) currentPage = totalPages;
+
+        const start = (currentPage - 1) * ITEMS_PER_PAGE;
+        const end = start + ITEMS_PER_PAGE;
+        const pageSlice = filteredCards.slice(start, end);
+
+        allCards.forEach(card => {
+          card.style.display = 'none';
+        });
+        pageSlice.forEach(card => {
+          card.style.display = 'flex';
+        });
+
+        if (countDisplay) {
+          if (totalFiltered === 0) {
+            countDisplay.innerText = `Hiển thị 0 trong ${allCards.length} sản phẩm`;
+          } else {
+            countDisplay.innerText = `Hiển thị ${start + 1} – ${Math.min(end, totalFiltered)} trong ${totalFiltered} sản phẩm`;
+          }
+        }
+
+        renderPagination(totalPages);
+      };
+
+      const applyFiltersAndSort = (resetPage = true) => {
         const selectedCategories = Array.from(document.querySelectorAll('input[name="category"]:checked'))
           .map(cb => cb.value);
         const selectedPrices = Array.from(document.querySelectorAll('input[name="price"]:checked'))
           .map(cb => cb.value);
         const selectedBrands = Array.from(document.querySelectorAll('input[name="brand"]:checked'))
           .map(cb => cb.value);
-        let visibleCount = 0;
-        productCards.forEach(card => {
+        const keyword = (searchInput ? searchInput.value : '').trim().toLowerCase();
+
+        filteredCards = allCards.filter(card => {
           const category = card.getAttribute('data-category');
-          const price = parseInt(card.getAttribute('data-price')) || 0;
+          const price = parseInt(card.getAttribute('data-price'), 10) || 0;
           const brand = card.getAttribute('data-brand');
+          const nameText = (card.querySelector('.name')?.textContent || '').toLowerCase();
+
           const matchCategory = selectedCategories.length === 0 || selectedCategories.includes(category);
           const matchBrand = selectedBrands.length === 0 || selectedBrands.includes(brand);
+          const matchKeyword = !keyword || nameText.includes(keyword);
+
           let matchPrice = selectedPrices.length === 0;
           if (!matchPrice) {
             matchPrice = selectedPrices.some(range => {
               if (range === 'under-1m') return price < 1000000;
               if (range === '1m-3m') return price >= 1000000 && price <= 3000000;
-              if (range === '3m-5m') return price >= 3000000 && price <= 5000000;
+              if (range === '3m-5m') return price > 3000000 && price <= 5000000;
               if (range === 'over-5m') return price > 5000000;
               return false;
             });
           }
-          if (matchCategory && matchBrand && matchPrice) {
-            card.style.display = 'flex';
-            visibleCount++;
-          } else {
-            card.style.display = 'none';
+
+          return matchCategory && matchBrand && matchPrice && matchKeyword;
+        });
+
+        const sortMode = sortSelect ? sortSelect.value : 'default';
+        filteredCards.sort((a, b) => {
+          const priceA = parseInt(a.getAttribute('data-price'), 10) || 0;
+          const priceB = parseInt(b.getAttribute('data-price'), 10) || 0;
+          if (sortMode === 'price-asc') return priceA - priceB;
+          if (sortMode === 'price-desc') return priceB - priceA;
+          if (sortMode === 'newest') {
+            const isNewA = a.querySelector('.badge')?.textContent.trim().toLowerCase() === 'new' ? 1 : 0;
+            const isNewB = b.querySelector('.badge')?.textContent.trim().toLowerCase() === 'new' ? 1 : 0;
+            if (isNewB !== isNewA) return isNewB - isNewA;
+          }
+          return Number(a.dataset.origIndex) - Number(b.dataset.origIndex);
+        });
+
+        filteredCards.forEach(card => grid.appendChild(card));
+
+        if (resetPage) currentPage = 1;
+        renderPage();
+      };
+
+      if (paginationEl) {
+        paginationEl.addEventListener('click', (e) => {
+          const link = e.target.closest('.pg');
+          if (!link) return;
+          e.preventDefault();
+          const totalPages = Math.max(1, Math.ceil(filteredCards.length / ITEMS_PER_PAGE));
+          const target = link.dataset.page;
+          if (target === 'prev' && currentPage > 1) {
+            currentPage--;
+            renderPage();
+          } else if (target === 'next' && currentPage < totalPages) {
+            currentPage++;
+            renderPage();
+          } else if (!Number.isNaN(Number(target))) {
+            currentPage = Number(target);
+            renderPage();
           }
         });
-        if (countDisplay) {
-          countDisplay.innerText = `Hiển thị ${visibleCount} trong ${productCards.length} sản phẩm`;
-        }
-      };
+      }
+
       if (filterBtn) {
-        filterBtn.addEventListener('click', applyFilters);
+        filterBtn.addEventListener('click', () => applyFiltersAndSort(true));
       }
       document.querySelectorAll('.filters input[type="checkbox"]').forEach(checkbox => {
-        checkbox.addEventListener('change', applyFilters);
+        checkbox.addEventListener('change', () => applyFiltersAndSort(true));
       });
+      if (sortSelect) {
+        sortSelect.addEventListener('change', () => applyFiltersAndSort(true));
+      }
+      if (searchInput) {
+        searchInput.addEventListener('input', () => applyFiltersAndSort(true));
+      }
+
+      applyFiltersAndSort(true);
     });
   </script>
-</body>
-</html>
 </body>
 
 </html>
