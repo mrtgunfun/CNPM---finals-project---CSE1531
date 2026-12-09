@@ -201,27 +201,8 @@ CREATE TABLE serial_items (
     INDEX idx_serial_product_status (product_id, status)
 );
 
--- 13-14. build_pcs / build_pc_items: cấu hình Build PC lưu của khách (kiểm tra 05 quy tắc ở backend)
-CREATE TABLE build_pcs (
-    build_id INT AUTO_INCREMENT PRIMARY KEY,
-    user_id INT NULL,
-    build_name VARCHAR(150) NOT NULL DEFAULT 'Cấu hình PC mới',
-    total_price DECIMAL(12, 2) NOT NULL DEFAULT 0,
-    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    FOREIGN KEY (user_id) REFERENCES users(user_id) ON DELETE SET NULL
-);
-
-CREATE TABLE build_pc_items (
-    id INT AUTO_INCREMENT PRIMARY KEY,
-    build_id INT NOT NULL,
-    product_id INT NOT NULL,
-    quantity INT NOT NULL DEFAULT 1,
-    FOREIGN KEY (build_id) REFERENCES build_pcs(build_id) ON DELETE CASCADE,
-    FOREIGN KEY (product_id) REFERENCES products(product_id) ON DELETE CASCADE
-);
-
 -- ---------------------------------------------------------------------
--- 15. support_tickets: thay cho warranty_tickets. Staff "Phiếu bảo hành & Yêu cầu tư vấn" (#BH-104, #TV-209,
+-- 13. support_tickets: thay cho warranty_tickets. Staff "Phiếu bảo hành & Yêu cầu tư vấn" (#BH-104, #TV-209,
 --     #DT-088) và form liên hệ (contact.html) dùng chung một bảng; khách vãng lai gửi được nên
 --     có contact_name/phone/email, user_id và serial_id có thể NULL.
 -- ---------------------------------------------------------------------
@@ -248,7 +229,7 @@ CREATE TABLE support_tickets (
     INDEX idx_tickets_status (status)
 );
 
--- 16. reviews (frontend đã hiển thị số sao và số đánh giá; products.rating_avg/review_count là giá trị tổng hợp)
+-- 14. reviews (frontend đã hiển thị số sao và số đánh giá; products.rating_avg/review_count là giá trị tổng hợp)
 CREATE TABLE reviews (
     review_id INT AUTO_INCREMENT PRIMARY KEY,
     product_id INT NOT NULL,
