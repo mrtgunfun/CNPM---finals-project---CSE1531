@@ -2,7 +2,7 @@
 <html lang="vi">
 <head>
   <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>NTH PC - Cửa hàng máy tính & PC</title>
   <meta name="description" content="NTH PC - Chuyên cung cấp PC lắp ráp, linh kiện máy tính, màn hình và gaming gear chính hãng." />
   <meta name="theme-color" content="#F5F5F7" />
@@ -16,47 +16,219 @@
       align-items: center;
       gap: 10px;
     }
-    .header-auth {
+
+    /* Nút tài khoản khi đã đăng nhập hiển thị gọn 1 hàng */
+    .nth-auth-wrap {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+    }
+    .nth-auth-trigger.is-logged-in {
+      width: auto !important;
+      height: 40px;
+      padding: 0 12px 0 6px;
+      border-radius: 999px;
       display: inline-flex;
       align-items: center;
       gap: 8px;
-      margin-right: 2px;
+      white-space: nowrap;
     }
-    .auth-link {
+    .nth-auth-avatar {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: var(--accent, #0066CC);
+      color: #FFFFFF;
+      font-size: 12px;
+      font-weight: 700;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      height: 38px;
-      padding: 0 14px;
-      border-radius: 10px;
+      flex-shrink: 0;
+    }
+    .nth-auth-username {
       font-size: 13px;
       font-weight: 600;
-      text-decoration: none;
-      white-space: nowrap;
-      transition: all 0.2s ease;
-    }
-    .auth-link--login {
-      background: var(--surface, #FFFFFF);
       color: var(--text-primary, #1D1D1F);
-      border: 1px solid var(--border-strong, rgba(0, 0, 0, 0.12));
+      white-space: nowrap;
     }
-    .auth-link--login:hover {
-      background: var(--bg-body, #F5F5F7);
-      border-color: rgba(0, 0, 0, 0.22);
+
+    /* Thanh tìm kiếm mượt mà & đồng bộ dữ liệu */
+    .site-header .search {
+      position: relative;
+      transition: box-shadow 0.22s ease, border-color 0.22s ease;
     }
-    .auth-link--register {
-      background: var(--accent, #0066CC);
+    .site-header .search:focus-within {
+      box-shadow: 0 8px 24px rgba(0, 102, 204, 0.12);
+    }
+    .search-clear-btn {
+      position: absolute;
+      right: 46px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      border: none;
+      background: rgba(0, 0, 0, 0.06);
+      color: #6E6E73;
+      font-size: 12px;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: background 0.18s ease, color 0.18s ease;
+    }
+    .search-clear-btn:hover {
+      background: rgba(0, 0, 0, 0.12);
+      color: #1D1D1F;
+    }
+    .search-clear-btn.is-visible {
+      display: inline-flex;
+    }
+    .search-dropdown {
+      position: absolute;
+      top: calc(100% + 8px);
+      left: 0;
+      right: 0;
+      background: #FFFFFF;
+      border: 1px solid rgba(0, 0, 0, 0.08);
+      border-radius: 18px;
+      box-shadow: 0 18px 40px rgba(15, 23, 42, 0.14);
+      z-index: 1200;
+      overflow: hidden;
+      opacity: 0;
+      visibility: hidden;
+      transform: translateY(-6px) scale(0.99);
+      transition: opacity 0.2s cubic-bezier(0.16, 1, 0.3, 1),
+                  transform 0.2s cubic-bezier(0.16, 1, 0.3, 1),
+                  visibility 0.2s;
+    }
+    .search-dropdown.is-open {
+      opacity: 1;
+      visibility: visible;
+      transform: translateY(0) scale(1);
+    }
+    .search-dd-header {
+      padding: 10px 16px;
+      background: #F8FAFC;
+      border-bottom: 1px solid rgba(0, 0, 0, 0.06);
+      font-size: 11.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: #6E6E73;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .search-quick-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 12px 16px;
+    }
+    .search-tag-chip {
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid rgba(0, 0, 0, 0.08);
+      background: #F5F5F7;
+      color: #1D1D1F;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+    .search-tag-chip:hover {
+      background: #0066CC;
+      border-color: #0066CC;
       color: #FFFFFF;
-      border: 1px solid transparent;
     }
-    .auth-link--register:hover {
-      background: #0052A3;
-      box-shadow: 0 4px 12px rgba(0, 102, 204, 0.22);
+    .search-results-list {
+      max-height: 390px;
+      overflow-y: auto;
+      overscroll-behavior: contain;
     }
-    @media (max-width: 960px) {
-      .header-auth {
-        display: none;
-      }
+    .search-result-item {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 11px 16px;
+      text-decoration: none;
+      color: inherit;
+      border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+      transition: background 0.16s ease;
+    }
+    .search-result-item:last-child {
+      border-bottom: none;
+    }
+    .search-result-item:hover,
+    .search-result-item.is-focused {
+      background: #F0F7FF;
+    }
+    .search-result-thumb {
+      width: 50px;
+      height: 50px;
+      border-radius: 10px;
+      object-fit: cover;
+      background: #F3F4F6;
+      border: 1px solid rgba(0, 0, 0, 0.06);
+      flex-shrink: 0;
+    }
+    .search-result-info {
+      flex: 1;
+      min-width: 0;
+    }
+    .search-result-title {
+      font-size: 13.5px;
+      font-weight: 600;
+      color: #1D1D1F;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      margin-bottom: 4px;
+    }
+    .search-result-title mark {
+      background: rgba(0, 102, 204, 0.14);
+      color: #0066CC;
+      border-radius: 4px;
+      padding: 0 2px;
+    }
+    .search-result-meta {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      color: #6E6E73;
+    }
+    .search-stock-pill {
+      font-weight: 600;
+      color: #16A34A;
+    }
+    .search-stock-pill.is-out {
+      color: #DC2626;
+    }
+    .search-result-price {
+      text-align: right;
+      flex-shrink: 0;
+    }
+    .search-price-now {
+      display: block;
+      font-size: 14px;
+      font-weight: 700;
+      color: #E11D48;
+    }
+    .search-price-was {
+      display: block;
+      font-size: 11.5px;
+      color: #86868B;
+      text-decoration: line-through;
+    }
+    .search-empty {
+      padding: 24px 16px;
+      text-align: center;
+      font-size: 13.5px;
+      color: #6E6E73;
     }
   </style>
 </head>
@@ -94,14 +266,16 @@
       </form>
 
       <div class="icon-row">
-        <div class="header-auth" id="header-auth-box">
-          <a href="customer-login.html" class="auth-link auth-link--login">Đăng nhập</a>
-          <a href="customer-register.html" class="auth-link auth-link--register">Đăng ký</a>
-        </div>
+        <a href="customer-login.html" class="icon-btn" id="header-account-btn" aria-label="Tài khoản khách hàng" title="Đăng nhập / Đăng ký">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+              <circle cx="12" cy="7" r="4"/>
+          </svg>
+        </a>
 
         <a href="cart.html" class="icon-btn icon-btn--cart" aria-label="Giỏ hàng">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2l-2 5v13a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7l-2-5z"/><path d="M4 7h16"/><path d="M16 11a4 4 0 0 1-8 0"/></svg>
-          <span class="count">2</span>
+          <span class="count">0</span>
         </a>
         <button class="nav-toggle" aria-label="Mở menu" aria-expanded="false">≡</button>
       </div>
@@ -138,10 +312,7 @@
     <a href="linh-kien.html">Linh kiện PC</a>
     <a href="gear.html">Màn hình & gear</a>
     <a href="contact.html">Liên hệ</a>
-    <div id="drawer-auth-box" style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:var(--s4);">
-      <a href="customer-login.html" class="btn" style="justify-content:center; border:1px solid rgba(0,0,0,0.12);">Đăng nhập</a>
-      <a href="customer-register.html" class="btn btn--indigo" style="justify-content:center;">Đăng ký</a>
-    </div>
+    <a href="customer-login.html" id="drawer-account-link">👤 Đăng nhập tài khoản</a>
     <a href="cart.html" class="btn btn--indigo" style="margin-top:var(--s3); justify-content:center">Xem giỏ hàng →</a>
   </div>
 
@@ -239,7 +410,7 @@
         </div>
 
         <div class="products">
-        <article class="product-card">
+          <article class="product-card" data-id="pc-gaming-nth01">
             <div class="img-wrap">
               <span class="badge">Hot</span>
               <button class="wishlist" aria-label="Yêu thích">♡</button>
@@ -254,7 +425,7 @@
             <a href="cart.html" class="btn">Thêm vào giỏ →</a>
           </article>
 
-          <article class="product-card">
+          <article class="product-card" data-id="vga-rtx4070ti">
             <div class="img-wrap">
               <span class="badge badge--sale">Sale</span>
               <button class="wishlist" aria-label="Yêu thích">♡</button>
@@ -269,7 +440,7 @@
             <a href="cart.html" class="btn">Thêm vào giỏ →</a>
           </article>
 
-          <article class="product-card">
+          <article class="product-card" data-id="pc-office-nth02">
             <div class="img-wrap">
               <button class="wishlist" aria-label="Yêu thích">♡</button>
               <a href="product.html?id=pc-office-nth02" style="display:block;width:100%;height:100%;">
@@ -283,7 +454,7 @@
             <a href="cart.html" class="btn">Thêm vào giỏ →</a>
           </article>
 
-          <article class="product-card">
+          <article class="product-card" data-id="kb-akko-3098b">
             <div class="img-wrap">
               <span class="badge">New</span>
               <button class="wishlist" aria-label="Yêu thích">♡</button>
@@ -298,7 +469,7 @@
             <a href="cart.html" class="btn">Thêm vào giỏ →</a>
           </article>
 
-          <article class="product-card">
+          <article class="product-card" data-id="monitor-dell-u2723qe">
             <div class="img-wrap">
               <button class="wishlist" aria-label="Yêu thích">♡</button>
               <a href="product.html?id=monitor-dell-u2723qe" style="display:block;width:100%;height:100%;">
@@ -388,7 +559,7 @@
           </a>
         </div>
         <div class="compact-row">
-          <article class="compact-card">
+          <article class="compact-card" data-id="aio-corsair">
             <div class="pic"><img src="image/cooler.jpg" alt="Tản nhiệt AIO" /></div>
             <div>
               <div class="stock">CÒN HÀNG · 12</div>
@@ -397,7 +568,7 @@
               <a href="cart.html" class="btn">Mua ngay</a>
             </div>
           </article>
-          <article class="compact-card">
+          <article class="compact-card" data-id="ram-kingston-fury-16gb">
             <div class="pic"><img src="image/ram.jpg" alt="RAM DDR5" /></div>
             <div>
               <div class="stock">CÒN HÀNG · 8</div>
@@ -406,7 +577,7 @@
               <a href="cart.html" class="btn">Mua ngay</a>
             </div>
           </article>
-          <article class="compact-card">
+          <article class="compact-card" data-id="mouse-razer-dav3">
             <div class="pic"><img src="image/gprox.jpg" alt="Chuột Razer" /></div>
             <div>
               <div class="stock">CÒN HÀNG · 24</div>
@@ -415,7 +586,7 @@
               <a href="cart.html" class="btn">Mua ngay</a>
             </div>
           </article>
-          <article class="compact-card">
+          <article class="compact-card" data-id="headset-71-surround">
             <div class="pic"><img src="image/tainghe.jpg" alt="Tai nghe HyperX" /></div>
             <div>
               <div class="stock">CÒN HÀNG · 36</div>
@@ -513,27 +684,7 @@
     </div>
   </footer>
 
+  <script src="js/api.js"></script>
   <script src="assets/js/main.js" defer></script>
-  <script>
-    // Hiển thị tên khách hàng & lối tắt xem hóa đơn nếu đã đăng nhập
-    document.addEventListener('DOMContentLoaded', () => {
-      try {
-        if (sessionStorage.getItem('nthpc_customer_auth') === 'true') {
-          const user = JSON.parse(sessionStorage.getItem('nthpc_customer_user') || 'null');
-          if (user && user.name) {
-            const headerBox = document.getElementById('header-auth-box');
-            const drawerBox = document.getElementById('drawer-auth-box');
-            if (headerBox) {
-              headerBox.innerHTML = `<a href="customer-orders.html" class="auth-link auth-link--login" title="Xem hóa đơn đã mua">👤 ${user.name}</a>`;
-            }
-            if (drawerBox) {
-              drawerBox.style.gridTemplateColumns = '1fr';
-              drawerBox.innerHTML = `<a href="customer-orders.html" class="btn" style="justify-content:center; border:1px solid rgba(0,0,0,0.12);">👤 ${user.name} · Hóa đơn</a>`;
-            }
-          }
-        }
-      } catch (e) {}
-    });
-  </script>
 </body>
 </html>

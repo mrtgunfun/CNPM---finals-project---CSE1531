@@ -154,7 +154,7 @@
 
     <div class="error-msg" id="login-error">Tài khoản hoặc mật khẩu không chính xác!</div>
 
-    <form id="admin-login-form">
+    <form id="admin-login-form" novalidate>
       <div class="form-group">
         <label class="form-label" id="account-label" for="admin-email">Email quản trị</label>
         <input type="text" id="admin-email" class="form-control" value="admin@nthpc.vn" required />
@@ -184,6 +184,7 @@
     </div>
   </div>
 
+  <script src="assets/js/api.js"></script>
   <script>
     (function () {
       let currentRole = 'admin';
@@ -244,21 +245,49 @@
         });
       });
 
-      document.getElementById('admin-login-form').addEventListener('submit', function (e) {
+      document.getElementById('admin-login-form').addEventListener('submit', async function (e) {
         e.preventDefault();
         const account = emailInput.value.trim();
         const pass = passInput.value.trim();
 
-        const isAdminValid = currentRole === 'admin' && account.toLowerCase() === 'admin@nthpc.vn' && pass === '123456';
-        const isStaffValid = currentRole === 'staff' && (account.toLowerCase() === 'nhanvien@nthpc.vn' || account.toUpperCase() === 'NV001') && pass === '123456';
+        const isEmailFmt = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(account);
+        const isStaffCodeFmt = /^NV\d{3,}$/i.test(account);
 
-        if (isAdminValid || isStaffValid) {
+        if (!account) {
+          errorBox.textContent = currentRole === 'admin' ? 'Vui lòng nhập email quản trị.' : 'Vui lòng nhập email hoặc mã nhân viên.';
+          errorBox.style.display = 'block';
+          emailInput.focus();
+          return;
+        }
+        if (currentRole === 'admin' && !isEmailFmt) {
+          errorBox.textContent = 'Email quản trị không đúng định dạng (VD: admin@nthpc.vn).';
+          errorBox.style.display = 'block';
+          emailInput.focus();
+          return;
+        }
+        if (currentRole === 'staff' && !isEmailFmt && !isStaffCodeFmt) {
+          errorBox.textContent = 'Tài khoản nhân viên phải là Email hợp lệ hoặc Mã NV (VD: NV001).';
+          errorBox.style.display = 'block';
+          emailInput.focus();
+          return;
+        }
+        if (pass.length < 6) {
+          errorBox.textContent = 'Mật khẩu phải có ít nhất 6 ký tự.';
+          errorBox.style.display = 'block';
+          passInput.focus();
+          return;
+        }
+
+        try {
+          const res = currentRole === 'admin'
+            ? await NTH_API.auth.loginAdmin(account, pass)
+            : await NTH_API.auth.loginStaff(account, pass);
           sessionStorage.setItem('nthpc_admin_auth', 'true');
           sessionStorage.setItem('nthpc_role', currentRole);
-          sessionStorage.setItem('nthpc_user_name', currentRole === 'admin' ? 'Quản trị viên' : 'Nhân viên bán hàng');
+          sessionStorage.setItem('nthpc_user_name', res?.user?.full_name || (currentRole === 'admin' ? 'Quản trị viên' : 'Nhân viên bán hàng'));
           window.location.href = currentRole === 'admin' ? 'admin.html' : 'staff.html';
-        } else {
-          errorBox.textContent = ROLE_CONFIG[currentRole].errorText;
+        } catch (err) {
+          errorBox.textContent = err?.message || ROLE_CONFIG[currentRole].errorText;
           errorBox.style.display = 'block';
         }
       });

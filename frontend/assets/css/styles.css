@@ -254,15 +254,21 @@ input, select, textarea { font: inherit; color: inherit; }
   box-shadow: 0 2px 8px rgba(17, 24, 39, 0.16);
 }
 
+/* ---------- Searchbar & Smooth Live Autocomplete (All Customer Pages) ---------- */
 .search {
   position: relative;
   max-width: 540px;
   width: 100%;
   margin: 0 auto;
+  border-radius: 12px;
+  transition: box-shadow 0.22s ease;
+}
+.search:focus-within {
+  box-shadow: 0 8px 24px rgba(0, 102, 204, 0.12);
 }
 .search input {
   width: 100%;
-  padding: 11px 50px 11px 18px;
+  padding: 11px 76px 11px 18px;
   border: 1px solid var(--border-card);
   border-radius: 12px;
   background: var(--bg-body);
@@ -293,120 +299,178 @@ input, select, textarea { font: inherit; color: inherit; }
 }
 .search > button[type="submit"]:hover { background: var(--accent-hover); }
 
-/* ---------- Live Search Dropdown ---------- */
-.search-results {
+.search-clear-btn {
+  position: absolute;
+  right: 46px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: none;
+  background: rgba(0, 0, 0, 0.06);
+  color: #6E6E73;
+  font-size: 12px;
+  line-height: 1;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  z-index: 2;
+  transition: background 0.18s ease, color 0.18s ease;
+}
+.search-clear-btn:hover {
+  background: rgba(0, 0, 0, 0.12);
+  color: #1D1D1F;
+}
+.search-clear-btn.is-visible {
+  display: inline-flex;
+}
+
+.search-dropdown {
   position: absolute;
   top: calc(100% + 8px);
   left: 0;
   right: 0;
-  background: var(--surface);
-  border: 1px solid var(--border-hover);
-  border-radius: 16px;
-  box-shadow: 0 20px 44px rgba(17, 24, 39, 0.14);
-  padding: 12px;
-  max-height: 440px;
-  overflow-y: auto;
-  z-index: 90;
+  background: #FFFFFF;
+  border: 1px solid rgba(0, 0, 0, 0.08);
+  border-radius: 18px;
+  box-shadow: 0 18px 40px rgba(15, 23, 42, 0.14);
+  z-index: 1200;
+  overflow: hidden;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(-6px) scale(0.99);
+  transition: opacity 0.2s cubic-bezier(0.16, 1, 0.3, 1),
+              transform 0.2s cubic-bezier(0.16, 1, 0.3, 1),
+              visibility 0.2s;
 }
-.search-results[hidden] { display: none; }
-.search-results-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
+.search-dropdown.is-open {
+  opacity: 1;
+  visibility: visible;
+  transform: translateY(0) scale(1);
+}
+.search-dd-header {
+  padding: 10px 16px;
+  background: #F8FAFC;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.06);
   font-size: 11.5px;
-  font-weight: 600;
-  color: var(--text-tertiary);
-  padding: 2px 6px 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #6E6E73;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
 }
-.search-tags {
+.search-quick-tags {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
-  padding: 0 4px 4px;
+  gap: 8px;
+  padding: 12px 16px;
 }
-.search-tag-btn {
+.search-tag-chip {
   padding: 6px 12px;
   border-radius: 999px;
-  font-size: 12px;
+  border: 1px solid rgba(0, 0, 0, 0.08);
+  background: #F5F5F7;
+  color: #1D1D1F;
+  font-size: 12.5px;
   font-weight: 600;
-  background: var(--bg-body);
-  border: 1px solid var(--border-card);
-  color: var(--text-secondary);
-  transition: background var(--ease), color var(--ease), border-color var(--ease);
+  cursor: pointer;
+  transition: all 0.18s ease;
 }
-.search-tag-btn:hover {
-  background: var(--accent-soft);
-  border-color: var(--accent-line);
-  color: var(--accent);
+.search-tag-chip:hover {
+  background: #0066CC;
+  border-color: #0066CC;
+  color: #FFFFFF;
 }
-.search-result-list {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
+.search-results-list {
+  max-height: 390px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
 }
 .search-result-item {
-  display: grid;
-  grid-template-columns: 48px 1fr auto;
-  gap: 12px;
+  display: flex;
   align-items: center;
-  padding: 8px 10px;
-  border-radius: 12px;
-  border: 1px solid transparent;
-  transition: background var(--ease), border-color var(--ease);
+  gap: 14px;
+  padding: 11px 16px;
+  text-decoration: none;
+  color: inherit;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+  transition: background 0.16s ease;
+}
+.search-result-item:last-child {
+  border-bottom: none;
 }
 .search-result-item:hover,
-.search-result-item.is-highlighted {
-  background: var(--bg-body);
-  border-color: var(--border-card);
+.search-result-item.is-focused {
+  background: #F0F7FF;
 }
 .search-result-thumb {
-  width: 48px;
-  height: 48px;
+  width: 50px;
+  height: 50px;
   border-radius: 10px;
-  overflow: hidden;
-  background: var(--bg-body);
-  border: 1px solid var(--border-card);
-}
-.search-result-thumb img {
-  width: 100%;
-  height: 100%;
   object-fit: cover;
+  background: #F3F4F6;
+  border: 1px solid rgba(0, 0, 0, 0.06);
+  flex-shrink: 0;
 }
 .search-result-info {
+  flex: 1;
   min-width: 0;
 }
-.search-result-cat {
-  display: inline-block;
-  font-size: 10.5px;
-  font-weight: 700;
-  color: var(--accent);
-  background: var(--accent-soft);
-  padding: 1px 7px;
-  border-radius: 6px;
-  margin-bottom: 2px;
-}
-.search-result-name {
-  font-family: var(--ff-display);
-  font-size: var(--text-sm);
+.search-result-title {
+  font-size: 13.5px;
   font-weight: 600;
-  color: var(--text-primary);
+  color: #1D1D1F;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+  margin-bottom: 4px;
+}
+.search-result-title mark {
+  background: rgba(0, 102, 204, 0.14);
+  color: #0066CC;
+  border-radius: 4px;
+  padding: 0 2px;
+}
+.search-result-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  color: #6E6E73;
+}
+.search-stock-pill {
+  font-weight: 600;
+  color: #16A34A;
+}
+.search-stock-pill.is-out {
+  color: #DC2626;
 }
 .search-result-price {
-  font-family: var(--ff-display);
-  font-size: var(--text-sm);
+  text-align: right;
+  flex-shrink: 0;
+}
+.search-price-now {
+  display: block;
+  font-size: 14px;
   font-weight: 700;
-  color: var(--accent);
-  white-space: nowrap;
+  color: #E11D48;
+}
+.search-price-was {
+  display: block;
+  font-size: 11.5px;
+  color: #86868B;
+  text-decoration: line-through;
 }
 .search-empty {
-  padding: 20px 12px;
+  padding: 24px 16px;
   text-align: center;
-  font-size: var(--text-sm);
-  color: var(--text-secondary);
+  font-size: 13.5px;
+  color: #6E6E73;
 }
 
 .icon-row { display: inline-flex; gap: 10px; align-items: center; }
@@ -1237,11 +1301,9 @@ input, select, textarea { font: inherit; color: inherit; }
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: var(--bento-gap);
 }
-/* 4-card rows (e.g. Related Products) fit cleanly in 4 columns */
 .products:has(> :nth-child(4):last-child) {
   grid-template-columns: repeat(4, minmax(0, 1fr));
 }
-/* 5-card Trending Grid: card 1 spans 2 columns as featured Bento tile */
 .products:has(> :nth-child(5):last-child) > .product-card:first-child {
   grid-column: span 2;
 }
@@ -2595,350 +2657,253 @@ input, select, textarea { font: inherit; color: inherit; }
   html { scroll-behavior: auto; }
 }
 
-/* ==========================================================================
-   FLUID & ASPECT-RATIO RESPONSIVE SYSTEM (CO GIÃN MỌI TỶ LỆ MÀN HÌNH)
-   ========================================================================== */
-
-:root {
-  /* Khung chứa co giãn từ 320px đến màn hình 4K / Ultrawide 21:9 */
-  --fluid-gutter: clamp(14px, 3vw, 48px);
-  --fluid-max-w: min(100% - (var(--fluid-gutter) * 2), 1600px);
-
-  /* Thang cỡ chữ co giãn tuyến tính theo chiều rộng màn hình */
-  --text-xs: clamp(11px, 0.72vw + 8px, 12.5px);
-  --text-sm: clamp(12.5px, 0.78vw + 9px, 14px);
-  --text-base: clamp(14px, 0.85vw + 10px, 16px);
-  --text-lg: clamp(16px, 1.1vw + 11px, 20px);
-  --text-xl: clamp(19px, 1.5vw + 12px, 26px);
-  --text-2xl: clamp(22px, 2.2vw + 13px, 34px);
-  --text-3xl: clamp(26px, 3vw + 14px, 44px);
-
-  /* Khoảng cách co giãn tỷ lệ thuận */
-  --space-section: clamp(28px, 4.5vw, 68px);
-  --space-gap: clamp(12px, 1.6vw, 24px);
-  --radius-fluid: clamp(14px, 1.4vw, 22px);
+/* =============================================================
+   NTH PC — Customer Authentication Modal & Account Menu
+   ============================================================= */
+.nth-auth-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
 }
-
-/* 1. Chống tràn ngang trên mọi tỷ lệ khung hình */
-html,
-body {
-  max-width: 100%;
-  overflow-x: clip;
-  -webkit-text-size-adjust: 100%;
+.nth-auth-trigger.is-logged-in {
+  width: auto;
+  padding: 0 12px;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-primary);
+  background: var(--surface);
+  border-color: var(--border-hover);
 }
-
-*,
-*::before,
-*::after {
-  box-sizing: border-box;
+.nth-auth-avatar {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--accent);
+  color: #FFFFFF;
+  font-size: 11.5px;
+  font-weight: 700;
+  display: inline-grid;
+  place-items: center;
+  flex-shrink: 0;
 }
-
-img,
-svg,
-video,
-canvas,
-iframe {
-  max-width: 100%;
-  height: auto;
+.nth-auth-username {
+  max-width: 110px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
-
-/* 2. Container co giãn linh động (không bị bó hẹp ở 21:9 hay tràn ở 9:16) */
-.container {
-  width: var(--fluid-max-w) !important;
-  max-width: 1600px !important;
-  margin-inline: auto;
-  padding-inline: 0 !important;
+.nth-auth-menu {
+  position: absolute;
+  top: calc(100% + 10px);
+  right: 0;
+  width: 240px;
+  background: var(--surface);
+  border: 1px solid var(--border-hover);
+  border-radius: 16px;
+  box-shadow: 0 18px 40px rgba(15, 23, 42, 0.14);
+  padding: 8px;
+  z-index: 1300;
+  display: none;
 }
-
-.section {
-  padding-block: var(--space-section);
+.nth-auth-menu.is-open {
+  display: block;
 }
-
-/* 3. Thanh tiện ích, Header & Menu điều hướng co giãn thông minh */
-.utility .container,
-.site-header .container,
-.nav-bar .container {
+.nth-auth-menu-head {
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--border-card);
+  margin-bottom: 6px;
+}
+.nth-auth-menu-head strong {
+  display: block;
+  font-size: 13.5px;
+  color: var(--text-primary);
+}
+.nth-auth-menu-head span {
+  display: block;
+  font-size: 12px;
+  color: var(--text-secondary);
+  margin-top: 2px;
+  word-break: break-all;
+}
+.nth-auth-menu-item {
+  width: 100%;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: clamp(10px, 1.5vw, 24px);
-  min-width: 0;
+  padding: 9px 12px;
+  border-radius: 10px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-primary);
+  text-align: left;
+  transition: background var(--ease), color var(--ease);
+}
+.nth-auth-menu-item:hover {
+  background: var(--bg-body);
+  color: var(--accent);
+}
+.nth-auth-menu-item--logout {
+  color: var(--rose);
+  margin-top: 4px;
+  border-top: 1px solid var(--border-card);
+  border-radius: 0 0 10px 10px;
+  padding-top: 11px;
+}
+.nth-auth-menu-item--logout:hover {
+  background: var(--rose-soft);
+  color: var(--rose);
 }
 
-.site-header .brand {
-  flex-shrink: 0;
-  font-size: clamp(17px, 1.4vw, 22px);
+/* Modal Backdrop & Bento Dialog */
+.nth-auth-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(17, 24, 39, 0.48);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  z-index: 2000;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
 }
-
-.site-header .search {
-  flex: 1 1 260px;
-  min-width: 0;
-  max-width: clamp(280px, 42vw, 680px);
-}
-
-.site-header .search input {
-  width: 100%;
-  min-width: 0;
-  font-size: var(--text-sm);
-}
-
-.nav-bar .main-nav {
+.nth-auth-backdrop.is-open {
   display: flex;
-  align-items: center;
-  gap: clamp(12px, 1.8vw, 28px);
-  flex-wrap: wrap;
 }
-
-/* 4. Hero Bento Grid thích ứng mọi tỷ lệ (16:9, 21:9, 4:3, 1:1, 9:16) */
-.hero .bento {
-  display: grid;
-  gap: var(--space-gap);
-  grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr) minmax(0, 1fr);
-}
-
-.hero .bento-row {
-  grid-column: 1 / -1;
-  display: grid;
-  gap: var(--space-gap);
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
-}
-
-.bento-card {
-  border-radius: var(--radius-fluid);
-  padding: clamp(18px, 2.2vw, 32px);
-  min-height: clamp(180px, 22vw, 320px);
-  overflow: hidden;
-}
-
-.bento-card--lg {
-  min-height: clamp(260px, 30vw, 420px);
-}
-
-.bento-card--lg h2 {
-  font-size: var(--text-2xl);
-  line-height: 1.15;
-}
-
-/* 5. Lưới sản phẩm, danh mục, banner & thẻ gợi ý tự chia cột theo độ rộng thực */
-.products {
-  display: grid !important;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, clamp(210px, 18vw, 265px)), 1fr)) !important;
-  gap: var(--space-gap) !important;
-}
-
-.product-card {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-  border-radius: var(--radius-fluid);
-}
-
-.product-card .img-wrap {
-  aspect-ratio: 4 / 3;
+.nth-auth-modal {
   width: 100%;
-  height: auto !important;
+  max-width: 440px;
+  background: var(--surface);
+  border: 1px solid var(--border-card);
+  border-radius: 22px;
+  padding: 28px;
+  box-shadow: 0 24px 60px rgba(15, 23, 42, 0.22);
+  position: relative;
+  max-height: 92vh;
+  overflow-y: auto;
 }
-
-.product-card .img-wrap img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
-.product-card .btn {
-  margin-top: auto;
-}
-
-.discount-row {
-  display: grid !important;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)) !important;
-  gap: var(--space-gap) !important;
-}
-
-.cats-grid {
-  display: grid !important;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 165px), 1fr)) !important;
-  gap: var(--space-gap) !important;
-}
-
-.compact-row {
-  display: grid !important;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)) !important;
-  gap: var(--space-gap) !important;
-}
-
-.brand-row {
-  display: grid !important;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 120px), 1fr)) !important;
-  gap: clamp(10px, 1.5vw, 20px) !important;
-  align-items: center;
-}
-
-/* 6. Các trang con: Danh mục lọc, Chi tiết sản phẩm, Giỏ hàng, Thanh toán, Liên hệ */
-.catalog-layout,
-.shop-layout,
-.filter-layout {
+.nth-auth-close {
+  position: absolute;
+  top: 18px;
+  right: 18px;
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+  background: var(--bg-body);
+  border: 1px solid var(--border-card);
+  color: var(--text-secondary);
   display: grid;
-  grid-template-columns: minmax(220px, 270px) minmax(0, 1fr);
-  gap: var(--space-gap);
-  align-items: start;
+  place-items: center;
+  font-size: 14px;
 }
-
-.product-detail-grid,
-.pdp-grid,
-.cart-layout,
-.checkout-layout,
-.contact-grid {
-  display: grid;
-  grid-template-columns: minmax(0, 1.35fr) minmax(290px, 1fr);
-  gap: var(--space-gap);
-  align-items: start;
+.nth-auth-close:hover {
+  color: var(--text-primary);
+  border-color: var(--border-hover);
 }
-
-.newsletter-grid {
-  display: grid !important;
-  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) !important;
-  gap: var(--space-gap) !important;
+.nth-auth-brand {
+  display: inline-flex;
   align-items: center;
+  gap: 8px;
+  font-family: var(--ff-display);
+  font-weight: 700;
+  font-size: 16px;
+  color: var(--text-primary);
+  margin-bottom: 14px;
 }
-
-.footer-grid {
-  display: grid !important;
-  grid-template-columns: minmax(220px, 1.4fr) repeat(auto-fit, minmax(min(100%, 170px), 1fr)) !important;
-  gap: var(--space-gap) !important;
+.nth-auth-alert {
+  background: var(--accent-soft);
+  border: 1px solid var(--accent-line);
+  color: var(--accent);
+  font-size: 12.5px;
+  font-weight: 500;
+  padding: 10px 12px;
+  border-radius: 12px;
+  margin-bottom: 16px;
+  line-height: 1.45;
 }
-
-/* 7. Trang Quản trị (admin.html) & Tài khoản khách hàng (customer-orders.html) */
-.admin-shell {
-  width: min(100%, 1720px);
-  grid-template-columns: clamp(220px, 18vw, 270px) minmax(0, 1fr);
-  gap: clamp(14px, 1.5vw, 22px);
-  padding: clamp(12px, 1.5vw, 22px);
+.nth-auth-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  background: var(--bg-body);
+  padding: 5px;
+  border-radius: 12px;
+  border: 1px solid var(--border-card);
+  margin-bottom: 18px;
 }
-
-.admin-sidebar {
-  height: calc(100dvh - clamp(24px, 3vw, 44px));
-  top: clamp(12px, 1.5vw, 22px);
+.nth-auth-tab {
+  padding: 9px 12px;
+  border-radius: 9px;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  text-align: center;
+  transition: background var(--ease), color var(--ease);
 }
-
-.kpi-grid {
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr));
-  gap: clamp(12px, 1.4vw, 20px);
+.nth-auth-tab.is-active {
+  background: var(--surface);
+  color: var(--text-primary);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
 }
-
-.table-wrap {
+.nth-auth-form {
+  display: grid;
+  gap: 13px;
+}
+.nth-auth-form[hidden] {
+  display: none;
+}
+.nth-auth-field label {
+  display: block;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--text-primary);
+  margin-bottom: 5px;
+}
+.nth-auth-field input {
   width: 100%;
-  overflow-x: auto;
-  -webkit-overflow-scrolling: touch;
+  padding: 10px 14px;
+  border: 1px solid var(--border-strong);
+  border-radius: 11px;
+  background: var(--bg-body);
+  font-size: 14px;
+  color: var(--text-primary);
+  transition: border-color var(--ease), background var(--ease), box-shadow var(--ease);
 }
-
-.modal-card {
-  width: min(100% - 24px, 680px);
-  max-height: 90dvh;
-  padding: clamp(18px, 2.5vw, 28px);
+.nth-auth-field input:focus {
+  outline: 0;
+  background: var(--surface);
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
 }
-
-/* ==========================================================================
-   ĐIỀU CHỈNH THEO TỶ LỆ KHUNG HÌNH & KÍCH THƯỚC ĐẶC BIỆT
-   ========================================================================== */
-
-/* Màn hình tỷ lệ vuông / chia đôi cửa sổ / Tablet dọc (tỷ lệ < 4/3 hoặc <= 1024px) */
-@media (max-width: 1024px), (max-aspect-ratio: 4/3) {
-  .hero .bento {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .hero .bento-card--lg {
-    grid-column: 1 / -1;
-  }
-
-  .catalog-layout,
-  .shop-layout,
-  .filter-layout,
-  .product-detail-grid,
-  .pdp-grid,
-  .cart-layout,
-  .checkout-layout,
-  .contact-grid,
-  .newsletter-grid {
-    grid-template-columns: 1fr !important;
-  }
-
-  .nav-bar .nav-cta {
-    display: none;
-  }
+.nth-auth-global-err {
+  color: var(--rose);
+  background: var(--rose-soft);
+  padding: 9px 12px;
+  border-radius: 10px;
+  font-size: 12.5px;
+  font-weight: 500;
+  display: none;
 }
-
-/* Màn hình hẹp / Điện thoại dọc (9:16, 9:19.5, 9:20) */
-@media (max-width: 768px) {
-  .utility .links {
-    display: none;
-  }
-
-  .utility .container {
-    justify-content: center;
-    text-align: center;
-  }
-
-  .site-header .container {
-    flex-wrap: wrap;
-  }
-
-  .site-header .search {
-    order: 3;
-    flex: 1 1 100%;
-    max-width: 100%;
-  }
-
-  .nav-bar .main-nav {
-    display: none;
-  }
-
-  .hero .bento,
-  .hero .bento-row {
-    grid-template-columns: 1fr;
-  }
-
-  .newsletter-form {
-    flex-direction: column;
-  }
-
-  .newsletter-form input,
-  .newsletter-form button {
-    width: 100%;
-  }
+.nth-auth-global-err.is-visible {
+  display: block;
 }
-
-/* Điện thoại rất nhỏ (chiều ngang <= 380px) */
-@media (max-width: 380px) {
-  .products {
-    grid-template-columns: 1fr !important;
-  }
-
-  .cats-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
-  }
+.nth-auth-submit {
+  width: 100%;
+  padding: 12px;
+  border-radius: 12px;
+  background: var(--accent);
+  color: #FFFFFF;
+  font-weight: 600;
+  font-size: 14px;
+  margin-top: 4px;
+  box-shadow: var(--shadow-accent);
+  transition: background var(--ease);
 }
-
-/* Màn hình ngang thấp (VD: điện thoại xoay ngang 16:9 / 20:9 hoặc cửa sổ thấp) */
-@media (max-height: 540px) and (orientation: landscape) {
-  .bento-card--lg {
-    min-height: 220px;
-  }
-
-  .admin-sidebar {
-    position: static;
-    height: auto;
-  }
+.nth-auth-submit:hover {
+  background: var(--accent-hover);
 }
-
-/* Màn hình siêu rộng Ultrawide (21:9, 32:9) */
-@media (min-aspect-ratio: 21/9) {
-  :root {
-    --fluid-max-w: min(92vw, 1840px);
-  }
-
-  .hero .bento {
-    grid-template-columns: minmax(0, 1.8fr) repeat(2, minmax(0, 1fr));
-  }
+@media (max-width: 760px) {
+  .nth-auth-username { display: none; }
+  .nth-auth-trigger.is-logged-in { padding: 0 8px; }
 }

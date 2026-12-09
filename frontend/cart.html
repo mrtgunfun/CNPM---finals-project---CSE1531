@@ -13,6 +13,73 @@
   <link rel="stylesheet"
     href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Roboto+Mono:wght@400;500&display=swap" />
   <link rel="stylesheet" href="assets/css/styles.css" />
+  <script>
+    // Đồng bộ phiên đăng nhập giữa sessionStorage và localStorage trước khi main.js chạy
+    (function () {
+      const AUTH_KEY = 'nthpc_customer_auth';
+      const USER_KEY = 'nthpc_customer_user';
+      const isAuthed =
+        localStorage.getItem(AUTH_KEY) === 'true' ||
+        sessionStorage.getItem(AUTH_KEY) === 'true';
+      const rawUser =
+        localStorage.getItem(USER_KEY) ||
+        sessionStorage.getItem(USER_KEY);
+
+      if (isAuthed && rawUser) {
+        localStorage.setItem(AUTH_KEY, 'true');
+        sessionStorage.setItem(AUTH_KEY, 'true');
+        localStorage.setItem(USER_KEY, rawUser);
+        sessionStorage.setItem(USER_KEY, rawUser);
+      }
+    })();
+  </script>
+  <style>
+    .account-pill-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      height: 40px;
+      padding: 0 13px;
+      border-radius: 999px;
+      border: 1px solid var(--border-strong, rgba(0, 0, 0, 0.1));
+      background: var(--surface, #FFFFFF);
+      color: var(--text-primary, #1D1D1F);
+      font-size: 13px;
+      font-weight: 600;
+      text-decoration: none;
+      white-space: nowrap;
+      transition: all 0.2s ease;
+    }
+
+    .account-pill-btn:hover {
+      border-color: var(--accent, #0066CC);
+      color: var(--accent, #0066CC);
+      background: rgba(0, 102, 204, 0.05);
+    }
+
+    .account-pill-btn.is-logged-in {
+      background: rgba(0, 102, 204, 0.08);
+      border-color: rgba(0, 102, 204, 0.22);
+      color: var(--accent, #0066CC);
+    }
+
+    .account-pill-name {
+      max-width: 140px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    @media (max-width: 640px) {
+      .account-pill-name {
+        max-width: 82px;
+      }
+
+      .account-pill-btn {
+        padding: 0 10px;
+        font-size: 12px;
+      }
+    }
+  </style>
 </head>
 
 <body>
@@ -21,7 +88,7 @@
   <div class="utility">
     <div class="container">
       <span class="promo"><span class="tag">ƯU ĐÃI</span>Miễn phí ship trong nội thành Hà Nội!</span>
-      <span class="links"><a href="contact.html#gui-yeu-cau">Tra cứu đơn hàng</a><a href="contact.html#bao-hanh">Hỗ trợ</a><a href="#">VN · VND</a></span>
+      <span class="links"><a href="customer-orders.html">Tra cứu đơn hàng</a><a href="contact.html#bao-hanh">Hỗ trợ</a><a href="#">VN · VND</a></span>
     </div>
   </div>
 
@@ -37,6 +104,14 @@
           </svg></button>
       </form>
       <div class="icon-row">
+        <a href="customer-login.html" class="account-pill-btn" id="header-account-btn" aria-label="Tài khoản khách hàng">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round">
+            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+            <circle cx="12" cy="7" r="4" />
+          </svg>
+          <span class="account-pill-name" id="header-account-label">Đăng nhập</span>
+        </a>
         <a href="cart.html" class="icon-btn icon-btn--cart" aria-label="Giỏ hàng"><svg width="20" height="20"
             viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
             stroke-linejoin="round">
@@ -73,6 +148,7 @@
         class="drawer-close">Đóng ✕</button></div>
     <a href="index.html">Trang chủ</a><a href="pc-build.html">PC build sẵn</a><a href="linh-kien.html">Linh kiện PC</a><a
       href="gear.html">Màn hình & Gear</a><a href="contact.html">Liên hệ</a>
+    <a href="customer-login.html" id="drawer-account-link">👤 Đăng nhập tài khoản</a>
   </div>
 
   <main id="main">
@@ -207,6 +283,68 @@
 
   <script>
     document.addEventListener('DOMContentLoaded', () => {
+      const AUTH_KEY = 'nthpc_customer_auth';
+      const USER_KEY = 'nthpc_customer_user';
+
+      const getLoggedCustomer = () => {
+        const isAuthed =
+          localStorage.getItem(AUTH_KEY) === 'true' ||
+          sessionStorage.getItem(AUTH_KEY) === 'true';
+        if (!isAuthed) return null;
+
+        try {
+          const user = JSON.parse(
+            localStorage.getItem(USER_KEY) ||
+            sessionStorage.getItem(USER_KEY) ||
+            'null'
+          );
+          if (user && (user.name || user.email || user.phone)) {
+            const raw = JSON.stringify(user);
+            localStorage.setItem(AUTH_KEY, 'true');
+            sessionStorage.setItem(AUTH_KEY, 'true');
+            localStorage.setItem(USER_KEY, raw);
+            sessionStorage.setItem(USER_KEY, raw);
+            return user;
+          }
+        } catch (e) {}
+        return null;
+      };
+
+      const syncHeaderAccountUI = () => {
+        const user = getLoggedCustomer();
+        const accBtn = document.getElementById('header-account-btn');
+        const accLabel = document.getElementById('header-account-label');
+        const drawerLink = document.getElementById('drawer-account-link');
+
+        if (user) {
+          if (accBtn) {
+            accBtn.href = 'customer-orders.html';
+            accBtn.classList.add('is-logged-in');
+            accBtn.title = `Tài khoản: ${user.name}`;
+          }
+          if (accLabel) accLabel.textContent = user.name;
+          if (drawerLink) {
+            drawerLink.href = 'customer-orders.html';
+            drawerLink.textContent = `👤 Tài khoản: ${user.name}`;
+          }
+        } else {
+          if (accBtn) {
+            accBtn.href = 'customer-login.html';
+            accBtn.classList.remove('is-logged-in');
+          }
+          if (accLabel) accLabel.textContent = 'Đăng nhập';
+          if (drawerLink) {
+            drawerLink.href = 'customer-login.html';
+            drawerLink.textContent = '👤 Đăng nhập tài khoản';
+          }
+        }
+      };
+
+      syncHeaderAccountUI();
+      window.addEventListener('storage', (e) => {
+        if (e.key === AUTH_KEY || e.key === USER_KEY) syncHeaderAccountUI();
+      });
+
       const escapeHtml = (str) => String(str || '')
         .replace(/&/g, '&amp;')
         .replace(/</g, '&lt;')
@@ -222,6 +360,25 @@
       const applyPromoBtn = document.getElementById('apply-promo-btn');
 
       let activePromo = 'KHUYENMAIPC';
+
+      // Nếu khách đã đăng nhập thì cho phép đi thẳng sang checkout.html mà không bật popup đăng nhập
+      if (checkoutBtn) {
+        checkoutBtn.addEventListener('click', (e) => {
+          const user = getLoggedCustomer();
+          const items = window.NTHCart ? window.NTHCart.get() : [];
+          if (!items.length) {
+            e.preventDefault();
+            e.stopImmediatePropagation();
+            return;
+          }
+          if (user) {
+            e.preventDefault();
+            e.stopImmediatePropagation();
+            localStorage.setItem('nthpc_promo', activePromo);
+            window.location.href = 'checkout.html';
+          }
+        }, true);
+      }
 
       const updateSummary = (items) => {
         const totalQtySum = items.reduce((sum, item) => sum + (parseInt(item.qty, 10) || 1), 0);
@@ -332,8 +489,39 @@
       };
 
       if (applyPromoBtn && promoInput) {
+        let promoErr = document.getElementById('promo-error-msg');
+        if (!promoErr) {
+          promoErr = document.createElement('div');
+          promoErr.id = 'promo-error-msg';
+          promoErr.className = 'field-error';
+          promoErr.style.marginBottom = '10px';
+          promoInput.parentElement.insertAdjacentElement('afterend', promoErr);
+        }
+
+        promoInput.addEventListener('input', () => {
+          promoInput.classList.remove('is-invalid');
+          promoErr.textContent = '';
+        });
+
         applyPromoBtn.addEventListener('click', () => {
-          activePromo = promoInput.value.trim().toUpperCase();
+          const code = promoInput.value.trim().toUpperCase();
+          if (!code) {
+            promoInput.classList.add('is-invalid');
+            promoErr.textContent = 'Vui lòng nhập mã giảm giá.';
+            promoInput.focus();
+            return;
+          }
+          if (code !== 'KHUYENMAIPC') {
+            promoInput.classList.add('is-invalid');
+            promoErr.textContent = 'Mã giảm giá không hợp lệ (thử: KHUYENMAIPC).';
+            activePromo = '';
+            localStorage.setItem('nthpc_promo', '');
+            updateSummary(window.NTHCart ? window.NTHCart.get() : []);
+            return;
+          }
+          promoInput.classList.remove('is-invalid');
+          promoErr.textContent = '';
+          activePromo = code;
           localStorage.setItem('nthpc_promo', activePromo);
           updateSummary(window.NTHCart ? window.NTHCart.get() : []);
         });
@@ -342,6 +530,7 @@
       renderCart();
     });
   </script>
+  <script src="js/api.js"></script>
 </body>
 
 </html>
