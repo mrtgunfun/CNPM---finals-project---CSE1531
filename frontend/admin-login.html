@@ -184,6 +184,7 @@
     </div>
   </div>
 
+  <script src="assets/js/api.js"></script>
   <script>
     (function () {
       let currentRole = 'admin';
@@ -244,7 +245,7 @@
         });
       });
 
-      document.getElementById('admin-login-form').addEventListener('submit', function (e) {
+      document.getElementById('admin-login-form').addEventListener('submit', async function (e) {
         e.preventDefault();
         const account = emailInput.value.trim();
         const pass = passInput.value.trim();
@@ -277,22 +278,21 @@
           return;
         }
 
-        const isAdminValid = currentRole === 'admin' && account.toLowerCase() === 'admin@nthpc.vn' && pass === '123456';
-        const isStaffValid = currentRole === 'staff' && (account.toLowerCase() === 'nhanvien@nthpc.vn' || account.toUpperCase() === 'NV001') && pass === '123456';
-
-        if (isAdminValid || isStaffValid) {
+        try {
+          const res = currentRole === 'admin'
+            ? await NTH_API.auth.loginAdmin(account, pass)
+            : await NTH_API.auth.loginStaff(account, pass);
           sessionStorage.setItem('nthpc_admin_auth', 'true');
           sessionStorage.setItem('nthpc_role', currentRole);
-          sessionStorage.setItem('nthpc_user_name', currentRole === 'admin' ? 'Quản trị viên' : 'Nhân viên bán hàng');
+          sessionStorage.setItem('nthpc_user_name', res?.user?.full_name || (currentRole === 'admin' ? 'Quản trị viên' : 'Nhân viên bán hàng'));
           window.location.href = currentRole === 'admin' ? 'admin.html' : 'staff.html';
-        } else {
-          errorBox.textContent = ROLE_CONFIG[currentRole].errorText;
+        } catch (err) {
+          errorBox.textContent = err?.message || ROLE_CONFIG[currentRole].errorText;
           errorBox.style.display = 'block';
         }
       });
     })();
   </script>
-  <script src="js/api.js"></script>
 </body>
 
 </html>
