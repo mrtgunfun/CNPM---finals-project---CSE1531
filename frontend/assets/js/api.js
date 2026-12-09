@@ -302,4 +302,3 @@ const NTH_API = {
         }
     }
 };
-window.NTHApi = NTH_API;
