@@ -12,17 +12,50 @@ mysql -u root -p --default-character-set=utf8mb4 < Script_NHT_PC.sql
 # (tùy chọn) bổ sung dữ liệu TDP/Socket/Case để Build PC kiểm tra đủ 5 quy tắc
 mysql -u root -p --default-character-set=utf8mb4 nht_pc < backend/sql/02_buildpc_data_patch.sql
 
-# 2) Cài thư viện
+# 2) Tạo và kích hoạt môi trường ảo
 cd backend
-python -m venv venv && source venv/bin/activate      # Windows: venv\Scripts\activate
-pip install -r requirements.txt
+python -m venv venv
+
+# Windows PowerShell:
+# .\venv\Scripts\Activate.ps1
+# Nếu PowerShell chặn script, chạy một lần:
+# Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
+# rồi kích hoạt lại.
+
+# Windows Command Prompt:
+# venv\Scripts\activate.bat
+
+# macOS / Linux:
+# source venv/bin/activate
+
+# Sau khi prompt có tiền tố (venv), cài thư viện:
+python -m pip install -r requirements.txt
 
 # 3) Cấu hình kết nối
-cp .env.example .env        # sửa DB_USER / DB_PASSWORD cho đúng MySQL của bạn
+# Windows PowerShell:
+Copy-Item .env.example .env
+# Windows Command Prompt:
+# copy .env.example .env
+# macOS / Linux:
+# cp .env.example .env
+# Sau đó sửa DB_USER / DB_PASSWORD trong .env cho đúng MySQL của bạn.
+# .env.example dùng password 123456; nếu MySQL của bạn dùng mật khẩu khác,
+# phải thay DB_PASSWORD bằng mật khẩu thực tế.
 
 # 4) Chạy
 python manage.py runserver
 ```
+
+Nếu chạy bị lỗi `Access denied for user 'root'@'localhost' (using password: YES)`:
+
+1. Kiểm tra lại `DB_USER` và `DB_PASSWORD` trong `.env`.
+2. Thử đăng nhập MySQL bằng chính thông tin đó:
+   `mysql -u root -p`
+3. Nếu mật khẩu MySQL đã thay đổi, cập nhật `DB_PASSWORD` trong `.env`.
+4. Nếu muốn dùng tài khoản MySQL khác, cập nhật cả `DB_USER` và `DB_PASSWORD`
+   và bảo đảm tài khoản đó có quyền truy cập database `nht_pc`.
+
+Sau khi sửa `.env`, khởi động lại `python manage.py runserver`.
 
 Mở http://127.0.0.1:8000/ — Django phục vụ luôn thư mục `../frontend` (đặt `SERVE_FRONTEND=0` để tắt).
 Không cần `migrate`: model đặt `managed = False` bám theo bảng có sẵn, xác thực dùng token ký nên không cần bảng session.
@@ -116,13 +149,12 @@ POST /api/orders
 ```
 backend/
   manage.py, requirements.txt, .env.example
-  nht_backend/        cấu hình Django (settings, urls)
-  shop/
-    models.py         ánh xạ bảng SQL (managed = False)
-    api.py            token, RBAC, kiểm tra dữ liệu, định dạng lỗi
-    services.py       voucher, đặt hàng, đổi trạng thái, xuất kho Serial
-    compat.py         CompatibilityChecker (05 quy tắc)
-    views_*.py        auth / catalog / shop / manage(+admin)
+  config/             cấu hình Django đang được manage.py sử dụng
+  accounts/           xác thực và tài khoản
+  catalog/            danh mục và sản phẩm
+  orders/             giỏ hàng và đặt hàng
+  builder/            xây dựng cấu hình PC
+  support/            hỗ trợ khách hàng
   sql/02_buildpc_data_patch.sql
   tests/smoke_test.py
   frontend_patch/assets/js/api.js
