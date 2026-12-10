@@ -251,73 +251,18 @@
     </div>
   </footer>
 
+  <script src="assets/js/api.js"></script>
+  <script src="assets/js/main.js" defer></script>
   <script>
     (function () {
       const TICKETS_KEY = 'nthpc_support_tickets';
 
-      const DEFAULT_TICKETS = [
-        {
-          id: '#BH-104',
-          customerName: 'Nguyễn Văn An',
-          phone: '0912 345 678',
-          email: '',
-          customer: 'Nguyễn Văn An · 0912 345 678',
-          type: 'Bảo hành tận nơi',
-          detail: 'Kiểm tra keo tản nhiệt & vệ sinh bộ PC Gaming NTH-01',
-          createdAt: 'Hôm nay',
-          source: 'Hệ thống',
-          status: 'Mới tiếp nhận'
-        },
-        {
-          id: '#TV-209',
-          customerName: 'Hoàng Minh Đức',
-          phone: '0978 221 445',
-          email: '',
-          customer: 'Hoàng Minh Đức · 0978 221 445',
-          type: 'Tư vấn cấu hình',
-          detail: 'Xin báo giá nâng cấp RAM 32GB và SSD 1TB cho PC đồ họa',
-          createdAt: 'Hôm nay',
-          source: 'Hệ thống',
-          status: 'Đang xử lý'
-        },
-        {
-          id: '#DT-088',
-          customerName: 'Lê Thu Hà',
-          phone: '0904 112 233',
-          email: '',
-          customer: 'Lê Thu Hà · 0904 112 233',
-          type: 'Đổi trả 30 ngày',
-          detail: 'Đổi chuột Logitech G Pro X sang màu trắng',
-          createdAt: 'Hôm qua',
-          source: 'Hệ thống',
-          status: 'Đã hoàn tất'
-        }
-      ];
-
-      function getSharedTickets() {
-        try {
-          const raw = localStorage.getItem(TICKETS_KEY);
-          if (!raw) return DEFAULT_TICKETS.map((t) => Object.assign({}, t));
-          const parsed = JSON.parse(raw);
-          return Array.isArray(parsed) && parsed.length ? parsed : DEFAULT_TICKETS.map((t) => Object.assign({}, t));
-        } catch (e) {
-          return DEFAULT_TICKETS.map((t) => Object.assign({}, t));
-        }
-      }
-
-      function buildTicketCode(requestType, existingList) {
-        let prefix = '#CSKH-';
-        if (requestType.includes('Tư vấn')) prefix = '#TV-';
-        else if (requestType.includes('bảo hành') || requestType.includes('Kỹ thuật')) prefix = '#BH-';
-        else if (requestType.includes('đơn hàng')) prefix = '#DH-';
-
-        let num = 301 + existingList.length;
-        let code = `${prefix}${num}`;
-        while (existingList.some((t) => t.id === code)) {
-          num += 1;
-          code = `${prefix}${num}`;
-        }
-        return code;
+      function mapRequestTypeToEnum(rawType) {
+        const text = String(rawType || '').toLowerCase();
+        if (text.includes('bảo hành') || text.includes('kỹ thuật')) return 'Warranty';
+        if (text.includes('đơn hàng') || text.includes('tra cứu')) return 'Order_Lookup';
+        if (text.includes('tư vấn')) return 'Consulting';
+        return 'Other';
       }
 
       function escapeHtml(str) {
@@ -328,19 +273,35 @@
           .replace(/"/g, '&quot;');
       }
 
-      function formatNow() {
-        const d = new Date();
+      function formatDateTime(isoStr) {
+        const d = isoStr ? new Date(isoStr) : new Date();
+        if (Number.isNaN(d.getTime())) return new Date().toLocaleString('vi-VN');
         const pad = (n) => String(n).padStart(2, '0');
         return `${pad(d.getHours())}:${pad(d.getMinutes())} · ${pad(d.getDate())}/${pad(d.getMonth() + 1)}/${d.getFullYear()}`;
       }
 
+      // Tự động điền thông tin nếu khách hàng đã đăng nhập
+      document.addEventListener('DOMContentLoaded', () => {
+        const user = (window.NTH_API && NTH_API.session.getUser())
+          || JSON.parse(localStorage.getItem('nthpc_customer_user') || 'null');
+        if (!user) return;
+
+        const nameEl = document.getElementById('contact-name');
+        const phoneEl = document.getElementById('contact-phone');
+        const emailEl = document.getElementById('contact-email');
+        if (nameEl && !nameEl.value) nameEl.value = user.full_name || user.name || '';
+        if (phoneEl && !phoneEl.value) phoneEl.value = user.phone || '';
+        if (emailEl && !emailEl.value) emailEl.value = user.email || '';
+      });
+
       const form = document.getElementById('contact-support-form');
       const errBox = document.getElementById('contact-form-error');
       const successBox = document.getElementById('contact-form-success');
-
       if (!form) return;
 
-      form.addEventListener('submit', function (e) {
+      const submitBtn = form.querySelector('button[type="submit"]');
+
+      form.addEventListener('submit', async function (e) {
         e.preventDefault();
         e.stopImmediatePropagation();
 
@@ -350,7 +311,7 @@
         const fullName = document.getElementById('contact-name').value.trim();
         const phone = document.getElementById('contact-phone').value.trim();
         const email = document.getElementById('contact-email').value.trim();
-        const requestType = document.getElementById('contact-type').value.trim();
+        const requestTypeLabel = document.getElementById('contact-type').value.trim();
         const message = document.getElementById('contact-message').value.trim();
 
         const showError = (msg) => {
@@ -366,8 +327,8 @@
         }
 
         const digitsOnly = phone.replace(/[\s().+-]/g, '');
-        if (!/^\d{9,11}$/.test(digitsOnly)) {
-          showError('Vui lòng nhập số điện thoại liên hệ hợp lệ (9–11 chữ số).');
+        if (!/^0\d{9,10}$/.test(digitsOnly)) {
+          showError('Vui lòng nhập số điện thoại Việt Nam hợp lệ (10–11 chữ số, bắt đầu bằng 0).');
           document.getElementById('contact-phone').focus();
           return;
         }
@@ -379,51 +340,82 @@
         }
 
         if (message.length < 5) {
-          showError('Vui lòng nhập chi tiết nội dung cần hỗ trợ hoặc chăm sóc (ít nhất 5 ký tự).');
+          showError('Vui lòng nhập chi tiết nội dung cần hỗ trợ (ít nhất 5 ký tự).');
           document.getElementById('contact-message').focus();
           return;
         }
 
-        const currentTickets = getSharedTickets();
-        const ticketId = buildTicketCode(requestType, currentTickets);
-        const createdAt = formatNow();
-        const customerSummary = `${fullName} · ${phone}` + (email ? ` · ${email}` : '');
+        if (!window.NTH_API) {
+          showError('Không tải được thư viện kết nối API (js/api.js). Vui lòng kiểm tra lại đường dẫn file.');
+          return;
+        }
 
-        const newTicket = {
-          id: ticketId,
-          customerName: fullName,
-          phone: phone,
-          email: email,
-          customer: customerSummary,
-          type: requestType,
-          detail: message,
-          createdAt: createdAt,
-          source: 'Trang Liên hệ',
-          status: 'Mới tiếp nhận'
-        };
+        const originalBtnText = submitBtn ? submitBtn.textContent : '';
+        if (submitBtn) {
+          submitBtn.disabled = true;
+          submitBtn.textContent = 'Đang gửi yêu cầu...';
+        }
 
-        currentTickets.unshift(newTicket);
-        localStorage.setItem(TICKETS_KEY, JSON.stringify(currentTickets));
+        try {
+          // Gửi dữ liệu thật sang Backend Django -> lưu vào bảng support_tickets (MySQL)
+          const created = await NTH_API.support.createTicket({
+            ticket_type: mapRequestTypeToEnum(requestTypeLabel),
+            contact_name: fullName,
+            contact_phone: digitsOnly,
+            contact_email: email || null,
+            detail: message
+          });
 
-        form.reset();
+          const ticketCode = created.ticket_code || 'TK001';
+          const createdAtText = formatDateTime(created.created_at);
 
-        successBox.innerHTML = `
-          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
-            <strong style="font-size:14.5px;">✓ Đã gửi yêu cầu thành công tới bộ phận Bảo hành &amp; CSKH!</strong>
-            <span style="background:#047857;color:#fff;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:700;">Mã phiếu: ${escapeHtml(ticketId)}</span>
-          </div>
-          <div style="font-size:13px;color:#064E3B;display:grid;gap:4px;">
-            <div><strong>Khách hàng:</strong> ${escapeHtml(fullName)} · <strong>SĐT:</strong> ${escapeHtml(phone)}${email ? ` · <strong>Email:</strong> ${escapeHtml(email)}` : ''}</div>
-            <div><strong>Loại yêu cầu:</strong> ${escapeHtml(requestType)} <span style="opacity:0.8;">(${escapeHtml(createdAt)})</span></div>
-            <div style="background:rgba(255,255,255,0.75);padding:8px 10px;border-radius:8px;margin-top:4px;white-space:pre-line;"><strong>Nội dung đã gửi:</strong><br/>${escapeHtml(message)}</div>
-          </div>
-        `;
-        successBox.style.display = 'block';
-        successBox.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+          // Đồng bộ thêm vào localStorage để tương thích các trang Staff cũ nếu chưa nối API
+          try {
+            const list = JSON.parse(localStorage.getItem(TICKETS_KEY) || '[]');
+            if (Array.isArray(list)) {
+              list.unshift({
+                id: ticketCode,
+                customerName: fullName,
+                phone: digitsOnly,
+                email: email,
+                customer: `${fullName} · ${digitsOnly}${email ? ` · ${email}` : ''}`,
+                type: requestTypeLabel,
+                detail: message,
+                createdAt: createdAtText,
+                source: 'Trang Liên hệ',
+                status: 'Mới tiếp nhận'
+              });
+              localStorage.setItem(TICKETS_KEY, JSON.stringify(list));
+            }
+          } catch {}
+
+          form.reset();
+
+          successBox.innerHTML = `
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+              <strong style="font-size:14.5px;">✓ Đã lưu yêu cầu hỗ trợ vào hệ thống NTH PC!</strong>
+              <span style="background:#047857;color:#fff;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:700;">Mã phiếu: ${escapeHtml(ticketCode)}</span>
+            </div>
+            <div style="font-size:13px;color:#064E3B;display:grid;gap:4px;">
+              <div><strong>Khách hàng:</strong> ${escapeHtml(fullName)} · <strong>SĐT:</strong> ${escapeHtml(digitsOnly)}${email ? ` · <strong>Email:</strong> ${escapeHtml(email)}` : ''}</div>
+              <div><strong>Loại yêu cầu:</strong> ${escapeHtml(requestTypeLabel)} <span style="opacity:0.8;">(${escapeHtml(createdAtText)})</span></div>
+              <div style="background:rgba(255,255,255,0.75);padding:8px 10px;border-radius:8px;margin-top:4px;white-space:pre-line;"><strong>Nội dung đã gửi:</strong><br/>${escapeHtml(message)}</div>
+            </div>
+          `;
+          successBox.style.display = 'block';
+          successBox.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        } catch (err) {
+          showError(err.message || 'Không thể kết nối tới máy chủ Backend (http://127.0.0.1:8000).');
+        } finally {
+          if (submitBtn) {
+            submitBtn.disabled = false;
+            submitBtn.textContent = originalBtnText;
+          }
+        }
       }, true);
     })();
   </script>
-  <script src="js/api.js"></script>
+  <script src="assets/js/api.js"></script>
   <script src="assets/js/main.js" defer></script>
 </body>
 

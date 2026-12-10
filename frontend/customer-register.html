@@ -208,6 +208,7 @@
     </div>
   </div>
 
+  <script src="assets/js/api.js"></script>
   <script>
     (function () {
       const CUSTOMERS_KEY = 'nthpc_customers';
@@ -233,7 +234,7 @@
         errorBox.style.display = 'block';
       }
 
-      form.addEventListener('submit', function (e) {
+      form.addEventListener('submit', async function (e) {
         e.preventDefault();
         errorBox.style.display = 'none';
 
@@ -270,36 +271,23 @@
           return;
         }
 
-        const customers = getCustomers();
-        if (customers.some(c => c.email.toLowerCase() === email.toLowerCase())) {
-          showError('Email này đã được đăng ký tài khoản. Vui lòng đăng nhập!');
-          return;
+        try {
+          const res = await NTH_API.auth.registerCustomer({
+            full_name: name,
+            email,
+            phone,
+            address,
+            password: pass
+          });
+          sessionStorage.setItem('nthpc_customer_auth', 'true');
+          sessionStorage.setItem('nthpc_customer_user', JSON.stringify(res.user || { name, email, phone, address }));
+          window.location.href = 'index.html';
+        } catch (err) {
+          showError(err?.message || 'Không thể đăng ký tài khoản.');
         }
-        if (customers.some(c => c.phone.replace(/\s+/g, '') === phone)) {
-          showError('Số điện thoại này đã được liên kết với một tài khoản khác.');
-          return;
-        }
-
-        const newCustomer = {
-          id: 'KH' + String(customers.length + 1).padStart(2, '0'),
-          name,
-          email,
-          phone,
-          address,
-          pass,
-          active: true
-        };
-
-        customers.push(newCustomer);
-        localStorage.setItem(CUSTOMERS_KEY, JSON.stringify(customers));
-
-        sessionStorage.setItem('nthpc_customer_auth', 'true');
-        sessionStorage.setItem('nthpc_customer_user', JSON.stringify(newCustomer));
-        window.location.href = 'customer-orders.html';
       });
     })();
   </script>
-  <script src="js/api.js"></script>
 </body>
 
 </html>

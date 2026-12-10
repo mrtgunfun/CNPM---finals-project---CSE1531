@@ -303,3 +303,4 @@ const NTH_API = {
     }
 };
 window.NTHApi = NTH_API;
+window.NTH_API = NTH_API;

@@ -187,6 +187,7 @@
     </div>
   </div>
 
+  <script src="assets/js/api.js"></script>
   <script>
     (function () {
       const CUSTOMERS_KEY = 'nthpc_customers';
@@ -262,7 +263,7 @@
       const passInput = document.getElementById('cust-pass');
       const errorBox = document.getElementById('login-error');
 
-      form.addEventListener('submit', function (e) {
+      form.addEventListener('submit', async function (e) {
         e.preventDefault();
         errorBox.style.display = 'none';
 
@@ -283,29 +284,17 @@
           return;
         }
 
-        const customers = getCustomers();
-        const found = customers.find(c =>
-          (c.email.toLowerCase() === rawAccount.toLowerCase() || c.phone.replace(/\s+/g, '') === normalizedPhone) &&
-          (c.pass || c.password) === pass
-        );
-
-        if (!found) {
-          errorBox.textContent = 'Email/Số điện thoại hoặc mật khẩu không chính xác!';
+        try {
+          const res = await NTH_API.auth.loginCustomer(rawAccount, pass);
+          persistCustomerSession(res.user || { name: rawAccount, email: rawAccount });
+          window.location.href = 'index.html';
+        } catch (err) {
+          errorBox.textContent = err?.message || 'Email/Số điện thoại hoặc mật khẩu không chính xác!';
           errorBox.style.display = 'block';
-          return;
         }
-        if (found.active === false) {
-          errorBox.textContent = 'Tài khoản của bạn hiện đang tạm khóa. Vui lòng liên hệ CSKH NTH PC.';
-          errorBox.style.display = 'block';
-          return;
-        }
-
-        persistCustomerSession(found);
-        window.location.href = 'customer-orders.html';
       });
     })();
   </script>
-  <script src="js/api.js"></script>
 </body>
 
 </html>

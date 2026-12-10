@@ -279,12 +279,14 @@
     </div>
   </footer>
 
+  <script src="assets/js/api.js"></script>
   <script src="assets/js/main.js" defer></script>
 
   <script>
-    document.addEventListener('DOMContentLoaded', () => {
+    document.addEventListener('DOMContentLoaded', async () => {
       const AUTH_KEY = 'nthpc_customer_auth';
       const USER_KEY = 'nthpc_customer_user';
+      const getApi = () => window.NTH_API || window.NTHApi || null;
 
       const getLoggedCustomer = () => {
         const isAuthed =
@@ -298,16 +300,23 @@
             sessionStorage.getItem(USER_KEY) ||
             'null'
           );
-          if (user && (user.name || user.email || user.phone)) {
-            const raw = JSON.stringify(user);
+          if (user && (user.full_name || user.name || user.email || user.phone)) {
+            const displayName = user.full_name || user.name;
+            const normalized = Object.assign({}, user, { name: displayName, full_name: displayName });
+            const raw = JSON.stringify(normalized);
             localStorage.setItem(AUTH_KEY, 'true');
             sessionStorage.setItem(AUTH_KEY, 'true');
             localStorage.setItem(USER_KEY, raw);
             sessionStorage.setItem(USER_KEY, raw);
-            return user;
+            return normalized;
           }
         } catch (e) {}
         return null;
+      };
+
+      const hasBackendSession = () => {
+        const api = getApi();
+        return Boolean(api && api.session && api.session.getAccess());
       };
 
       const syncHeaderAccountUI = () => {
@@ -351,6 +360,13 @@
         .replace(/>/g, '&gt;')
         .replace(/"/g, '&quot;');
 
+      const normalizeText = (str) => String(str || '')
+        .toLowerCase()
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .replace(/đ/g, 'd')
+        .trim();
+
       const formatVND = (amount) => Number(amount || 0).toLocaleString('vi-VN') + 'đ';
 
       const cartListContainer = document.getElementById('cart-list-container');
@@ -361,7 +377,95 @@
 
       let activePromo = 'KHUYENMAIPC';
 
-      // Nếu khách đã đăng nhập thì cho phép đi thẳng sang checkout.html mà không bật popup đăng nhập
+      // Ánh xạ sản phẩm từ giao diện sang product_id trong bảng products của MySQL
+      function resolveProductId(localItem, dbProducts) {
+        if (localItem.product_id) return Number(localItem.product_id);
+        const normName = normalizeText(localItem.name);
+        if (!normName || !Array.isArray(dbProducts)) return null;
+
+        const exact = dbProducts.find((p) => normalizeText(p.name) === normName);
+        if (exact) return exact.product_id;
+
+        const keywords = ['nth-01', 'nth-02', 'nth-03', 'nth-04', 'nth-05', 'nth-06', '14600k', '7800x3d', 'b760m', '4070 ti', '4060', 'a750gl', 'aula f87', 'akko', '980 pro', 'h5 flow'];
+        for (const kw of keywords) {
+          if (normName.includes(kw)) {
+            const matched = dbProducts.find((p) => normalizeText(p.name).includes(kw) || normalizeText(p.slug).includes(kw.replace(/\s+/g, '')));
+            if (matched) return matched.product_id;
+          }
+        }
+
+        const partial = dbProducts.find((p) => {
+          const dbNorm = normalizeText(p.name);
+          return dbNorm.includes(normName) || normName.includes(dbNorm);
+        });
+        return partial ? partial.product_id : null;
+      }
+
+      function mapServerCartItems(cartResponse) {
+        const rawItems = Array.isArray(cartResponse) ? cartResponse : (cartResponse?.items || []);
+        return rawItems.map((row) => {
+          const prod = row.product && typeof row.product === 'object' ? row.product : {};
+          const name = row.product_name || prod.name || row.name || 'Sản phẩm';
+          const variant = row.variant || 'Chính hãng · Bảo hành 36 tháng';
+          return {
+            cart_item_id: row.cart_item_id || row.id || null,
+            product_id: row.product_id || prod.product_id || null,
+            key: `${name}__${variant}`,
+            name,
+            variant,
+            price: Number(row.price ?? prod.price ?? 0),
+            img: row.image_url || prod.image_url || row.img || 'image/pcgaming.jpg',
+            qty: parseInt(row.quantity ?? row.qty ?? 1, 10) || 1
+          };
+        });
+      }
+
+      // Đồng bộ giỏ hàng lên bảng carts & cart_items trong MySQL khi đã đăng nhập
+      async function syncAndLoadCart() {
+        const api = getApi();
+        const localItems = window.NTHCart ? window.NTHCart.get() : [];
+        if (!hasBackendSession() || !api) {
+          return localItems;
+        }
+
+        try {
+          const unsynced = localItems.filter((it) => !it.cart_item_id);
+          const unmatchedLocalItems = [];
+
+          if (unsynced.length > 0) {
+            const dbProducts = await api.catalog.getProducts().catch(() => []);
+            const syncPayload = [];
+            for (const it of unsynced) {
+              const pid = resolveProductId(it, dbProducts);
+              if (pid) {
+                syncPayload.push({
+                  product_id: pid,
+                  quantity: parseInt(it.qty, 10) || 1,
+                  variant: it.variant || 'Chính hãng · Bảo hành 36 tháng'
+                });
+              } else {
+                unmatchedLocalItems.push(it);
+              }
+            }
+            if (syncPayload.length > 0) {
+              await api.orders.syncGuestCart(syncPayload);
+            }
+          }
+
+          const serverRes = await api.orders.getCart();
+          const serverItems = mapServerCartItems(serverRes);
+          const merged = [...serverItems, ...unmatchedLocalItems];
+
+          if (window.NTHCart) {
+            window.NTHCart.save(merged);
+          }
+          return merged;
+        } catch (err) {
+          console.warn('Không thể đồng bộ giỏ hàng với MySQL:', err.message);
+          return localItems;
+        }
+      }
+
       if (checkoutBtn) {
         checkoutBtn.addEventListener('click', (e) => {
           const user = getLoggedCustomer();
@@ -415,8 +519,10 @@
         }
       };
 
-      const renderCart = () => {
-        const items = window.NTHCart ? window.NTHCart.get() : [];
+      const renderCart = (itemsOverride = null) => {
+        const items = itemsOverride !== null
+          ? itemsOverride
+          : (window.NTHCart ? window.NTHCart.get() : []);
 
         if (items.length === 0) {
           cartListContainer.innerHTML = '<div style="padding: 40px 0; text-align: center; color: var(--fg-mute); font-family: var(--ff-mono);">Không có sản phẩm nào trong giỏ hàng.</div>';
@@ -441,6 +547,29 @@
           </article>
         `).join('');
 
+        const handleQtyUpdate = async (idx, newQty) => {
+          const currentItems = window.NTHCart.get();
+          const target = currentItems[idx];
+          if (!target) return;
+
+          const api = getApi();
+          if (hasBackendSession() && api && target.cart_item_id) {
+            try {
+              await api.orders.updateCartItem(target.cart_item_id, newQty);
+              const refreshed = await syncAndLoadCart();
+              renderCart(refreshed);
+              return;
+            } catch (err) {
+              alert(err.message);
+              return;
+            }
+          }
+
+          target.qty = newQty;
+          window.NTHCart.save(currentItems);
+          renderCart(currentItems);
+        };
+
         cartListContainer.querySelectorAll('.cart-row').forEach((row) => {
           const idx = parseInt(row.dataset.index, 10);
           const decBtn = row.querySelector('button[data-act="-"]');
@@ -451,37 +580,44 @@
           decBtn && decBtn.addEventListener('click', () => {
             const currentItems = window.NTHCart.get();
             if (currentItems[idx] && currentItems[idx].qty > 1) {
-              currentItems[idx].qty -= 1;
-              window.NTHCart.save(currentItems);
-              renderCart();
+              handleQtyUpdate(idx, currentItems[idx].qty - 1);
             }
           });
 
           incBtn && incBtn.addEventListener('click', () => {
             const currentItems = window.NTHCart.get();
             if (currentItems[idx]) {
-              currentItems[idx].qty = (parseInt(currentItems[idx].qty, 10) || 1) + 1;
-              window.NTHCart.save(currentItems);
-              renderCart();
+              handleQtyUpdate(idx, (parseInt(currentItems[idx].qty, 10) || 1) + 1);
             }
           });
 
           qtyInput && qtyInput.addEventListener('change', () => {
-            const currentItems = window.NTHCart.get();
             let val = parseInt(qtyInput.value, 10);
             if (isNaN(val) || val < 1) val = 1;
-            if (currentItems[idx]) {
-              currentItems[idx].qty = val;
-              window.NTHCart.save(currentItems);
-              renderCart();
-            }
+            handleQtyUpdate(idx, val);
           });
 
-          removeBtn && removeBtn.addEventListener('click', () => {
+          removeBtn && removeBtn.addEventListener('click', async () => {
             const currentItems = window.NTHCart.get();
+            const target = currentItems[idx];
+            if (!target) return;
+
+            const api = getApi();
+            if (hasBackendSession() && api && target.cart_item_id) {
+              try {
+                await api.orders.removeCartItem(target.cart_item_id);
+                const refreshed = await syncAndLoadCart();
+                renderCart(refreshed);
+                return;
+              } catch (err) {
+                alert(err.message);
+                return;
+              }
+            }
+
             currentItems.splice(idx, 1);
             window.NTHCart.save(currentItems);
-            renderCart();
+            renderCart(currentItems);
           });
         });
 
@@ -527,10 +663,10 @@
         });
       }
 
-      renderCart();
+      const initialItems = await syncAndLoadCart();
+      renderCart(initialItems);
     });
   </script>
-  <script src="js/api.js"></script>
 </body>
 
 </html>
