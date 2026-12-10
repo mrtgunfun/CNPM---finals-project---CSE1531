@@ -336,9 +336,16 @@
     </div>
   </footer>
 
+  <script src="assets/js/api.js"></script>
   <script src="assets/js/main.js" defer></script>
   <script>
     document.addEventListener('DOMContentLoaded', () => {
+      const getApi = () => window.NTH_API || window.NTHApi || null;
+      const hasBackendSession = () => {
+        const api = getApi();
+        return Boolean(api && api.session && api.session.getAccess());
+      };
+
       const paymentRadios = document.querySelectorAll('input[name="payment"]');
       const vietqrBox = document.getElementById('vietqr-box');
 
@@ -353,10 +360,21 @@
         .replace(/</g, '&lt;')
         .replace(/>/g, '&gt;')
         .replace(/"/g, '&quot;');
+
+      const normalizeText = (str) => String(str || '')
+        .toLowerCase()
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .replace(/đ/g, 'd')
+        .trim();
+
       const formatVND = (amount) => Number(amount || 0).toLocaleString('vi-VN') + 'đ';
 
-      // Đọc khách hàng đã đăng nhập từ cả localStorage lẫn sessionStorage
       const getLoggedCustomer = () => {
+        const api = getApi();
+        if (api && api.session && api.session.getUser()) {
+          return api.session.getUser();
+        }
         if (window.NTHAuth && typeof window.NTHAuth.getUser === 'function') {
           return window.NTHAuth.getUser();
         }
@@ -379,7 +397,7 @@
         const phoneInput = document.getElementById('cus-phone');
         const emailInput = document.getElementById('cus-email');
         const addrInput = document.getElementById('cus-address');
-        if (nameInput && !nameInput.value) nameInput.value = loggedCustomer.name || '';
+        if (nameInput && !nameInput.value) nameInput.value = loggedCustomer.full_name || loggedCustomer.name || '';
         if (phoneInput && !phoneInput.value) phoneInput.value = loggedCustomer.phone || '';
         if (emailInput && !emailInput.value) emailInput.value = loggedCustomer.email || '';
         if (addrInput && !addrInput.value) addrInput.value = loggedCustomer.address || '';
@@ -399,13 +417,36 @@
         return window.NTHCart ? window.NTHCart.get() : [];
       };
 
+      function resolveProductId(localItem, dbProducts) {
+        if (localItem.product_id) return Number(localItem.product_id);
+        const normName = normalizeText(localItem.name);
+        if (!normName || !Array.isArray(dbProducts)) return null;
+
+        const exact = dbProducts.find((p) => normalizeText(p.name) === normName);
+        if (exact) return exact.product_id;
+
+        const keywords = ['nth-01', 'nth-02', 'nth-03', 'nth-04', 'nth-05', 'nth-06', '14600k', '7800x3d', 'b760m', '4070 ti', '4060', 'a750gl', 'aula f87', 'akko', '980 pro', 'h5 flow'];
+        for (const kw of keywords) {
+          if (normName.includes(kw)) {
+            const matched = dbProducts.find((p) => normalizeText(p.name).includes(kw) || normalizeText(p.slug).includes(kw.replace(/\s+/g, '')));
+            if (matched) return matched.product_id;
+          }
+        }
+
+        const partial = dbProducts.find((p) => {
+          const dbNorm = normalizeText(p.name);
+          return dbNorm.includes(normName) || normName.includes(dbNorm);
+        });
+        return partial ? partial.product_id : null;
+      }
+
       const renderCheckoutSummary = () => {
         const items = getOrderItems();
         const listEl = document.getElementById('checkout-items-list');
         const titleEl = document.getElementById('checkout-order-title');
         const totalQty = items.reduce((sum, item) => sum + (parseInt(item.qty, 10) || 1), 0);
         const subtotal = items.reduce((sum, item) => sum + (item.price || 0) * (parseInt(item.qty, 10) || 1), 0);
-        const activePromo = localStorage.getItem('nthpc_promo') || 'KHUYENMAIPC';
+        const activePromo = localStorage.getItem('nthpc_promo') !== null ? localStorage.getItem('nthpc_promo') : 'KHUYENMAIPC';
         const discount = (subtotal > 0 && activePromo === 'KHUYENMAIPC') ? Math.min(500000, subtotal) : 0;
         const total = Math.max(0, subtotal - discount);
 
@@ -445,21 +486,42 @@
       const checkoutForm = document.getElementById('checkout-form');
       const checkoutSection = document.getElementById('checkout-section');
       const successSection = document.getElementById('order-success-section');
+      const submitBtn = checkoutForm.querySelector('button[type="submit"]');
+
+      // Khung hiển thị lỗi kết nối / đặt hàng ngay phía trên nút Hoàn tất đặt hàng
+      let checkoutErrorBox = document.getElementById('checkout-api-error');
+      if (!checkoutErrorBox && submitBtn) {
+        checkoutErrorBox = document.createElement('div');
+        checkoutErrorBox.id = 'checkout-api-error';
+        checkoutErrorBox.style.cssText = 'display:none;background:#FEF2F2;border:1px solid #FECACA;color:#B91C1C;padding:10px 12px;border-radius:10px;font-size:13px;margin-bottom:12px;line-height:1.5;';
+        submitBtn.insertAdjacentElement('beforebegin', checkoutErrorBox);
+      }
+
+      const showCheckoutError = (msg) => {
+        if (!checkoutErrorBox) return alert(msg);
+        checkoutErrorBox.textContent = msg;
+        checkoutErrorBox.style.display = 'block';
+        checkoutErrorBox.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      };
 
       const nameEl = document.getElementById('cus-name');
       const phoneEl = document.getElementById('cus-phone');
       const emailEl = document.getElementById('cus-email');
       const districtEl = document.getElementById('cus-district');
       const addressEl = document.getElementById('cus-address');
+      const cityEl = checkoutForm.querySelector('select.form-control');
+      const noteEl = checkoutForm.querySelector('textarea.form-control');
 
       [nameEl, phoneEl, emailEl, districtEl, addressEl].forEach((el) => {
         el && el.addEventListener('input', () => {
           window.NTHValidate && window.NTHValidate.clearFieldError(el);
+          if (checkoutErrorBox) checkoutErrorBox.style.display = 'none';
         });
       });
 
-      checkoutForm.addEventListener('submit', (e) => {
+      checkoutForm.addEventListener('submit', async (e) => {
         e.preventDefault();
+        if (checkoutErrorBox) checkoutErrorBox.style.display = 'none';
 
         const v = window.NTHValidate;
         let firstInvalid = null;
@@ -507,29 +569,106 @@
           }
         }
 
+        const purchasedItems = getOrderItems();
+        if (!purchasedItems.length) {
+          showCheckoutError('Giỏ hàng đang trống. Vui lòng chọn sản phẩm trước khi đặt hàng.');
+          return;
+        }
+
+        const api = getApi();
+        if (!api) {
+          showCheckoutError('Không tải được thư viện API (js/api.js). Vui lòng tải lại trang.');
+          return;
+        }
+
+        if (!hasBackendSession()) {
+          showCheckoutError('Bạn cần đăng nhập tài khoản khách hàng để hệ thống lưu đơn hàng lên cơ sở dữ liệu.');
+          return;
+        }
+
         const loggedCustomer = getLoggedCustomer();
         const name = nameEl.value.trim();
-        const phone = phoneEl.value.trim();
+        const phone = phoneEl.value.trim().replace(/[\s().+-]/g, '');
+        const email = emailEl.value.trim();
+        const city = cityEl ? cityEl.value.trim() : 'Hà Nội';
+        const district = districtEl ? districtEl.value.trim() : '';
         const address = addressEl.value.trim();
+        const note = noteEl ? noteEl.value.trim() : '';
         const selectedPay = document.querySelector('input[name="payment"]:checked').value;
-        const orderCode = '#NTH' + Math.floor(100000 + Math.random() * 900000);
 
-        const purchasedItems = getOrderItems();
-        if (purchasedItems.length > 0) {
-          const subtotal = purchasedItems.reduce((sum, item) => sum + (item.price || 0) * (parseInt(item.qty, 10) || 1), 0);
-          const activePromo = localStorage.getItem('nthpc_promo') || 'KHUYENMAIPC';
-          const discount = (subtotal > 0 && activePromo === 'KHUYENMAIPC') ? Math.min(500000, subtotal) : 0;
-          const total = Math.max(0, subtotal - discount);
+        const subtotal = purchasedItems.reduce((sum, item) => sum + (item.price || 0) * (parseInt(item.qty, 10) || 1), 0);
+        const activePromo = localStorage.getItem('nthpc_promo') !== null ? localStorage.getItem('nthpc_promo') : 'KHUYENMAIPC';
+        const discount = (subtotal > 0 && activePromo === 'KHUYENMAIPC') ? Math.min(500000, subtotal) : 0;
+        const total = Math.max(0, subtotal - discount);
 
+        const originalBtnText = submitBtn ? submitBtn.textContent : '';
+        if (submitBtn) {
+          submitBtn.disabled = true;
+          submitBtn.textContent = 'Đang lưu đơn hàng...';
+        }
+
+        try {
+          // 1. Ánh xạ product_id từ bảng products và đồng bộ giỏ hàng lên MySQL trước khi tạo đơn
+          const dbProducts = await api.catalog.getProducts().catch(() => []);
+          const resolvedItems = [];
+
+          for (const it of purchasedItems) {
+            const pid = resolveProductId(it, dbProducts);
+            if (!pid) {
+              throw new Error(`Sản phẩm "${it.name}" chưa có trong danh mục database.`);
+            }
+            resolvedItems.push({
+              product_id: pid,
+              variant: it.variant || 'Chính hãng · Bảo hành 36 tháng',
+              quantity: parseInt(it.qty, 10) || 1
+            });
+          }
+
+          if (!isBuyNow) {
+            const unsynced = purchasedItems
+              .map((it, idx) => ({ raw: it, resolved: resolvedItems[idx] }))
+              .filter((pair) => !pair.raw.cart_item_id);
+
+            if (unsynced.length > 0) {
+              await api.orders.syncGuestCart(
+                unsynced.map((u) => ({
+                  product_id: u.resolved.product_id,
+                  quantity: u.resolved.quantity,
+                  variant: u.resolved.variant
+                }))
+              );
+            }
+          }
+
+          // 2. Gửi yêu cầu tạo đơn hàng thật lên bảng orders & order_items trong MySQL
+          const backendPayMethod = selectedPay === 'VIETQR' ? 'VietQR' : 'COD';
+          const orderPayload = {
+            recipient_name: name,
+            recipient_phone: phone,
+            recipient_email: email || null,
+            shipping_district: district,
+            shipping_address: `${address}, ${city}`,
+            payment_method: backendPayMethod
+          };
+          if (isBuyNow) {
+            orderPayload.items = resolvedItems;
+          }
+
+          const createdOrder = await api.orders.createOrder(orderPayload);
+
+          const rawCode = createdOrder.order_code || ('NTH' + Math.floor(100000 + Math.random() * 900000));
+          const displayOrderCode = String(rawCode).startsWith('#') ? String(rawCode) : `#${rawCode}`;
+
+          // 3. Đồng bộ thêm vào localStorage để các trang tra cứu hiển thị ngay
           const now = new Date();
           const dateStr = `${String(now.getDate()).padStart(2, '0')}/${String(now.getMonth() + 1).padStart(2, '0')}/${now.getFullYear()}`;
           const itemsSummary = purchasedItems.map(item => `${item.name} (x${parseInt(item.qty, 10) || 1})`).join(', ');
 
           const newInvoice = {
-            id: orderCode,
+            id: displayOrderCode,
             date: dateStr,
-            customer: loggedCustomer ? loggedCustomer.name : name,
-            phone: loggedCustomer ? loggedCustomer.phone : phone,
+            customer: loggedCustomer ? (loggedCustomer.full_name || loggedCustomer.name) : name,
+            phone: loggedCustomer ? (loggedCustomer.phone || phone) : phone,
             items: itemsSummary,
             itemDetails: purchasedItems.map(it => ({
               id: it.id || '',
@@ -538,10 +677,10 @@
               qty: parseInt(it.qty, 10) || 1,
               img: it.img || ''
             })),
-            subtotal: subtotal,
-            discount: discount,
-            total: total,
-            payment: selectedPay === 'VIETQR' ? 'VietQR' : 'COD',
+            subtotal: Number(createdOrder.total_amount ?? subtotal),
+            discount: Number(createdOrder.discount_amount ?? discount),
+            total: Number(createdOrder.final_amount ?? total),
+            payment: backendPayMethod,
             status: 'Chờ xác nhận'
           };
 
@@ -551,32 +690,39 @@
             list.unshift(newInvoice);
             localStorage.setItem('nthpc_orders', JSON.stringify(list));
           } catch (err) {}
+
+          const payTextMap = {
+            'COD': 'Thanh toán tiền mặt khi nhận hàng (COD)',
+            'VIETQR': 'Chuyển khoản ngân hàng qua VietQR'
+          };
+
+          const fullDisplayAddress = [address, district, city].filter(Boolean).join(', ');
+          document.getElementById('confirm-name').innerText = name;
+          document.getElementById('confirm-phone').innerText = phone;
+          document.getElementById('confirm-address').innerText = fullDisplayAddress;
+          document.getElementById('confirm-payment').innerText = payTextMap[selectedPay];
+          document.getElementById('order-code').innerText = displayOrderCode;
+
+          if (isBuyNow) {
+            sessionStorage.removeItem('nthpc_buy_now');
+          } else if (window.NTHCart) {
+            window.NTHCart.clear();
+          }
+
+          checkoutSection.style.display = 'none';
+          successSection.style.display = 'block';
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        } catch (err) {
+          showCheckoutError(err.message || 'Không thể lưu đơn hàng lên máy chủ. Vui lòng kiểm tra Backend Django.');
+        } finally {
+          if (submitBtn) {
+            submitBtn.disabled = false;
+            submitBtn.textContent = originalBtnText;
+          }
         }
-
-        const payTextMap = {
-          'COD': 'Thanh toán tiền mặt khi nhận hàng (COD)',
-          'VIETQR': 'Chuyển khoản ngân hàng qua VietQR'
-        };
-
-        document.getElementById('confirm-name').innerText = name;
-        document.getElementById('confirm-phone').innerText = phone;
-        document.getElementById('confirm-address').innerText = address;
-        document.getElementById('confirm-payment').innerText = payTextMap[selectedPay];
-        document.getElementById('order-code').innerText = orderCode;
-
-        if (isBuyNow) {
-          sessionStorage.removeItem('nthpc_buy_now');
-        } else if (window.NTHCart) {
-          window.NTHCart.clear();
-        }
-
-        checkoutSection.style.display = 'none';
-        successSection.style.display = 'block';
-        window.scrollTo({ top: 0, behavior: 'smooth' });
       });
     });
   </script>
-  <script src="js/api.js"></script>
 </body>
 
 </html>
